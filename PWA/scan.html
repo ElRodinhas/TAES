@@ -101,8 +101,12 @@
                     <input type="text" id="productCategory" data-testid="input-item-category">
                 </div>
                 <div class="field">
-                    <label>Quantidade:</label>
-                    <input type="number" id="productQty" data-testid="input-item-qty" value="1" min="1">
+                    <label for="productQty">Quantidade:</label>
+                    <input type="number" id="productQty" data-testid="input-item-qty" value="1" min="0" step="any" required>
+                </div>
+                <div class="field">
+                    <label for="productUnit">Unidade:</label>
+                    <select id="productUnit" data-testid="input-item-unit" required></select>
                 </div>
                 <div class="field">
                     <label>Data de Validade:</label>
@@ -121,6 +125,7 @@
 
     <!-- O scanner.js TEM de estar aqui -->
     <script src="./barcode-validation.js"></script>
+    <script src="./ingredient-units.js"></script>
     <script src="./scanner.js"></script>
 </body>
 

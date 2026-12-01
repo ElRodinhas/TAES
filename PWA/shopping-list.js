@@ -1,5 +1,7 @@
 const SHOPPING_LIST_KEY = "smartPantry.shoppingList";
 const INVENTORY_KEY = "smartPantry_inventory";
+const ShoppingUnits = typeof module !== 'undefined' && module.exports
+    ? require('./ingredient-units.js') : SmartPantryUnits;
 
 const PANTRY_CATEGORIES = [
     "Laticínios",
@@ -69,19 +71,20 @@ function renderShoppingList() {
             <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
                 <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItem(${index}, this)">
                 <span style="${textStyle}">
-                    <strong>${escapeHtml(item.quantity)} ${escapeHtml(item.unit || "un")}</strong> - ${escapeHtml(item.name)}
+                    <strong data-testid="ingredient-amount">${escapeHtml(item.quantity)} ${escapeHtml(ShoppingUnits.label(item.unit))}</strong> - ${escapeHtml(item.name)}
                 </span>
             </label>
             <div>
                     <button class="btn-edit" onclick="openEditMode(${index})" style="margin-right: 5px; cursor: pointer;">Editar</button>
                     <button class="btn-delete" onclick="removeItem(${index})" style="color: red; cursor: pointer;">Remover</button>
                 </div>
-            </div>
-            
             <!-- Modo de Edição (Oculto por defeito) -->
             <div id="edit-mode-${index}" style="display: none; width: 100%; margin-top: 10px;">
-                <input type="text" id="edit-item-name-${index}" value="${item.name}" style="padding: 5px; margin-right: 5px;">
-                <input type="number" id="edit-item-qty-${index}" value="${item.quantity}" min="1" style="width: 60px; padding: 5px; margin-right: 5px;">
+                <input type="text" id="edit-item-name-${index}" aria-label="Nome do item" value="${escapeHtml(item.name)}" style="padding: 5px; margin-right: 5px;">
+                <input type="number" id="edit-item-qty-${index}" aria-label="Quantidade" value="${escapeHtml(item.quantity)}" min="0" step="any" required style="width: 100px; padding: 5px; margin-right: 5px;">
+                <label>Unidade:
+                    <select id="edit-item-unit-${index}">${ShoppingUnits.options(item.unit)}</select>
+                </label>
                 <button id="btn-save-edit-${index}" onclick="saveEdit(${index})" style="cursor: pointer;">Gravar</button>
                 <button onclick="closeEditMode(${index})" style="cursor: pointer;">Cancelar</button>
             </div>
@@ -114,7 +117,11 @@ function abrirTransferenciaEmLote() {
                 <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
                     <label>
                         Quantidade:
-                        <input id="batch-qty-${idx}" type="number" min="1" value="${escapeHtml(item.quantity || 1)}" style="width: 70px; padding: 4px;">
+                        <input id="batch-qty-${idx}" type="number" min="0" step="any" required value="${escapeHtml(item.quantity ?? 1)}" style="width: 100px; padding: 4px;">
+                    </label>
+                    <label>
+                        Unidade:
+                        <select id="batch-unit-${idx}">${ShoppingUnits.options(item.unit)}</select>
                     </label>
                     <label>
                         Categoria:
@@ -146,29 +153,33 @@ function aplicarTransferenciaEmLote(shoppingList, inventory, itensConfigurados) 
     const indicesTransferidos = new Set();
 
     for (const cfg of itensConfigurados) {
-        const quantidade = Number(cfg.quantity);
-        if (!Number.isInteger(quantidade) || quantidade < 1) {
+        const quantidade = ShoppingUnits.quantity(cfg.quantity);
+        if (!Number.isFinite(quantidade)) {
             throw new Error(`Quantidade inválida para "${cfg.name}".`);
         }
 
         const categoria = (cfg.category || "Outros").trim() || "Outros";
         const validade = (cfg.expiry || "").trim();
+        const unidade = ShoppingUnits.normalize(cfg.unit);
 
         const existente = novoInventario.find(
             (inv) =>
                 inv.name.toLowerCase() === cfg.name.toLowerCase() &&
                 (inv.category || "") === categoria &&
-                (inv.expiry || "") === validade
+                (inv.expiry || "") === validade &&
+                ShoppingUnits.normalize(inv.unit) === unidade
         );
 
         if (existente) {
             existente.quantity = Number(existente.quantity || 0) + quantidade;
+            existente.unit = unidade;
         } else {
             novoInventario.push({
                 id: `item-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
                 name: cfg.name,
                 category: categoria,
                 quantity: quantidade,
+                unit: unidade,
                 expiry: validade
             });
         }
@@ -194,7 +205,8 @@ function confirmarTransferenciaEmLote() {
     const itensConfigurados = rows.map((row, idx) => ({
         originalIndex: Number(row.getAttribute("data-original-index")),
         name: row.getAttribute("data-name"),
-        quantity: parseInt(document.getElementById(`batch-qty-${idx}`).value, 10),
+        quantity: document.getElementById(`batch-qty-${idx}`).value,
+        unit: document.getElementById(`batch-unit-${idx}`).value,
         category: document.getElementById(`batch-category-${idx}`).value,
         expiry: document.getElementById(`batch-expiry-${idx}`).value
     }));
@@ -237,6 +249,7 @@ function confirmarTransferenciaEmLote() {
 
 if (typeof document !== "undefined") {
     document.addEventListener("DOMContentLoaded", () => {
+        ShoppingUnits.populate(document.getElementById('input-item-unit'));
         renderShoppingList();
 
         const btnAdd = document.getElementById('btn-add-item');
@@ -245,12 +258,14 @@ if (typeof document !== "undefined") {
                 const nameInput = document.getElementById('input-item-name');
                 const qtyInput = document.getElementById('input-item-qty');
                 const name = nameInput.value.trim();
-                const qty = parseInt(qtyInput.value, 10);
+                const qty = ShoppingUnits.quantity(qtyInput.value);
+                const unitInput = document.getElementById('input-item-unit');
 
-                if (name && qty > 0) {
-                    addItem(name, qty);
+                if (name && Number.isFinite(qty)) {
+                    addItem(name, qty, unitInput.value);
                     nameInput.value = '';
                     qtyInput.value = '1';
+                    unitInput.value = 'un';
                 } else {
                     alert('Por favor, insira um nome e uma quantidade válida.');
                 }
@@ -278,9 +293,13 @@ if (typeof module !== "undefined" && module.exports) {
 }
 
 
-function addItem(name, quantity) {
+function addItem(name, quantity, unit = 'un') {
+    const amount = ShoppingUnits.quantity(quantity);
+    if (!name.trim() || !Number.isFinite(amount)) {
+        throw new Error('Nome ou quantidade inválidos.');
+    }
     const list = JSON.parse(localStorage.getItem("smartPantry.shoppingList")) || [];
-    list.push({ name: name, quantity: quantity, unit: "un", checked: false });
+    list.push({ name: name.trim(), quantity: amount, unit: ShoppingUnits.normalize(unit), checked: false });
     localStorage.setItem("smartPantry.shoppingList", JSON.stringify(list));
     renderShoppingList();
 }
@@ -302,12 +321,14 @@ function closeEditMode(index) {
 
 function saveEdit(index) {
     const newName = document.getElementById(`edit-item-name-${index}`).value.trim();
-    const newQty = parseInt(document.getElementById(`edit-item-qty-${index}`).value, 10);
+    const newQty = ShoppingUnits.quantity(document.getElementById(`edit-item-qty-${index}`).value);
+    const newUnit = ShoppingUnits.normalize(document.getElementById(`edit-item-unit-${index}`).value);
 
-    if (newName && newQty > 0) {
+    if (newName && Number.isFinite(newQty)) {
         const list = JSON.parse(localStorage.getItem("smartPantry.shoppingList")) || [];
         list[index].name = newName;
         list[index].quantity = newQty;
+        list[index].unit = newUnit;
         localStorage.setItem("smartPantry.shoppingList", JSON.stringify(list));
         renderShoppingList();
     } else {
