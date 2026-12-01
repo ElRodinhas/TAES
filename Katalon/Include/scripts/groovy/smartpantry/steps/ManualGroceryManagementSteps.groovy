@@ -146,7 +146,7 @@ class ManualGroceryManagementSteps {
         WebUI.verifyElementChecked(checkbox, 5)
     }
 
-    @After
+    @After('@manual-grocery-management')
     void closeBrowser() {
         try {
             WebUI.closeBrowser()
