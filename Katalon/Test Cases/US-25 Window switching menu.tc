@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>US-25 Window switching menu: complete menu on every app page, destination navigation, closing, phone width and saved-data preservation.</description>
+   <name>US-25 Window switching menu</name>
+   <tag>us-25</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>6444b74c-9c44-4e16-9f7f-8fd856fb2825</testCaseGuid>
+</TestCaseEntity>
