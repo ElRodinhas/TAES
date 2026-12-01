@@ -17,6 +17,14 @@ button { cursor: pointer; }
 .header-inner { flex-wrap: wrap; }
 .profile-switcher { flex: 1 1 180px; min-width: 0; max-width: 100%; }
 .profile-switcher label { display: block; font-size: .81rem; font-weight: 700; margin-bottom: 4px; }
+.window-navigation { flex: 1 0 100%; min-width: 0; }
+.navigation-toggle { display: block; margin-left: auto; }
+.navigation-menu { display: grid; gap: 8px; margin-top: 12px; }
+.navigation-menu a { display: flex; align-items: center; min-height: 46px; min-width: 0; padding: 10px 14px; border: 1px solid #a9c3b1; border-radius: 8px; color: #24593e; text-decoration: none; overflow-wrap: anywhere; }
+.navigation-menu a:hover, .navigation-menu a[aria-current="page"] { background: #eaf3ed; }
+.navigation-menu a[aria-current="page"] { font-weight: 700; border-color: #24593e; }
+.navigation-menu a:focus-visible { outline: 3px solid #7aaa90; outline-offset: 2px; }
+@media (min-width: 580px) { .navigation-menu { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 580px) { .profile-switcher { flex: 0 1 260px; } }
 .main { max-width: 740px; margin: 0 auto; padding: 28px 16px 40px; min-height: calc(100vh - 140px); }
 .intro { margin-bottom: 24px; }
