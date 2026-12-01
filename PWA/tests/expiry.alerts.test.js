@@ -24,6 +24,7 @@ function boot(today = [2026, 10, 24]) {
     localStorage: { getItem: key => storage.get(key) ?? null }
   });
   vm.runInContext(read('date-utils.js'), context);
+  vm.runInContext(read('ingredient-units.js'), context);
   vm.runInContext(read('pantry.js'), context);
   return { context, get, storage, render(items) {
     storage.set('smartPantry_inventory', JSON.stringify(items));

@@ -165,6 +165,7 @@ test('imported markup is displayed as pantry text rather than inserted as HTML',
   app.context.localStorage = app.context.window.localStorage;
   app.context.obterEstadoValidade = () => null;
   app.context.document.addEventListener = () => {};
+  vm.runInContext(read('ingredient-units.js'), app.context);
   vm.runInContext(read('pantry.js'), app.context);
   app.context.renderPantry();
   const html = app.get('pantry-list').innerHTML;
@@ -172,4 +173,15 @@ test('imported markup is displayed as pantry text rather than inserted as HTML',
   assert.ok(html.includes('&lt;b&gt;Grains&lt;/b&gt;'));
   assert.ok(!html.includes('<img'));
   assert.ok(!html.includes('data-id="rice" onclick='));
+});
+
+test('SCRUM-62: fractional pantry amounts and units survive backup export and import', async () => {
+  const source = boot(new Map([[PROFILE_KEY, JSON.stringify(profiles)], [PANTRY_KEY, JSON.stringify([
+    { ...pantry[0], quantity: 0.5, unit: 'kg' }
+  ])]]));
+  const snapshot = source.api.createSnapshot(source.context.window.localStorage);
+  const target = boot();
+  await target.choose(JSON.stringify(snapshot));
+  assert.equal(target.reloads, 1);
+  assert.deepEqual(JSON.parse(target.storage.get(PANTRY_KEY)), [{ ...pantry[0], quantity: 0.5, unit: 'kg' }]);
 });
