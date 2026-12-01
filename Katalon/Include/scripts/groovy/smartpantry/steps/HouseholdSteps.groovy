@@ -57,6 +57,18 @@ class HouseholdSteps {
         WebUI.verifyElementVisible(byTestId('onboarding-screen'))
     }
 
+    @Then('the navigation menu is hidden during required household setup')
+    void verifyRequiredSetupHidesNavigation() {
+        WebUI.verifyEqual(WebUI.waitForElementPresent(byTestId('navigation-toggle'), 10), true)
+        WebUI.verifyEqual(WebUI.waitForElementNotVisible(byTestId('navigation-toggle'), 10), true)
+        WebUI.verifyElementNotVisible(byTestId('navigation-menu'))
+    }
+
+    @Then('the navigation menu is available after household setup')
+    void verifyNavigationAvailable() {
+        WebUI.verifyEqual(WebUI.waitForElementVisible(byTestId('navigation-toggle'), 10), true)
+    }
+
     @Then('the onboarding screen should be visible')
     void onboardingThenVisible() {
         WebUI.verifyElementVisible(byTestId('onboarding-screen'))

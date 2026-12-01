@@ -15,6 +15,7 @@
     ['shopping-list.html', 'Shopping list', 'Lista de compras']
   ];
   const container = document.createElement('div');
+  container.id = 'window-navigation';
   container.className = 'window-navigation';
   const toggle = document.createElement('button');
   toggle.type = 'button';
@@ -30,6 +31,8 @@
   menu.setAttribute('aria-label', portuguese ? 'Navegação da aplicação' : 'App navigation');
 
   const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+  // The profile page reveals navigation only after it finds a valid household.
+  container.hidden = currentPage === 'index.html';
   for (const [page, english, translated] of pages) {
     const link = document.createElement('a');
     link.href = './' + page;

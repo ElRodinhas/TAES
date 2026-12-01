@@ -54,6 +54,8 @@
   }
 
   function switchScreen(screen) {
+    const navigation = $('window-navigation');
+    if (navigation) navigation.hidden = state.households.length === 0;
     setupScreen.hidden = screen !== 'setup';
     householdsScreen.hidden = screen !== 'households';
     $('profile-switcher').hidden = screen !== 'households';

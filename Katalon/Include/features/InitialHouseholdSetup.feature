@@ -6,6 +6,7 @@ Feature: Initial household setup
 
   Background:
     Given I open Smart Pantry with no saved households
+    Then the navigation menu is hidden during required household setup
 
   @AC1
   Scenario: Complete onboarding with valid profile data
@@ -17,6 +18,7 @@ Feature: Initial household setup
     And I enter "mushrooms, coriander" as excluded ingredients
     And I save the household profile
     Then the household management screen should be visible
+    And the navigation menu is available after household setup
     And the active household should be named "Test home"
     And the active household summary should be "3 servings · Vegetarian"
     And the household card should list allergy "Peanuts" and excluded ingredients "mushrooms, coriander"
@@ -27,6 +29,7 @@ Feature: Initial household setup
     When I reload the Smart Pantry application
     Then the household management screen should be visible
     And the onboarding screen should not be visible
+    And the navigation menu is available after household setup
     And the active household should be named "Test home"
 
   @AC3
@@ -37,6 +40,7 @@ Feature: Initial household setup
     Then the onboarding screen should be visible
     And I should see the serving count error "Enter a whole number between 1 and 30."
     And no household profile should be stored
+    And the navigation menu is hidden during required household setup
 
   @AC3
   Scenario Outline: Invalid serving counts cannot finish onboarding
@@ -46,6 +50,7 @@ Feature: Initial household setup
     Then the onboarding screen should be visible
     And I should see the serving count error "Enter a whole number between 1 and 30."
     And no household profile should be stored
+    And the navigation menu is hidden during required household setup
 
     Examples:
       | servings |
