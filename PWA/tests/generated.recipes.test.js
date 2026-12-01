@@ -11,7 +11,7 @@ const recipe = { title: 'Arroz de tomate', servings: 3, prepMinutes: 5, cookMinu
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 // Exercise real event handlers with the same minimal DOM approach as the profile tests.
-function boot({ storage = new Map(), reply = () => ({ status: 'ready', recipe }), online = true, household = true, failWrites = false, failReads = false, page = 'discovery' } = {}) {
+function boot({ storage = new Map(), reply = () => ({ status: 'ready', recipe }), online = true, household = true, failWrites = false, failReads = false, page = 'discovery', deferredMenu = false } = {}) {
   function element(tag = '') {
     return {
       tag, open: false, value: '', hidden: false, disabled: false, checked: false, textContent: '', dataset: {}, children: [], listeners: {}, style: {}, attributes: {},
@@ -28,7 +28,9 @@ function boot({ storage = new Map(), reply = () => ({ status: 'ready', recipe })
     };
   }
   const fields = new Map();
+  let menuReady = !deferredMenu;
   const get = (id) => {
+    if (id === 'saved-recipes-link' && !menuReady) return null;
     if (page === 'discovery' && ['saved-recipes', 'saved-search', 'saved-status'].includes(id)) return null;
     if (page === 'saved' && id === 'saved-recipes-link') return null;
     if (!fields.has(id)) fields.set(id, element());
@@ -54,6 +56,11 @@ function boot({ storage = new Map(), reply = () => ({ status: 'ready', recipe })
   if (page === 'discovery') vm.runInContext(source, context);
   const app = {
     get, storage, calls, active, windowListeners,
+    mountMenu(label) {
+      menuReady = true;
+      get('saved-recipes-link').dataset.savedRecipesLabel = label;
+      windowListeners.pageshow();
+    },
     click(id) { get(id).listeners.click(); },
     add(name = 'arroz cozido', amount = '200 g') { get('leftover-name').value = name; get('leftover-amount').value = amount; app.click('add-leftover'); },
     async submit(servings = '3') { get('generation-servings').value = servings; get('generate-form').listeners.submit({ preventDefault() {} }); await tick(); },
@@ -153,7 +160,7 @@ test('generated text is rendered as text, and a profile change invalidates an in
   assert.match(app.get('generation-message').textContent, /perfil válido/);
 });
 
-test('discovery shows a saved-recipe count, updated after saving without rendering the collection', async () => {
+test('discovery menu shows a saved-recipe count, updated after saving without rendering the collection', async () => {
   const app = boot();
   assert.equal(app.get('saved-recipes-link').textContent, 'Receitas Guardadas (0)');
   app.add();
@@ -164,6 +171,16 @@ test('discovery shows a saved-recipe count, updated after saving without renderi
   save.listeners.click();
   assert.equal(JSON.parse(app.storage.get(SAVED)).length, 1);
   assert.equal(app.get('saved-recipes'), null);
+});
+
+test('saved-recipe menu count initializes after the deferred menu mounts and keeps its language', () => {
+  const storage = new Map([[SAVED, JSON.stringify([recipe])]]);
+  const before = new Map(storage);
+  const app = boot({ storage, deferredMenu: true });
+  assert.equal(app.get('saved-recipes-link'), null);
+  app.mountMenu('Saved recipes');
+  assert.equal(app.get('saved-recipes-link').textContent, 'Saved recipes (1)');
+  assert.deepEqual(storage, before);
 });
 
 test('existing saved recipes open as collapsed cards with portions and total time, without storage changes', () => {
