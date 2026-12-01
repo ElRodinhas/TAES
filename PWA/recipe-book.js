@@ -35,8 +35,9 @@
   function updateSavedLink() {
     const link = $('saved-recipes-link');
     if (!link) return;
-    try { link.textContent = `Receitas Guardadas (${readSaved().length})`; }
-    catch { link.textContent = 'Receitas Guardadas'; }
+    const label = link.dataset.savedRecipesLabel || 'Receitas Guardadas';
+    try { link.textContent = `${label} (${readSaved().length})`; }
+    catch { link.textContent = label; }
   }
   function saveRecipe(recipe) {
     if (!isRecipe(recipe)) throw new Error('STORAGE');
@@ -82,6 +83,8 @@
   window.addEventListener('storage', (event) => {
     if (event.key === STORAGE_KEY || event.key === null) { updateSavedLink(); renderSaved(); }
   });
+  // The shared menu is created by a deferred script after this script runs.
+  window.addEventListener('pageshow', updateSavedLink);
   updateSavedLink();
   renderSaved();
   if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});

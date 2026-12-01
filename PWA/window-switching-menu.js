@@ -11,7 +11,7 @@
     ['pantry.html', 'Pantry', 'Despensa'],
     ['scan.html', 'Scanner / add product', 'Scanner / adicionar produto'],
     ['recipes.html', 'Find or generate recipes', 'Procurar ou gerar receitas'],
-    ['saved-recipes.html', 'Saved recipes', 'Receitas guardadas'],
+    ['saved-recipes.html', 'Saved recipes', 'Receitas Guardadas'],
     ['shopping-list.html', 'Shopping list', 'Lista de compras']
   ];
   const container = document.createElement('div');
@@ -34,6 +34,11 @@
     const link = document.createElement('a');
     link.href = './' + page;
     link.textContent = portuguese ? translated : english;
+    if (page === 'saved-recipes.html') {
+      link.id = 'saved-recipes-link';
+      link.dataset.testid = 'saved-recipes-link';
+      link.dataset.savedRecipesLabel = link.textContent;
+    }
     if (page === currentPage) link.setAttribute('aria-current', 'page');
     menu.append(link);
   }
