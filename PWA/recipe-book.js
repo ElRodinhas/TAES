@@ -69,6 +69,14 @@
           summary.append(element('h2', recipe.title), element('p', `${recipe.servings} porções · ${recipe.totalMinutes} min`));
           const content = recipeDetails(recipe);
           content.dataset.testid = 'saved-recipe-details';
+
+          const consumeBtn = element('button', 'Confirmar Consumo');
+          consumeBtn.className = 'button button-primary btn-confirm-consumption';
+          consumeBtn.dataset.recipeTitle = recipe.title;
+          consumeBtn.style.marginTop = '15px';
+          consumeBtn.style.width = '100%';
+          content.appendChild(consumeBtn);
+
           card.append(summary, content);
           list.append(card);
         });
@@ -84,5 +92,54 @@
   });
   updateSavedLink();
   renderSaved();
-  if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => { });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const listContainer = document.getElementById('saved-recipes');
+    if (listContainer) {
+      listContainer.addEventListener('click', (e) => {
+        if (e.target.classList.contains('btn-confirm-consumption')) {
+          const recipeTitle = e.target.dataset.recipeTitle;
+          const saved = readSaved();
+          const recipe = saved.find(r => r.title === recipeTitle);
+          if (recipe && recipe.ingredients) {
+            updatePantryAfterConsumption(recipe.ingredients);
+            alert(`Consumo confirmado! A despensa foi atualizada.`);
+          }
+        }
+      });
+    }
+  });
+
+  function updatePantryAfterConsumption(usedIngredients) {
+    let inventory = JSON.parse(localStorage.getItem('smartPantry_inventory')) || [];
+    let warnings = [];
+
+    usedIngredients.forEach(used => {
+      const item = inventory.find(i => i.name.toLowerCase() === used.name.toLowerCase());
+
+      if (item) {
+        const remaining = item.quantity - parseFloat(used.quantity);
+
+        if (remaining < 0) {
+          warnings.push(`Not enough stock for ${used.name}`);
+          item.quantity = 0;
+        } else {
+          item.quantity = remaining;
+        }
+      }
+    });
+
+    inventory = inventory.filter(i => i.quantity > 0);
+
+    localStorage.setItem('smartPantry_inventory', JSON.stringify(inventory));
+
+    if (warnings.length > 0) {
+      alert(warnings.join('\n'));
+    }
+
+    if (typeof renderPantry === 'function') {
+      renderPantry();
+    }
+  }
 })();
