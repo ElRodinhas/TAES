@@ -348,13 +348,22 @@ window.saveProduct = function (event) {
         return;
     }
 
+    const quantity = SmartPantryUnits.quantity($id('productQty')?.value);
+    if (!Number.isFinite(quantity)) {
+        formMsg.textContent = 'Erro: A quantidade tem de ser um número maior que zero.';
+        formMsg.className = 'error';
+        formMsg.hidden = false;
+        return;
+    }
+
     // Criar o objeto do produto
     const product = {
         id: Date.now().toString(), // Identificador único
         barcode: barcode || null,
         name: nameVal,
         category: $id('productCategory').value || 'Geral',
-        quantity: $id('productQty') ? $id('productQty').value : 1,
+        quantity,
+        unit: SmartPantryUnits.normalize($id('productUnit')?.value),
         expiry: $id('productExpiry') ? $id('productExpiry').value : null
     };
 
@@ -375,12 +384,14 @@ window.saveProduct = function (event) {
 
     // 2. Verificar se o produto já existe pelo nome (case-insensitive)
     const existingProductIndex = pantryInventory.findIndex(
-        item => item.name.toLowerCase() === product.name.toLowerCase()
+        item => item.name.toLowerCase() === product.name.toLowerCase() &&
+            SmartPantryUnits.normalize(item.unit) === product.unit
     );
 
     if (existingProductIndex !== -1) {
         pantryInventory[existingProductIndex].quantity =
             Number(pantryInventory[existingProductIndex].quantity) + Number(product.quantity);
+        pantryInventory[existingProductIndex].unit = product.unit;
         if (product.expiry) {
             pantryInventory[existingProductIndex].expiry = product.expiry;
         }
@@ -411,6 +422,7 @@ window.saveProduct = function (event) {
 
 document.addEventListener('DOMContentLoaded', () => {
 
+    SmartPantryUnits.populate($id('productUnit'));
     verifyExpiryDate();
 
     // Se a secção do scanner existir nesta página, liga a câmara automaticamente

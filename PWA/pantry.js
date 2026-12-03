@@ -39,7 +39,7 @@ function renderPantry() {
                 
                 <!-- MODO VISUALIZAÇÃO -->
                 <div class="view-mode">
-                    <p style="margin: 5px 0;"><strong>Quantidade:</strong> ${escapePantryText(item.quantity)}</p>
+                    <p style="margin: 5px 0;"><strong>Quantidade:</strong> <span data-testid="ingredient-amount">${escapePantryText(item.quantity)} ${escapePantryText(SmartPantryUnits.label(item.unit))}</span></p>
                     <div style="margin-top: 15px;">
                         <button class="btn-edit" style="cursor: pointer;">Editar Qtd</button>
                         <button class="btn-delete" style="margin-left: 10px; cursor: pointer; color: red;">Remover</button>
@@ -49,7 +49,10 @@ function renderPantry() {
                 <!-- MODO EDIÇÃO (Oculto por defeito) -->
                 <div class="edit-mode" style="display: none; margin-top: 15px;">
                     <label style="display: block; margin-bottom: 5px;">Nova Quantidade:</label>
-                    <input type="number" name="edit-quantity" value="${escapePantryText(item.quantity)}" min="1" style="width: 60px; padding: 5px;">
+                    <input type="number" name="edit-quantity" aria-label="Nova quantidade" value="${escapePantryText(item.quantity)}" min="0" step="any" required style="width: 100px; padding: 5px;">
+                    <label>Unidade:
+                        <select name="edit-unit">${SmartPantryUnits.options(item.unit)}</select>
+                    </label>
                     <button class="btn-save-edit" style="margin-left: 10px; cursor: pointer;">Gravar</button>
                     <button class="btn-cancel-edit" style="margin-left: 5px; cursor: pointer; color: red">Cancelar</button>
                 </div>
@@ -99,14 +102,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // 4. Gravar Nova Quantidade
         if (e.target.classList.contains('btn-save-edit')) {
-            const newQty = parseInt(card.querySelector('input[name="edit-quantity"]').value, 10);
+            const newQty = SmartPantryUnits.quantity(card.querySelector('input[name="edit-quantity"]').value);
             
-            if (newQty > 0) {
+            if (Number.isFinite(newQty)) {
                 inventory[itemIndex].quantity = newQty;
+                inventory[itemIndex].unit = SmartPantryUnits.normalize(card.querySelector('[name="edit-unit"]').value);
                 localStorage.setItem('smartPantry_inventory', JSON.stringify(inventory));
                 renderPantry(); // Redesenha a interface com os novos valores
             } else {
-                alert('A quantidade tem de ser pelo menos 1.');
+                alert('A quantidade tem de ser um número maior que zero.');
             }
         }
     });
