@@ -17,6 +17,13 @@ class GenerateRecipesSteps {
         return object
     }
 
+    private void openNavigationMenu() {
+        TestObject toggle = byId('navigation-toggle')
+        WebUI.verifyEqual(WebUI.waitForElementVisible(toggle, 10), true)
+        if (WebUI.getAttribute(toggle, 'aria-expanded') != 'true') WebUI.click(toggle)
+        WebUI.verifyEqual(WebUI.waitForElementVisible(byId('navigation-menu'), 10), true)
+    }
+
     @Before('@generate-recipes')
     void openGenerator() {
         WebUI.openBrowser('')
@@ -135,12 +142,14 @@ class GenerateRecipesSteps {
     void saveAndReload() {
         saveRecipe()
         WebUI.refresh()
+        openNavigationMenu()
         WebUI.verifyEqual(WebUI.getText(byId('saved-recipes-link')), 'Receitas Guardadas (1)')
         WebUI.verifyEqual(WebUI.executeJavaScript("return document.getElementById('saved-recipes') === null", null), true)
     }
 
     @When('I open the saved recipes page')
     void openSavedPage() {
+        openNavigationMenu()
         WebUI.click(byId('saved-recipes-link'))
         WebUI.waitForElementVisible(byId('saved-search'), 10)
     }

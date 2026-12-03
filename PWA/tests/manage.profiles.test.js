@@ -92,12 +92,32 @@ function seeded(households = initialProfiles, activeHouseholdId = 'family') {
   ]);
 }
 
+test('required onboarding hides navigation until the first profile is successfully saved', () => {
+  for (const storage of [new Map(), seeded([]), new Map([[KEY, 'invalid JSON']]), seeded([{ id: 'invalid' }])]) {
+    const app = boot(storage);
+    assert.equal(app.get('window-navigation').hidden, true);
+    app.submitForm({ name: 'Home', servings: '' });
+    assert.equal(app.get('window-navigation').hidden, true);
+    app.submitForm({ name: 'Home', servings: 2 });
+    assert.equal(app.get('window-navigation').hidden, false);
+    assert.equal(boot(storage).get('window-navigation').hidden, false);
+  }
+});
+
+test('a failed first-profile save keeps navigation hidden', () => {
+  const app = boot(new Map(), true);
+  app.submitForm({ name: 'Home', servings: 2 });
+  assert.equal(app.get('form-error').hidden, false);
+  assert.equal(app.get('window-navigation').hidden, true);
+});
+
 test('US-03: cria um novo perfil familiar e guarda-o no armazenamento local', () => {
   const storage = seeded();
   const app = boot(storage);
 
   app.get('add-household').listeners.click();
   assert.equal(app.get('setup-screen').hidden, false);
+  assert.equal(app.get('window-navigation').hidden, false);
 
   app.submitForm({
     name: 'Vegan Guest',
@@ -123,6 +143,7 @@ test('US-03: edita um perfil existente e atualiza as restrições alimentares', 
   const app = boot(storage);
 
   app.clickListAction('edit', 'family');
+  assert.equal(app.get('window-navigation').hidden, false);
   assert.equal(app.get('setup-screen').hidden, false);
 
   app.submitForm({

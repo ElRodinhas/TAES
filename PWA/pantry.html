@@ -8,6 +8,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" href="./icons/icon-192.png">
     <link rel="stylesheet" href="./styles.css">
+    <script src="./window-switching-menu.js" defer></script>
     <script src="./profiles.js" defer></script>
     <title>Smart Pantry - A Minha Despensa</title>
 </head>
@@ -31,10 +32,6 @@
                 <p>Aqui estão os itens que guardaste:</p>
             </div>
 
-            <button type="button" class="button button-secondary" onclick="window.location.href='./recipes.html'">
-                O que posso cozinhar?
-            </button>
-
             <section id="expiry-alert-tray" class="expiry-alert-tray" data-testid="expiry-alert-tray"
                 aria-labelledby="expiry-alert-title" aria-live="polite" hidden>
                 <h2 id="expiry-alert-title">A usar primeiro</h2>
@@ -46,11 +43,6 @@
                 <!-- Os produtos vão aparecer aqui injetados pelo JavaScript -->
             </div>
 
-            <div style="margin-top: 20px; text-align: center;">
-                <button type="button" class="button button-primary" onclick="window.location.href='./scan.html'">
-                    + Adicionar Novo Produto
-                </button>
-            </div>
         </section>
     </main>
 
