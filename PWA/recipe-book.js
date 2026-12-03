@@ -71,6 +71,74 @@
     updateSavedLink();
   }
   const normalize = (text) => text.trim().toLocaleLowerCase('pt-PT').normalize('NFD').replace(/\p{M}/gu, '');
+
+
+
+
+  const COLLECTIONS_KEY = 'smartPantry.collections.v1';
+
+  function readCollections() {
+    try {
+      return JSON.parse(localStorage.getItem(COLLECTIONS_KEY)) || [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCollections(collections) {
+    localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections));
+    renderCollections();
+    renderSaved();
+  }
+
+  function createCollection(name) {
+    if (!name || !name.trim()) return;
+    const collections = readCollections();
+    collections.push({ id: 'col-' + Date.now(), name: name.trim(), recipeIds: [] });
+    saveCollections(collections);
+  }
+
+  function renderCollections() {
+    const container = $('collections-container');
+    if (!container) return;
+
+    const collections = readCollections();
+
+    const activeFilter = localStorage.getItem('smartPantry.activeCollectionFilter');
+
+    container.innerHTML = '';
+
+    if (collections.length === 0) {
+      container.innerHTML = '<p>Ainda não tens coleções. Cria uma para organizar as tuas receitas.</p>';
+      return;
+    }
+
+    collections.forEach(col => {
+      const btn = element('button', col.name);
+      const isActive = activeFilter === col.name;
+
+      btn.className = `button button-secondary collection-btn ${isActive ? 'active-collection' : ''}`;
+      btn.dataset.collectionName = col.name;
+      btn.style.margin = '5px';
+      btn.addEventListener('click', () => {
+        localStorage.setItem('smartPantry.activeCollectionFilter', col.name);
+        renderSaved();
+        renderCollections();
+      });
+      container.appendChild(btn);
+    });
+
+    const clearBtn = element('button', 'Mostrar Todas');
+    clearBtn.className = `button button-primary ${!activeFilter ? 'active-collection' : ''}`;
+    clearBtn.style.margin = '5px';
+    clearBtn.addEventListener('click', () => {
+      localStorage.removeItem('smartPantry.activeCollectionFilter');
+      renderSaved();
+      renderCollections();
+    });
+    container.appendChild(clearBtn);
+  }
+
   function renderSaved() {
     const list = $('saved-recipes');
     if (!list) return;
@@ -78,7 +146,17 @@
     try {
       const saved = readSaved();
       const query = normalize($('saved-search').value);
-      const matches = saved.map((recipe, index) => ({ recipe, index })).filter(({ recipe }) => normalize(recipe.title).includes(query));
+      let matches = saved.map((recipe, index) => ({ recipe, index })).filter(({ recipe }) => normalize(recipe.title).includes(query));
+
+      const activeCollection = localStorage.getItem('smartPantry.activeCollectionFilter');
+      if (activeCollection) {
+        const collections = readCollections();
+        const collection = collections.find(c => c.name === activeCollection);
+        if (collection) {
+          matches = matches.filter(({ recipe }) => collection.recipeIds.includes(recipe.title));
+        }
+      }
+
       $('saved-status').textContent = query ? `${matches.length} de ${saved.length} receitas` : `${saved.length} ${saved.length === 1 ? 'receita guardada' : 'receitas guardadas'}`;
       if (!saved.length) {
         list.append(element('p', 'Ainda não guardaste receitas. Procura ou gera uma receita para começar.'));
@@ -104,6 +182,45 @@
           }
           content.append(consumeBtn);
 
+          const collections = readCollections();
+          const recipeCollections = collections.filter(c => c.recipeIds.includes(recipe.title));
+          const collectionSelector = element('select');
+          collectionSelector.className = 'collection-selector';
+          collectionSelector.style.marginTop = '10px';
+          collectionSelector.style.padding = '5px';
+          collectionSelector.dataset.recipeTitle = recipe.title;
+
+          const defaultOption = element('option', 'Adicionar à coleção...');
+          defaultOption.value = '';
+          collectionSelector.appendChild(defaultOption);
+
+          collections.forEach(col => {
+            const option = element('option', col.name);
+            option.value = col.name;
+            if (col.recipeIds.includes(recipe.title)) option.selected = true;
+            collectionSelector.appendChild(option);
+          });
+
+          collectionSelector.addEventListener('change', (e) => {
+            const selectedCollection = e.target.value;
+            const collections = readCollections();
+
+            collections.forEach(col => {
+              col.recipeIds = col.recipeIds.filter(title => title !== recipe.title);
+            });
+
+            if (selectedCollection) {
+              const col = collections.find(c => c.name === selectedCollection);
+              if (col && !col.recipeIds.includes(recipe.title)) {
+                col.recipeIds.push(recipe.title);
+                saveCollections(collections);
+              }
+            }
+            saveCollections(collections);
+          });
+
+          content.appendChild(collectionSelector);
+
           card.append(summary, content);
           list.append(card);
         });
@@ -119,7 +236,7 @@
     window.addEventListener('storage', (event) => { if (event.key === STORAGE_KEY || event.key === null) { updateSavedLink(); renderSaved(); } });
     updateSavedLink();
     renderSaved();
-    if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => { });
 
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
       document.addEventListener('DOMContentLoaded', () => {
@@ -174,4 +291,24 @@
   }
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
+
+  if (typeof window !== 'undefined') {
+    document.addEventListener('DOMContentLoaded', () => {
+      const createBtn = $('btn-create-collection');
+      if (createBtn) {
+        createBtn.addEventListener('click', () => {
+          const input = $('new-collection-name');
+          if (input && input.value.trim()) {
+            createCollection(input.value);
+            input.value = '';
+          }
+        });
+      }
+      renderCollections();
+    });
+  }
+
+  api.createCollection = createCollection;
+  api.renderCollections = renderCollections;
+
 })();
