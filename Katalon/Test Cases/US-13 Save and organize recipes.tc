@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Test Case for US-13: Save and organize recipes into collections.</description>
+   <name>US-13 Save and organize recipes</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>814bab37-8a0c-4bae-b842-47281cf3bcd3</testCaseGuid>
+</TestCaseEntity>

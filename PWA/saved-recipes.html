@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,7 +17,8 @@
             <div class="brand" aria-label="Smart Pantry">Smart Pantry</div>
             <div id="profile-switcher" class="profile-switcher" data-testid="profile-switcher" hidden>
                 <label for="active-profile">Perfil ativo</label>
-                <select id="active-profile" data-testid="active-profile" aria-describedby="profile-switch-error"></select>
+                <select id="active-profile" data-testid="active-profile"
+                    aria-describedby="profile-switch-error"></select>
                 <p id="profile-switch-error" role="alert" hidden></p>
             </div>
         </div>
@@ -25,12 +27,26 @@
         <section aria-labelledby="saved-title">
             <div class="intro">
                 <h1 id="saved-title">Receitas Guardadas</h1>
-                <p>As tuas receitas, disponíveis neste dispositivo mesmo sem ligação à Internet. Abre um cartão para ver os ingredientes e a preparação.</p>
-                <p>Partilhadas entre os perfis. Confirma se a receita é adequada ao perfil ativo, sobretudo em caso de alergia.</p>
+                <p>As tuas receitas, disponíveis neste dispositivo mesmo sem ligação à Internet. Abre um cartão para ver
+                    os ingredientes e a preparação.</p>
+                <p>Partilhadas entre os perfis. Confirma se a receita é adequada ao perfil ativo, sobretudo em caso de
+                    alergia.</p>
+            </div>
+            <div class="form-card" style="margin-bottom: 20px;">
+                <h3>As Minhas Coleções</h3>
+                <div id="collections-container" style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+                </div>
+
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" id="new-collection-name" placeholder="Nome da nova coleção"
+                        style="flex: 1; padding: 8px;">
+                    <button id="btn-create-collection" class="button button-primary">Criar Coleção</button>
+                </div>
             </div>
             <div class="field">
                 <label for="saved-search">Pesquisar pelo título</label>
-                <input id="saved-search" data-testid="saved-search" type="search" placeholder="Ex.: arroz de tomate" aria-controls="saved-recipes">
+                <input id="saved-search" data-testid="saved-search" type="search" placeholder="Ex.: arroz de tomate"
+                    aria-controls="saved-recipes">
             </div>
             <p id="saved-status" data-testid="saved-status" role="status" aria-live="polite"></p>
             <div id="saved-recipes" data-testid="saved-recipes" class="household-list"></div>
