@@ -1,0 +1,90 @@
+package smartpantry.steps
+
+import com.kms.katalon.core.testobject.ConditionType
+import com.kms.katalon.core.testobject.TestObject
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import groovy.json.JsonOutput
+import io.cucumber.java.After
+import io.cucumber.java.Before
+import io.cucumber.java.en.Given
+import io.cucumber.java.en.Then
+import io.cucumber.java.en.When
+
+class TrackRecipePreparationSteps {
+
+    private static final String SAVED_RECIPES_URL = "http://localhost:8000/saved-recipes.html"
+    private static final String STORAGE_KEY = "smartPantry.generatedRecipes.v1"
+
+    private TestObject xpath(String expr) {
+        TestObject to = new TestObject(expr)
+        to.addProperty("xpath", ConditionType.EQUALS, expr)
+        return to
+    }
+
+    @Before("@track-recipe-preparation")
+    void openBrowser() {
+        WebUI.openBrowser('')
+        WebUI.navigateToUrl(SAVED_RECIPES_URL)
+    }
+
+    @After("@track-recipe-preparation")
+    void closeBrowser() {
+        try {
+            WebUI.closeBrowser()
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Given("a saved recipe {string} with {int} preparations exists")
+    void seedSavedRecipe(String title, int cookedCount) {
+        Map recipe = [
+            title: title,
+            servings: 2,
+            prepMinutes: 10,
+            cookMinutes: 20,
+            totalMinutes: 30,
+            ingredients: [
+                [name: "Tomate", quantity: 2, unit: "un", sourceIndex: 0]
+            ],
+            steps: ["Cozinhar tudo durante 20 minutos."]
+        ]
+        if (cookedCount > 0) {
+            recipe.cookedCount = cookedCount
+        }
+
+        WebUI.executeJavaScript(
+            "window.localStorage.setItem(arguments[0], arguments[1]);",
+            [STORAGE_KEY, JsonOutput.toJson([recipe])]
+        )
+        WebUI.refresh()
+        WebUI.waitForElementVisible(xpath("//div[@id='saved-recipes']"), 5)
+    }
+
+    @When("the user opens the saved recipe details for {string}")
+    void openRecipeDetails(String title) {
+        TestObject summary = xpath("//details[@data-testid='saved-recipe'][.//h2[normalize-space(.)='${title}']]//summary")
+        WebUI.waitForElementClickable(summary, 5)
+        WebUI.click(summary)
+    }
+
+    @When("the user reloads the saved recipes page and opens {string}")
+    void reloadAndOpenRecipeDetails(String title) {
+        WebUI.refresh()
+        openRecipeDetails(title)
+    }
+
+    @When("the user marks the recipe as prepared")
+    void markRecipeAsPrepared() {
+        TestObject btn = xpath("//details[@open]//button[@data-testid='btn-mark-prepared']")
+        WebUI.waitForElementClickable(btn, 3)
+        WebUI.click(btn)
+    }
+
+    @Then("the preparation counter should display {string}")
+    void verifyPreparationCounter(String expectedText) {
+        TestObject counter = xpath("//details[@open]//*[@data-testid='recipe-prep-count']")
+        WebUI.waitForElementVisible(counter, 3)
+        String actualText = WebUI.getText(counter).trim()
+        assert actualText == expectedText : "Expected '${expectedText}', but got '${actualText}'"
+    }
+}
