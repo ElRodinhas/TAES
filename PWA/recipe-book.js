@@ -2,12 +2,15 @@
 (() => {
   'use strict';
   const STORAGE_KEY = 'smartPantry.generatedRecipes.v1';
+  const COLLECTIONS_KEY = 'smartPantry.collections.v1';
   const $ = (id) => (typeof document !== 'undefined' ? document.getElementById(id) : null);
+
   function element(tag, text) {
     const node = document.createElement(tag);
     if (text !== undefined) node.textContent = text;
     return node;
   }
+
   function isRecipe(recipe) {
     return recipe && typeof recipe.title === 'string' && Number.isInteger(recipe.servings) && recipe.servings >= 1 && recipe.servings <= 30 &&
       ['prepMinutes', 'cookMinutes', 'totalMinutes'].every((key) => Number.isInteger(recipe[key]) && recipe[key] >= 0) && recipe.totalMinutes > 0 &&
@@ -16,13 +19,76 @@
         item && typeof item.name === 'string' && typeof item.quantity === 'number' && Number.isFinite(item.quantity) && item.quantity > 0 && typeof item.unit === 'string' && (item.sourceIndex === null || Number.isInteger(item.sourceIndex))) &&
       Array.isArray(recipe.steps) && recipe.steps.length > 0 && recipe.steps.every((step) => typeof step === 'string' && step.trim());
   }
+
   const getPreparationCount = (recipe) => (Number.isInteger(recipe?.cookedCount) && recipe.cookedCount >= 0 ? recipe.cookedCount : 0);
   const formatPreparationCount = (count) => `Preparada: ${count} ${count === 1 ? 'vez' : 'vezes'}`;
+
+  function parseStepDurationSeconds(stepText) {
+    if (typeof stepText !== 'string') return 0;
+    let total = 0;
+    const minMatch = stepText.match(/(\d+)\s*(?:minutos?|mins?|minutes?|m\b)/i);
+    const secMatch = stepText.match(/(\d+)\s*(?:segundos?|secs?|seconds?|s\b)/i);
+    if (minMatch) total += parseInt(minMatch[1], 10) * 60;
+    if (secMatch) total += parseInt(secMatch[1], 10);
+    return total;
+  }
+
+  function formatTimerSeconds(totalSeconds) {
+    const safe = Math.max(0, Math.floor(totalSeconds));
+    return `${String(Math.floor(safe / 60)).padStart(2, '0')}:${String(safe % 60).padStart(2, '0')}`;
+  }
+
+  function createStepTimer(totalSeconds) {
+    let remaining = totalSeconds;
+    let intervalId = null;
+    const box = element('div');
+    box.dataset.testid = 'step-timer';
+    if (box.style) box.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-left:10px;flex-wrap:wrap;';
+    const display = element('strong', formatTimerSeconds(remaining));
+    display.dataset.testid = 'step-timer-display';
+    const startBtn = element('button', 'Iniciar');
+    startBtn.type = 'button';
+    startBtn.className = 'button button-secondary';
+    startBtn.dataset.testid = 'btn-timer-start';
+    const pauseBtn = element('button', 'Pausar');
+    pauseBtn.type = 'button';
+    pauseBtn.className = 'button button-secondary';
+    pauseBtn.dataset.testid = 'btn-timer-pause';
+    const resetBtn = element('button', 'Reiniciar');
+    resetBtn.type = 'button';
+    resetBtn.className = 'button button-secondary';
+    resetBtn.dataset.testid = 'btn-timer-reset';
+    const alertEl = element('span', 'Tempo terminado!');
+    alertEl.dataset.testid = 'step-timer-alert';
+    alertEl.setAttribute('role', 'alert');
+    if (alertEl.style) alertEl.style.cssText = 'color:#b91c1c;font-weight:bold;';
+    alertEl.hidden = true;
+    const stopInterval = () => { if (intervalId !== null) { clearInterval(intervalId); intervalId = null; } };
+    startBtn.addEventListener('click', () => {
+      if (intervalId !== null || remaining <= 0) return;
+      intervalId = setInterval(() => {
+        remaining -= 1;
+        display.textContent = formatTimerSeconds(remaining);
+        if (remaining <= 0) { stopInterval(); alertEl.hidden = false; }
+      }, 1000);
+    });
+    pauseBtn.addEventListener('click', stopInterval);
+    resetBtn.addEventListener('click', () => {
+      stopInterval();
+      remaining = totalSeconds;
+      display.textContent = formatTimerSeconds(remaining);
+      alertEl.hidden = true;
+    });
+    box.append(display, startBtn, pauseBtn, resetBtn, alertEl);
+    return box;
+  }
+
   function readSaved() {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     if (!Array.isArray(stored) || !stored.every(isRecipe)) throw new Error('STORAGE');
     return stored;
   }
+
   function markRecipePrepared(recipeIndex) {
     const saved = readSaved();
     if (!saved[recipeIndex]) throw new Error('NOT_FOUND');
@@ -31,6 +97,7 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     return nextCount;
   }
+
   function recipeDetails(recipe, headingTag = 'h3', options = {}) {
     const content = element('div');
     content.className = 'recipe-details';
@@ -52,17 +119,25 @@
     const ingredients = element('ul');
     recipe.ingredients.forEach((item) => ingredients.append(element('li', `${item.quantity.toLocaleString('pt-PT')} ${item.unit} de ${item.name}${item.sourceIndex === null ? ' — Em falta' : ''}`)));
     const steps = element('ol');
-    recipe.steps.forEach((step) => steps.append(element('li', step)));
+    recipe.steps.forEach((step) => {
+      const li = element('li', step);
+      const seconds = parseStepDurationSeconds(step);
+      if (seconds > 0) li.append(createStepTimer(seconds));
+      steps.append(li);
+    });
     content.append(element(headingTag, 'Ingredientes'), ingredients, element(headingTag, 'Preparação'), steps);
     content.append(element('p', 'Receita gerada por IA. Confirma os ingredientes e rótulos, sobretudo em caso de alergia.'));
     return content;
   }
+
   function updateSavedLink() {
     const link = $('saved-recipes-link');
     if (!link) return;
-    try { link.textContent = `Receitas Guardadas (${readSaved().length})`; }
-    catch { link.textContent = 'Receitas Guardadas'; }
+    const label = link.dataset.savedRecipesLabel || 'Receitas Guardadas';
+    try { link.textContent = `${label} (${readSaved().length})`; }
+    catch { link.textContent = label; }
   }
+
   function saveRecipe(recipe) {
     if (!isRecipe(recipe)) throw new Error('STORAGE');
     const saved = readSaved();
@@ -70,12 +145,8 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
     updateSavedLink();
   }
+
   const normalize = (text) => text.trim().toLocaleLowerCase('pt-PT').normalize('NFD').replace(/\p{M}/gu, '');
-
-
-
-
-  const COLLECTIONS_KEY = 'smartPantry.collections.v1';
 
   function readCollections() {
     try {
@@ -103,7 +174,6 @@
     if (!container) return;
 
     const collections = readCollections();
-
     const activeFilter = localStorage.getItem('smartPantry.activeCollectionFilter');
 
     container.innerHTML = '';
@@ -119,24 +189,24 @@
 
       btn.className = `button button-secondary collection-btn ${isActive ? 'active-collection' : ''}`;
       btn.dataset.collectionName = col.name;
-      btn.style.margin = '5px';
+      if (btn.style) btn.style.margin = '5px';
       btn.addEventListener('click', () => {
         localStorage.setItem('smartPantry.activeCollectionFilter', col.name);
         renderSaved();
         renderCollections();
       });
-      container.appendChild(btn);
+      container.append(btn);
     });
 
     const clearBtn = element('button', 'Mostrar Todas');
     clearBtn.className = `button button-primary ${!activeFilter ? 'active-collection' : ''}`;
-    clearBtn.style.margin = '5px';
+    if (clearBtn.style) clearBtn.style.margin = '5px';
     clearBtn.addEventListener('click', () => {
       localStorage.removeItem('smartPantry.activeCollectionFilter');
       renderSaved();
       renderCollections();
     });
-    container.appendChild(clearBtn);
+    container.append(clearBtn);
   }
 
   function renderSaved() {
@@ -183,43 +253,43 @@
           content.append(consumeBtn);
 
           const collections = readCollections();
-          const recipeCollections = collections.filter(c => c.recipeIds.includes(recipe.title));
           const collectionSelector = element('select');
           collectionSelector.className = 'collection-selector';
-          collectionSelector.style.marginTop = '10px';
-          collectionSelector.style.padding = '5px';
+          if (collectionSelector.style) {
+            collectionSelector.style.marginTop = '10px';
+            collectionSelector.style.padding = '5px';
+          }
           collectionSelector.dataset.recipeTitle = recipe.title;
 
           const defaultOption = element('option', 'Adicionar à coleção...');
           defaultOption.value = '';
-          collectionSelector.appendChild(defaultOption);
+          collectionSelector.append(defaultOption);
 
           collections.forEach(col => {
             const option = element('option', col.name);
             option.value = col.name;
             if (col.recipeIds.includes(recipe.title)) option.selected = true;
-            collectionSelector.appendChild(option);
+            collectionSelector.append(option);
           });
 
           collectionSelector.addEventListener('change', (e) => {
             const selectedCollection = e.target.value;
-            const collections = readCollections();
+            const currentCollections = readCollections();
 
-            collections.forEach(col => {
+            currentCollections.forEach(col => {
               col.recipeIds = col.recipeIds.filter(title => title !== recipe.title);
             });
 
             if (selectedCollection) {
-              const col = collections.find(c => c.name === selectedCollection);
+              const col = currentCollections.find(c => c.name === selectedCollection);
               if (col && !col.recipeIds.includes(recipe.title)) {
                 col.recipeIds.push(recipe.title);
-                saveCollections(collections);
               }
             }
-            saveCollections(collections);
+            saveCollections(currentCollections);
           });
 
-          content.appendChild(collectionSelector);
+          content.append(collectionSelector);
 
           card.append(summary, content);
           list.append(card);
@@ -227,34 +297,6 @@
       }
     } catch {
       $('saved-status').textContent = 'Não foi possível ler as receitas guardadas neste dispositivo.';
-    }
-  }
-  const api = { isRecipe, saveRecipe, recipeDetails, getPreparationCount, formatPreparationCount, markRecipePrepared };
-  if (typeof window !== 'undefined') {
-    window.SmartPantryRecipeBook = api;
-    $('saved-search')?.addEventListener('input', renderSaved);
-    window.addEventListener('storage', (event) => { if (event.key === STORAGE_KEY || event.key === null) { updateSavedLink(); renderSaved(); } });
-    updateSavedLink();
-    renderSaved();
-    if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => { });
-
-    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
-      document.addEventListener('DOMContentLoaded', () => {
-        const listContainer = $('saved-recipes');
-        if (listContainer) {
-          listContainer.addEventListener('click', (e) => {
-            if (e.target.classList.contains('btn-confirm-consumption')) {
-              const recipeTitle = e.target.dataset.recipeTitle;
-              const saved = readSaved();
-              const recipe = saved.find(r => r.title === recipeTitle);
-              if (recipe && recipe.ingredients) {
-                updatePantryAfterConsumption(recipe.ingredients);
-                alert('Consumo confirmado! A despensa foi atualizada.');
-              }
-            }
-          });
-        }
-      });
     }
   }
 
@@ -290,25 +332,62 @@
     }
   }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  const api = {
+    isRecipe,
+    saveRecipe,
+    recipeDetails,
+    getPreparationCount,
+    formatPreparationCount,
+    markRecipePrepared,
+    parseStepDurationSeconds,
+    formatTimerSeconds,
+    createStepTimer,
+    createCollection,
+    renderCollections
+  };
 
   if (typeof window !== 'undefined') {
-    document.addEventListener('DOMContentLoaded', () => {
-      const createBtn = $('btn-create-collection');
-      if (createBtn) {
-        createBtn.addEventListener('click', () => {
-          const input = $('new-collection-name');
-          if (input && input.value.trim()) {
-            createCollection(input.value);
-            input.value = '';
-          }
-        });
-      }
-      renderCollections();
+    window.SmartPantryRecipeBook = api;
+    $('saved-search')?.addEventListener('input', renderSaved);
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY || event.key === null) { updateSavedLink(); renderSaved(); }
     });
+    window.addEventListener('pageshow', updateSavedLink);
+    updateSavedLink();
+    renderSaved();
+    if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('DOMContentLoaded', () => {
+        const listContainer = $('saved-recipes');
+        if (listContainer) {
+          listContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('btn-confirm-consumption')) {
+              const recipeTitle = e.target.dataset.recipeTitle;
+              const saved = readSaved();
+              const recipe = saved.find(r => r.title === recipeTitle);
+              if (recipe && recipe.ingredients) {
+                updatePantryAfterConsumption(recipe.ingredients);
+                alert('Consumo confirmado! A despensa foi atualizada.');
+              }
+            }
+          });
+        }
+
+        const createBtn = $('btn-create-collection');
+        if (createBtn) {
+          createBtn.addEventListener('click', () => {
+            const input = $('new-collection-name');
+            if (input && input.value.trim()) {
+              createCollection(input.value);
+              input.value = '';
+            }
+          });
+        }
+        renderCollections();
+      });
+    }
   }
 
-  api.createCollection = createCollection;
-  api.renderCollections = renderCollections;
-
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();
