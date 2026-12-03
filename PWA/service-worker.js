@@ -1,9 +1,9 @@
 /* Caches only the app shell; household data remains in localStorage. */
-const CACHE_NAME = 'smart-pantry-shell-v7';
+const CACHE_NAME = 'smart-pantry-shell-v8';
 const APP_FILES = [
   './', './index.html', './styles.css', './app.js', './profiles.js', './barcode-validation.js', './export.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
-  './scan.html', './scanner.js', './pantry.html', './pantry.js',
+  './scan.html', './scanner.js', './pantry.html', './pantry.js', './ingredient-units.js',
   './recipes.html', './recipes.js', './generated-recipes.js', './date-utils.js',
   './saved-recipes.html', './recipe-book.js', './shopping-list.html', './shopping-list.js'
 ];

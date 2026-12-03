@@ -24,9 +24,16 @@
 
         <div class="form-card" style="margin-bottom: 20px;">
             <h3>Adicionar Item Manualmente</h3>
-            <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <input type="text" id="input-item-name" placeholder="Nome do item" style="flex: 2; padding: 8px;">
-                <input type="number" id="input-item-qty" value="1" min="1" style="flex: 1; padding: 8px;">
+            <div class="ingredient-entry">
+                <label>Nome do item
+                    <input type="text" id="input-item-name" placeholder="Nome do item">
+                </label>
+                <label>Quantidade
+                    <input type="number" id="input-item-qty" value="1" min="0" step="any" required>
+                </label>
+                <label>Unidade
+                    <select id="input-item-unit" required></select>
+                </label>
                 <button id="btn-add-item" class="button button-primary">Adicionar</button>
             </div>
         </div>
@@ -42,7 +49,7 @@
 
         <section id="batch-transfer-section" class="form-card" style="margin-top: 20px;" hidden>
             <h2>Transferir para a Despensa</h2>
-            <p>Define a quantidade, categoria e data de validade para cada produto comprado:</p>
+            <p>Define a quantidade, unidade, categoria e data de validade para cada produto comprado:</p>
             <div id="batch-transfer-items"></div>
 
             <div style="margin-top: 15px; display: flex; gap: 10px;">
@@ -56,6 +63,7 @@
         </section>
     </main>
 
+    <script src="./ingredient-units.js"></script>
     <script src="./shopping-list.js"></script>
 </body>
 </html>

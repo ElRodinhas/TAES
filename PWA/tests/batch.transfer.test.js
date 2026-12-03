@@ -112,6 +112,7 @@ test('US-24: mostra alerta e não abre o painel quando não existem itens marcad
     }
   });
 
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'ingredient-units.js'), 'utf8'), context);
   vm.runInContext(shoppingListSource, context, { filename: 'shopping-list.js' });
   context.abrirTransferenciaEmLote();
 

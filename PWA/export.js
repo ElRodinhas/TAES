@@ -30,7 +30,7 @@
       if (!isObject(item) || !nonemptyString(item.id) || ids.has(item.id) || !nonemptyString(item.name) ||
           typeof item.category !== 'string' ||
           !['number', 'string'].includes(typeof item.quantity) ||
-          !Number.isFinite(Number(item.quantity)) || Number(item.quantity) < 1) return false;
+          !Number.isFinite(Number(item.quantity)) || Number(item.quantity) <= 0) return false;
       ids.add(item.id);
       if (item.expiry !== null && item.expiry !== undefined && item.expiry !== '' &&
           (typeof item.expiry !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(item.expiry) ||
