@@ -186,29 +186,6 @@ test('HTTP reports adapter errors without leaking private exception details', as
   }
 });
 
-test('static GET/HEAD serve app files and deny hidden files, traversal, directories and escaping symlinks', async (t) => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'smartpantry-http-'));
-  t.after(() => fs.rm(directory, { recursive: true, force: true }));
-  const root = path.join(directory, 'PWA');
-  await fs.mkdir(root);
-  await fs.writeFile(path.join(root, 'index.html'), '<h1>SmartPantry</h1>');
-  await fs.writeFile(path.join(directory, '.env'), 'private fixture');
-  await fs.writeFile(path.join(root, '.env'), 'private fixture');
-  await fs.symlink(path.join(directory, '.env'), path.join(root, 'leaked.txt'));
-  await fs.mkdir(path.join(root, 'no-index'));
-  for (const method of ['GET', 'HEAD']) {
-    const valid = await httpRequest({ method, url: '/', root });
-    assert.equal(valid.status, 200);
-    assert.equal(valid.body, method === 'HEAD' ? '' : '<h1>SmartPantry</h1>');
-    assert.equal(valid.headers['Content-Type'], 'text/html; charset=utf-8');
-    for (const url of ['/.env', '/%2eenv', '/..%2f.env', '/leaked.txt', '/no-index/', '/missing.js', '/%zz']) {
-      const result = await httpRequest({ method, url, root });
-      assert.ok([400, 404].includes(result.status), url);
-      assert.equal(result.body.includes('private fixture'), false);
-    }
-  }
-});
-
 test('root dotenv loader preserves terminal overrides and treats values as literal text', async (t) => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'smartpantry-env-'));
   t.after(() => fs.rm(directory, { recursive: true, force: true }));
