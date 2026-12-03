@@ -144,3 +144,10 @@ input[aria-invalid="true"] { border-color: #b53526; }
     background-color: #f8d7da; 
     border: 1px solid #f5c6cb;
 }
+
+.collection-btn.active-collection {
+    background-color: #17352b !important; 
+    color: white !important;
+    border-color: #17352b !important;
+    font-weight: bold;
+}
