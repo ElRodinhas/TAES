@@ -1,71 +1,81 @@
 const { test, describe, beforeEach } = require('node:test');
 const assert = require('node:assert');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
 
-let store = {};
-const localStorageMock = {
-    getItem: (key) => store[key] || null,
-    setItem: (key, value) => { store[key] = value.toString(); },
-    clear: () => { store = {}; },
-    removeItem: (key) => { delete store[key]; }
-};
-global.localStorage = localStorageMock;
+const source = fs.readFileSync(path.join(__dirname, '..', 'recipe-book.js'), 'utf8');
+let localStorage, fields, alerts;
+
+function element(tag = '') {
+    return {
+        tag, children: [], dataset: {}, style: {}, value: '', textContent: '', handlers: {},
+        append(...nodes) { this.children.push(...nodes); },
+        replaceChildren(...nodes) { this.children = nodes; },
+        addEventListener(type, handler) { this.handlers[type] = handler; }
+    };
+}
+
+function boot() {
+    const store = new Map();
+    localStorage = {
+        getItem: key => store.get(key) ?? null,
+        setItem: (key, value) => store.set(key, String(value)),
+        removeItem: key => store.delete(key)
+    };
+    fields = new Map(['saved-recipes', 'saved-search', 'saved-status', 'collections-container']
+        .map(id => [id, element()]));
+    alerts = [];
+    const documentHandlers = {};
+    const context = vm.createContext({
+        localStorage,
+        alert: message => alerts.push(message),
+        window: { addEventListener() {} },
+        navigator: {},
+        document: {
+            getElementById: id => fields.get(id) ?? null,
+            createElement: element,
+            addEventListener(type, handler) { documentHandlers[type] = handler; }
+        }
+    });
+    vm.runInContext(source, context, { filename: 'recipe-book.js' });
+    documentHandlers.DOMContentLoaded();
+    return context.window.SmartPantryRecipeBook;
+}
+
+function recipe(title, ingredients = [{ name: 'tomate', quantity: 100, unit: 'g', sourceIndex: 0 }]) {
+    return {
+        title, servings: 2, prepMinutes: 10, cookMinutes: 20, totalMinutes: 30,
+        ingredients, steps: ['Corta e cozinha os ingredientes.']
+    };
+}
 
 const COLLECTIONS_KEY = 'smartPantry.collections.v1';
-const RECIPES_KEY = 'smartPantry.generatedRecipes.v1';
+let api;
 
+// Read persisted results, leaving collection mutations to the application.
 function readCollections() {
-    try {
-        return JSON.parse(localStorage.getItem(COLLECTIONS_KEY)) || [];
-    } catch {
-        return [];
-    }
+    return JSON.parse(localStorage.getItem(COLLECTIONS_KEY));
 }
 
-function saveCollections(collections) {
-    localStorage.setItem(COLLECTIONS_KEY, JSON.stringify(collections));
+function assignRecipe(title, collectionName) {
+    const card = fields.get('saved-recipes').children.find(node =>
+        node.dataset.testid === 'saved-recipe' && node.children[0].children[0].textContent === title);
+    assert.ok(card, `Expected a rendered recipe card for ${title}`);
+    const selector = card.children[1].children.find(node => node.tag === 'select');
+    assert.ok(selector, 'Expected the production collection selector');
+    selector.handlers.change({ target: { value: collectionName } });
 }
-
-function createCollection(name) {
-    if (!name || !name.trim()) return;
-    const collections = readCollections();
-    collections.push({ id: 'col-' + Date.now(), name: name.trim(), recipeIds: [] });
-    saveCollections(collections);
-}
-
-function addRecipeToCollection(recipeTitle, collectionName) {
-    const collections = readCollections();
-    const collection = collections.find(c => c.name === collectionName);
-    if (collection && !collection.recipeIds.includes(recipeTitle)) {
-        collection.recipeIds.push(recipeTitle);
-        saveCollections(collections);
-    }
-}
-
-function removeRecipeFromCollection(recipeTitle, collectionName) {
-    const collections = readCollections();
-    const collection = collections.find(c => c.name === collectionName);
-    if (collection) {
-        collection.recipeIds = collection.recipeIds.filter(id => id !== recipeTitle);
-        saveCollections(collections);
-    }
-}
-
-function filterRecipesByCollection(recipes, collectionName) {
-    const collections = readCollections();
-    const collection = collections.find(c => c.name === collectionName);
-    if (!collection) return recipes;
-    return recipes.filter(r => collection.recipeIds.includes(r.title));
-}
-
 
 describe('US-13: Save and organize recipes', () => {
 
     beforeEach(() => {
-        localStorage.clear();
+        api = boot();
+        api.saveRecipe(recipe('Arroz de tomate'));
     });
 
     test('SCRUM-31: deve criar uma nova coleção', () => {
-        createCollection('Carnes');
+        api.createCollection('Carnes');
         const collections = readCollections();
         assert.strictEqual(collections.length, 1);
         assert.strictEqual(collections[0].name, 'Carnes');
@@ -73,8 +83,8 @@ describe('US-13: Save and organize recipes', () => {
     });
 
     test('SCRUM-31: deve adicionar uma receita a uma coleção', () => {
-        createCollection('Carnes');
-        addRecipeToCollection('Arroz de tomate', 'Carnes');
+        api.createCollection('Carnes');
+        assignRecipe('Arroz de tomate', 'Carnes');
         const collections = readCollections();
         const collection = collections.find(c => c.name === 'Carnes');
         assert.strictEqual(collection.recipeIds.length, 1);
@@ -82,35 +92,35 @@ describe('US-13: Save and organize recipes', () => {
     });
 
     test('SCRUM-31: não deve adicionar a mesma receita duas vezes à mesma coleção', () => {
-        createCollection('Carnes');
-        addRecipeToCollection('Arroz de tomate', 'Carnes');
-        addRecipeToCollection('Arroz de tomate', 'Carnes');
+        api.createCollection('Carnes');
+        assignRecipe('Arroz de tomate', 'Carnes');
+        assignRecipe('Arroz de tomate', 'Carnes');
         const collections = readCollections();
         const collection = collections.find(c => c.name === 'Carnes');
         assert.strictEqual(collection.recipeIds.length, 1);
     });
 
     test('SCRUM-31: deve remover uma receita de uma coleção', () => {
-        createCollection('Carnes');
-        addRecipeToCollection('Arroz de tomate', 'Carnes');
-        removeRecipeFromCollection('Arroz de tomate', 'Carnes');
+        api.createCollection('Carnes');
+        assignRecipe('Arroz de tomate', 'Carnes');
+        assignRecipe('Arroz de tomate', '');
         const collections = readCollections();
         const collection = collections.find(c => c.name === 'Carnes');
         assert.strictEqual(collection.recipeIds.length, 0);
     });
 
     test('SCRUM-31: deve filtrar receitas por coleção', () => {
-        // Criar duas receitas de teste
-        const recipes = [
-            { title: 'Arroz de tomate' },
-            { title: 'Batatas cozidas' }
-        ];
+        api.saveRecipe(recipe('Batatas cozidas'));
         
-        createCollection('Carnes');
-        addRecipeToCollection('Arroz de tomate', 'Carnes');
+        api.createCollection('Carnes');
+        assignRecipe('Arroz de tomate', 'Carnes');
         
-        const filtered = filterRecipesByCollection(recipes, 'Carnes');
-        assert.strictEqual(filtered.length, 1);
-        assert.strictEqual(filtered[0].title, 'Arroz de tomate');
+        const button = fields.get('collections-container').children.find(node => node.dataset.collectionName === 'Carnes');
+        button.handlers.click();
+
+        const cards = fields.get('saved-recipes').children;
+        assert.strictEqual(cards.length, 1);
+        assert.strictEqual(cards[0].children[0].children[0].textContent, 'Arroz de tomate');
+        assert.strictEqual(localStorage.getItem('smartPantry.activeCollectionFilter'), 'Carnes');
     });
 });
