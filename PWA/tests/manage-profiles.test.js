@@ -95,7 +95,7 @@ function seeded(households = initialProfiles, activeHouseholdId = 'family') {
 describe('US-03 (SCRUM-21): Manage profiles in settings', () => {
 
 
-  test('US-03: cria um novo perfil familiar e guarda-o no armazenamento local', () => {
+  test('US-03: Cria um novo perfil familiar e guarda-o no armazenamento local', () => {
     const storage = seeded();
     const app = boot(storage);
 
@@ -122,7 +122,7 @@ describe('US-03 (SCRUM-21): Manage profiles in settings', () => {
     assert.equal(app.get('households-screen').hidden, false);
   });
 
-  test('US-03: edita um perfil existente e atualiza as restrições alimentares', () => {
+  test('US-03: Edita um perfil existente e atualiza as restrições alimentares', () => {
     const storage = seeded();
     const app = boot(storage);
 
@@ -147,7 +147,7 @@ describe('US-03 (SCRUM-21): Manage profiles in settings', () => {
     assert.deepEqual(updated.excludedIngredients, ['Garlic']);
   });
 
-  test('US-03: elimina um perfil inativo após confirmação', () => {
+  test('US-03: Elimina um perfil inativo após confirmação', () => {
     const storage = seeded();
     const app = boot(storage);
 
@@ -160,7 +160,7 @@ describe('US-03 (SCRUM-21): Manage profiles in settings', () => {
     assert.equal(saved.activeHouseholdId, 'family');
   });
 
-  test('US-03: impede a eliminação do perfil ativo e oculta o botão de apagar no cartão ativo', () => {
+  test('US-03: Impede a eliminação do perfil ativo e oculta o botão de apagar no cartão ativo', () => {
     const storage = seeded();
     const app = boot(storage);
 

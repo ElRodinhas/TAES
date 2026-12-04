@@ -43,7 +43,7 @@ const receitasExemplo = [
 ];
 
 describe('US-10: Dietary filtering', () => {
-  test('SCRUM-28: constrói o URL do complexSearch com dieta, intolerâncias e ingredientes excluídos', () => {
+  test('SCRUM-28: Constrói o URL do complexSearch com dieta, intolerâncias e ingredientes excluídos', () => {
     const perfil = {
       lifestyle: 'vegan',
       allergies: ['Milk', 'Peanuts'],
@@ -60,7 +60,7 @@ describe('US-10: Dietary filtering', () => {
     assert.equal(url.searchParams.get('addRecipeInformation'), 'true');
   });
 
-  test('SCRUM-28: omite o parâmetro diet quando o perfil é omnivore', () => {
+  test('SCRUM-28: Omite o parâmetro diet quando o perfil é omnivore', () => {
     const url = new URL(construirUrlReceitas('chicken,rice', {
       lifestyle: 'omnivore',
       allergies: [],
@@ -71,7 +71,7 @@ describe('US-10: Dietary filtering', () => {
     assert.equal(url.searchParams.has('excludeIngredients'), false);
   });
 
-  test('SCRUM-28: oculta receitas que contêm um alergénio do perfil ativo', () => {
+  test('SCRUM-28: Oculta receitas que contêm um alergénio do perfil ativo', () => {
     const perfilAlergiaLeite = { lifestyle: 'omnivore', allergies: ['Milk'], excludedIngredients: [] };
     const filtradas = filtrarReceitasPorPerfil(receitasExemplo, perfilAlergiaLeite);
 
@@ -91,14 +91,14 @@ describe('US-10: Dietary filtering', () => {
     assert.deepEqual(filtradas.map((r) => r.title), ['Penne Arrabiata', 'Simple Tomato Basil Salad']);
   });
 
-  test('SCRUM-28: oculta receitas que contêm um ingrediente excluído pelo utilizador', () => {
+  test('SCRUM-28: Oculta receitas que contêm um ingrediente excluído pelo utilizador', () => {
     const perfilSemAlho = { lifestyle: 'omnivore', allergies: [], excludedIngredients: ['Garlic'] };
     const filtradas = filtrarReceitasPorPerfil(receitasExemplo, perfilSemAlho);
 
     assert.deepEqual(filtradas.map((r) => r.title), ['Pasta Margherita', 'Simple Tomato Basil Salad']);
   });
 
-  test('SCRUM-28: procura e renderiza apenas receitas seguras no DOM a partir do perfil guardado', async () => {
+  test('SCRUM-28: Procura e renderiza apenas receitas seguras no DOM a partir do perfil guardado', async () => {
     const storage = new Map([
       ['smartPantry_inventory', JSON.stringify([{ name: 'tomato', quantity: 2, expiry: '2026-12-31' }])],
       ['smartPantry.households.v1', JSON.stringify({

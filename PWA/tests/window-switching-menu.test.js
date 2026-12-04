@@ -44,7 +44,7 @@ function boot(page = 'pantry.html', lang = 'en') {
 
 describe('US-25: Window switching menu', () => {
   for (const page of pages) {
-    test(`SCRUM-60: ${page}: all destinations are real links and the current page is identified`, () => {
+    test(`SCRUM-60: ${page}: All destinations are real links and the current page is identified`, () => {
       const app = boot(page);
       const links = app.menu.children;
       assert.deepEqual(links.map(link => link.href), pages.map(page => './' + page));

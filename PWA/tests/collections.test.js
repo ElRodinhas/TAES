@@ -74,7 +74,7 @@ describe('US-13: Save and organize recipes', () => {
         api.saveRecipe(recipe('Arroz de tomate'));
     });
 
-    test('SCRUM-31: deve criar uma nova coleção', () => {
+    test('SCRUM-31: Deve criar uma nova coleção', () => {
         api.createCollection('Carnes');
         const collections = readCollections();
         assert.equal(collections.length, 1);
@@ -82,7 +82,7 @@ describe('US-13: Save and organize recipes', () => {
         assert.deepEqual(collections[0].recipeIds, []);
     });
 
-    test('SCRUM-31: deve adicionar uma receita a uma coleção', () => {
+    test('SCRUM-31: Deve adicionar uma receita a uma coleção', () => {
         api.createCollection('Carnes');
         assignRecipe('Arroz de tomate', 'Carnes');
         const collections = readCollections();
@@ -91,7 +91,7 @@ describe('US-13: Save and organize recipes', () => {
         assert.equal(collection.recipeIds[0], 'Arroz de tomate');
     });
 
-    test('SCRUM-31: não deve adicionar a mesma receita duas vezes à mesma coleção', () => {
+    test('SCRUM-31: Não deve adicionar a mesma receita duas vezes à mesma coleção', () => {
         api.createCollection('Carnes');
         assignRecipe('Arroz de tomate', 'Carnes');
         assignRecipe('Arroz de tomate', 'Carnes');
@@ -100,7 +100,7 @@ describe('US-13: Save and organize recipes', () => {
         assert.equal(collection.recipeIds.length, 1);
     });
 
-    test('SCRUM-31: deve remover uma receita de uma coleção', () => {
+    test('SCRUM-31: Deve remover uma receita de uma coleção', () => {
         api.createCollection('Carnes');
         assignRecipe('Arroz de tomate', 'Carnes');
         assignRecipe('Arroz de tomate', '');
@@ -109,7 +109,7 @@ describe('US-13: Save and organize recipes', () => {
         assert.equal(collection.recipeIds.length, 0);
     });
 
-    test('SCRUM-31: deve filtrar receitas por coleção', () => {
+    test('SCRUM-31: Deve filtrar receitas por coleção', () => {
         api.saveRecipe(recipe('Batatas cozidas'));
         
         api.createCollection('Carnes');

@@ -40,14 +40,14 @@ function boot(files) {
 }
 
 describe('SCRUM-62: Adicionar unidades de medida', () => {
-  test('SCRUM-62: quantity parsing rejects missing, nonnumeric, nonfinite and nonpositive values', () => {
+  test('SCRUM-62: Quantity parsing rejects missing, nonnumeric, nonfinite and nonpositive values', () => {
     for (const value of ['', ' ', null, undefined, true, [], {}, 0, -0.5, NaN, Infinity, '2kg']) {
       assert.ok(Number.isNaN(units.quantity(value)), String(value));
     }
     assert.equal(units.quantity('0.25'), 0.25);
   });
 
-  test('SCRUM-62: legacy units, litre alias and custom recipe units retain their meaning', () => {
+  test('SCRUM-62: Legacy units, litre alias and custom recipe units retain their meaning', () => {
     assert.equal(units.normalize(undefined), 'un');
     assert.equal(units.normalize('L'), 'l');
     assert.match(units.options('cup'), /value="cup" selected/);
@@ -57,7 +57,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
   });
 
   for (const unit of ['un', 'g', 'kg', 'ml', 'l', 'tsp', 'tbsp']) {
-    test(`SCRUM-62: pantry entry persists fractional quantity and ${unit}`, () => {
+    test(`SCRUM-62: Pantry entry persists fractional quantity and ${unit}`, () => {
       const app = boot(['barcode-validation.js', 'scanner.js']);
       app.get('productName').value = 'Farinha';
       app.get('productCategory').value = 'Mercearia';
@@ -69,7 +69,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
     });
   }
 
-  test('SCRUM-62: pantry entry rejects invalid amounts without mutating stock', () => {
+  test('SCRUM-62: Pantry entry rejects invalid amounts without mutating stock', () => {
     const app = boot(['barcode-validation.js', 'scanner.js']);
     app.get('productName').value = 'Farinha';
     const before = app.storage.get(PANTRY);
@@ -81,7 +81,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
     }
   });
 
-  test('SCRUM-62: pantry additions merge only matching units, treating missing units as un', () => {
+  test('SCRUM-62: Pantry additions merge only matching units, treating missing units as un', () => {
     for (const [oldUnit, newUnit, count, quantity] of [
       ['g', 'kg', 2, 0.25], ['kg', 'kg', 1, 0.75], [undefined, 'un', 1, 0.75], ['L', 'l', 1, 0.75]
     ]) {
@@ -97,7 +97,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
     }
   });
 
-  test('SCRUM-62: shopping entry and editing persist decimals and unit through real event handlers', () => {
+  test('SCRUM-62: Shopping entry and editing persist decimals and unit through real event handlers', () => {
     const app = boot(['shopping-list.js']);
     app.events.DOMContentLoaded[0]();
     app.get('input-item-name').value = 'Farinha';
@@ -118,7 +118,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
     assert.equal(app.alerts.length, 1);
   });
 
-  test('SCRUM-62: pantry rendering and editing handle legacy units and decimal amounts', () => {
+  test('SCRUM-62: Pantry rendering and editing handle legacy units and decimal amounts', () => {
     const app = boot(['pantry.js']);
     app.seed(PANTRY, [{ id: 'flour', name: 'Farinha', quantity: 6 }]);
     app.events.DOMContentLoaded[0]();
@@ -138,7 +138,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
     assert.equal(app.storage.get(PANTRY), before);
   });
 
-  test('SCRUM-62: batch transfer preserves fractions and separates differing units without mutating inputs', () => {
+  test('SCRUM-62: Batch transfer preserves fractions and separates differing units without mutating inputs', () => {
     const shopping = [{ name: 'Farinha', quantity: 0.5, unit: 'kg', checked: true }];
     const inventory = [{ name: 'Farinha', quantity: 500, unit: 'g', category: 'Mercearia', expiry: '' }];
     const before = JSON.stringify({ shopping, inventory });
@@ -156,7 +156,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
     assert.equal(merged.inventory[1].quantity, 0.75);
   });
 
-  test('SCRUM-62: batch transfer form starts with the saved unit and confirms decimal values through the DOM', () => {
+  test('SCRUM-62: Batch transfer form starts with the saved unit and confirms decimal values through the DOM', () => {
     const app = boot(['shopping-list.js']);
     app.seed(SHOPPING, [{ name: 'Farinha', quantity: 0.5, unit: 'kg', checked: true }]);
     app.context.abrirTransferenciaEmLote();
