@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>US-23: discovery card indicators, single-click transfer and shopping-list duplicate prevention.</description>
+   <description>Push missing ingredients directly from recipe discovery cards to my shopping list</description>
    <name>US-23 Add missing ingredients from recipe cards</name>
    <tag>us-23</tag>
    <comment></comment>

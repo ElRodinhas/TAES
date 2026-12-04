@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Update the pantry by removing ingredients upon confirmation</description>
+   <name>US-18 Automatic Pantry Update</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>3113d5f4-8ebb-46b5-a4a3-afc73c4be0f3</testCaseGuid>
+</TestCaseEntity>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Import saved application state</description>
+   <name>US-21 State Import and Restoration</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>90bbdb59-341e-47af-97bb-502775f1f362</testCaseGuid>
+</TestCaseEntity>

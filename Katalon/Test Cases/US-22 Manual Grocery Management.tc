@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Manually add, edit, or remove items from my shopping list</description>
+   <name>US-22 Manual Grocery Management</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>fb0852ad-32d2-4310-9b55-8d02660eafd8</testCaseGuid>
+</TestCaseEntity>

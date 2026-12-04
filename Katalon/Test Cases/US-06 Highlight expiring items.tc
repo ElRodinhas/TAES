@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>US-06: include items expiring in 24 hours and exclude items expiring in 5 days from the alert tray.</description>
+   <description>Items expiring within 48 hours are highlighted</description>
    <name>US-06 Highlight expiring items</name>
    <tag></tag>
    <comment></comment>
+   <recordOption>OTHER</recordOption>
    <testCaseGuid>fb2981ba-cd03-4f21-87ab-c4e9a95a2366</testCaseGuid>
 </TestCaseEntity>

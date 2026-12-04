@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description></description>
+   <description>Scan barcodes to fill item form automatically</description>
    <name>US-07 Scan barcode to add item</name>
    <tag></tag>
    <comment></comment>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Transfer checked items straight from the shopping list into my pantry</description>
+   <name>US-24 Batch Transfer to Pantry</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>c5571e86-ec9f-45ed-902f-8ca2fb3d9363</testCaseGuid>
+</TestCaseEntity>

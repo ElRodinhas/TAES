@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Time specific recipe steps to track cooking times</description>
+   <name>US-17 Built-in countdown timers</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>0b1bed9a-8eee-489c-9d97-ffcc9a8fd68e</testCaseGuid>
+</TestCaseEntity>
