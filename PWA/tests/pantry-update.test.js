@@ -1,5 +1,5 @@
 const { test, describe, beforeEach } = require('node:test');
-const assert = require('node:assert');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -84,8 +84,8 @@ describe('US-18: Automatic Pantry Update', () => {
         const tomato = inventory.find(i => i.name === 'tomato');
         const chicken = inventory.find(i => i.name === 'chicken');
 
-        assert.strictEqual(tomato.quantity, 1);
-        assert.strictEqual(chicken.quantity, 300);
+        assert.equal(tomato.quantity, 1);
+        assert.equal(chicken.quantity, 300);
     });
 
     test('SCRUM-36: Remove o item quando a quantidade chega a zero', () => {
@@ -96,7 +96,7 @@ describe('US-18: Automatic Pantry Update', () => {
         confirmConsumption([{ name: 'onion', quantity: 1 }]);
 
         const inventory = JSON.parse(localStorage.getItem('smartPantry_inventory'));
-        assert.strictEqual(inventory.length, 0);
+        assert.equal(inventory.length, 0);
     });
 
     test('SCRUM-36: Lida com quantidades fracionadas (ex: 0.5)', () => {
@@ -108,7 +108,7 @@ describe('US-18: Automatic Pantry Update', () => {
 
         const inventory = JSON.parse(localStorage.getItem('smartPantry_inventory'));
         const milk = inventory.find(i => i.name === 'milk');
-        assert.strictEqual(milk.quantity, 1);
+        assert.equal(milk.quantity, 1);
     });
 
     test('SCRUM-36: Alerta quando o stock é insuficiente', () => {
@@ -121,8 +121,8 @@ describe('US-18: Automatic Pantry Update', () => {
         const inventory = JSON.parse(localStorage.getItem('smartPantry_inventory'));
         const tomato = inventory.find(i => i.name === 'tomato');
 
-        assert.strictEqual(tomato, undefined);
-        assert.strictEqual(alerts.filter(message => message.startsWith('Not enough stock')).length, 1);
-        assert.strictEqual(alerts[0], 'Not enough stock for tomato');
+        assert.equal(tomato, undefined);
+        assert.equal(alerts.filter(message => message.startsWith('Not enough stock')).length, 1);
+        assert.equal(alerts[0], 'Not enough stock for tomato');
     });
 });

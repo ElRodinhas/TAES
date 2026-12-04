@@ -1,5 +1,5 @@
 const { test, describe, beforeEach } = require('node:test');
-const assert = require('node:assert');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -35,9 +35,9 @@ describe('US-11: Add Missing Ingredients to Shopping List', () => {
         
         const shoppingList = JSON.parse(localStorage.getItem("smartPantry.shoppingList"));
         
-        assert.strictEqual(added, 2);
-        assert.strictEqual(shoppingList.length, 2);
-        assert.strictEqual(shoppingList[0].name, "black beans");
+        assert.equal(added, 2);
+        assert.equal(shoppingList.length, 2);
+        assert.equal(shoppingList[0].name, "black beans");
     });
 
     test('SCRUM-29: Não deve adicionar ingredientes que já estão na despensa', () => {
@@ -53,9 +53,9 @@ describe('US-11: Add Missing Ingredients to Shopping List', () => {
         
         const shoppingList = JSON.parse(localStorage.getItem("smartPantry.shoppingList"));
         
-        assert.strictEqual(added, 1); 
-        assert.strictEqual(shoppingList.length, 1);
-        assert.strictEqual(shoppingList[0].name, "Onion");
+        assert.equal(added, 1);
+        assert.equal(shoppingList.length, 1);
+        assert.equal(shoppingList[0].name, "Onion");
     });
 
     test('SCRUM-29: Não deve duplicar ingredientes que já estão na lista de compras', () => {
@@ -68,7 +68,7 @@ describe('US-11: Add Missing Ingredients to Shopping List', () => {
         
         const shoppingList = JSON.parse(localStorage.getItem("smartPantry.shoppingList"));
         
-        assert.strictEqual(added, 0);
-        assert.strictEqual(shoppingList.length, 1); 
+        assert.equal(added, 0);
+        assert.equal(shoppingList.length, 1);
     });
 });

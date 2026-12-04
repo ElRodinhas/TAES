@@ -1,5 +1,5 @@
 const { test, describe, beforeEach } = require('node:test');
-const assert = require('node:assert');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -33,9 +33,9 @@ describe('US-22: Manual Grocery Management', () => {
         context.addItem("Pão", 2);
         const list = JSON.parse(localStorage.getItem("smartPantry.shoppingList"));
         
-        assert.strictEqual(list.length, 1);
-        assert.strictEqual(list[0].name, "Pão");
-        assert.strictEqual(list[0].quantity, 2);
+        assert.equal(list.length, 1);
+        assert.equal(list[0].name, "Pão");
+        assert.equal(list[0].quantity, 2);
     });
 
     test('SCRUM-40: Deve editar o nome e a quantidade de um item existente', () => {
@@ -46,8 +46,8 @@ describe('US-22: Manual Grocery Management', () => {
         context.saveEdit(0);
         
         const list = JSON.parse(localStorage.getItem("smartPantry.shoppingList"));
-        assert.strictEqual(list[0].name, "Pão de Forma");
-        assert.strictEqual(list[0].quantity, 1);
+        assert.equal(list[0].name, "Pão de Forma");
+        assert.equal(list[0].quantity, 1);
     });
 
     test('SCRUM-40: Deve remover um item da lista', () => {
@@ -56,8 +56,8 @@ describe('US-22: Manual Grocery Management', () => {
         context.removeItem(0); // Remove o Pão
         
         const list = JSON.parse(localStorage.getItem("smartPantry.shoppingList"));
-        assert.strictEqual(list.length, 1);
-        assert.strictEqual(list[0].name, "Leite");
+        assert.equal(list.length, 1);
+        assert.equal(list[0].name, "Leite");
     });
 
     test('SCRUM-40: Deve marcar um item como comprado', () => {
@@ -65,6 +65,6 @@ describe('US-22: Manual Grocery Management', () => {
         context.toggleItem(0, { checked: true, nextElementSibling: { style: {} } });
         
         const list = JSON.parse(localStorage.getItem("smartPantry.shoppingList"));
-        assert.strictEqual(list[0].checked, true);
+        assert.equal(list[0].checked, true);
     });
 });

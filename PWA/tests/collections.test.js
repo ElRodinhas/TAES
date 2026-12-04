@@ -1,5 +1,5 @@
 const { test, describe, beforeEach } = require('node:test');
-const assert = require('node:assert');
+const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -77,9 +77,9 @@ describe('US-13: Save and organize recipes', () => {
     test('SCRUM-31: deve criar uma nova coleção', () => {
         api.createCollection('Carnes');
         const collections = readCollections();
-        assert.strictEqual(collections.length, 1);
-        assert.strictEqual(collections[0].name, 'Carnes');
-        assert.deepStrictEqual(collections[0].recipeIds, []);
+        assert.equal(collections.length, 1);
+        assert.equal(collections[0].name, 'Carnes');
+        assert.deepEqual(collections[0].recipeIds, []);
     });
 
     test('SCRUM-31: deve adicionar uma receita a uma coleção', () => {
@@ -87,8 +87,8 @@ describe('US-13: Save and organize recipes', () => {
         assignRecipe('Arroz de tomate', 'Carnes');
         const collections = readCollections();
         const collection = collections.find(c => c.name === 'Carnes');
-        assert.strictEqual(collection.recipeIds.length, 1);
-        assert.strictEqual(collection.recipeIds[0], 'Arroz de tomate');
+        assert.equal(collection.recipeIds.length, 1);
+        assert.equal(collection.recipeIds[0], 'Arroz de tomate');
     });
 
     test('SCRUM-31: não deve adicionar a mesma receita duas vezes à mesma coleção', () => {
@@ -97,7 +97,7 @@ describe('US-13: Save and organize recipes', () => {
         assignRecipe('Arroz de tomate', 'Carnes');
         const collections = readCollections();
         const collection = collections.find(c => c.name === 'Carnes');
-        assert.strictEqual(collection.recipeIds.length, 1);
+        assert.equal(collection.recipeIds.length, 1);
     });
 
     test('SCRUM-31: deve remover uma receita de uma coleção', () => {
@@ -106,7 +106,7 @@ describe('US-13: Save and organize recipes', () => {
         assignRecipe('Arroz de tomate', '');
         const collections = readCollections();
         const collection = collections.find(c => c.name === 'Carnes');
-        assert.strictEqual(collection.recipeIds.length, 0);
+        assert.equal(collection.recipeIds.length, 0);
     });
 
     test('SCRUM-31: deve filtrar receitas por coleção', () => {
@@ -119,8 +119,8 @@ describe('US-13: Save and organize recipes', () => {
         button.handlers.click();
 
         const cards = fields.get('saved-recipes').children;
-        assert.strictEqual(cards.length, 1);
-        assert.strictEqual(cards[0].children[0].children[0].textContent, 'Arroz de tomate');
-        assert.strictEqual(localStorage.getItem('smartPantry.activeCollectionFilter'), 'Carnes');
+        assert.equal(cards.length, 1);
+        assert.equal(cards[0].children[0].children[0].textContent, 'Arroz de tomate');
+        assert.equal(localStorage.getItem('smartPantry.activeCollectionFilter'), 'Carnes');
     });
 });
