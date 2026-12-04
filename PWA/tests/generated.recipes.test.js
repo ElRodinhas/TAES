@@ -1,4 +1,4 @@
-const test = require('node:test');
+const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -69,190 +69,192 @@ function boot({ storage = new Map(), reply = () => ({ status: 'ready', recipe })
   return app;
 }
 
-test('defaults to active servings and sends combined ingredients and dietary constraints', async () => {
-  const storage = new Map([['smartPantry_inventory', JSON.stringify([{ name: 'tomate', quantity: 300, unit: 'g' }])]]);
-  const app = boot({ storage });
-  assert.equal(app.get('generation-servings').value, 2);
-  app.get('generation-pantry').children[0].children[0].checked = true;
-  app.add();
-  await app.submit();
-  assert.deepEqual(app.calls[0], { ingredients: [{ name: 'tomate', available: '300 g' }, { name: 'arroz cozido', available: '200 g' }], servings: 3,
-    lifestyle: 'vegan', allergies: ['Peanuts'], excludedIngredients: ['cogumelos'], allowMissing: false });
-  assert.match(app.text(app.get('generated-recipe')), /Arroz de tomate/);
-});
-
-test('missing ingredients require an explicit second action; edited inputs invalidate consent', async () => {
-  const app = boot({ reply: (data) => data.allowMissing ? { status: 'ready', recipe } : { status: 'no_recipe', recipe: null } });
-  app.add();
-  await app.submit();
-  assert.equal(app.calls.length, 1);
-  assert.equal(app.get('missing-consent').hidden, false);
-  assert.equal(app.get('generated-recipe').children.length, 0);
-  app.click('allow-missing');
-  await tick();
-  assert.equal(app.calls.length, 2);
-  assert.equal(app.calls[1].allowMissing, true);
-  await app.submit();
-  app.add('cebola', '');
-  assert.equal(app.get('missing-consent').hidden, true);
-  app.click('allow-missing');
-  await tick();
-  assert.equal(app.calls.length, 3);
-});
-
-test('saved recipes survive reload offline without API requests or changing shared inventory', async () => {
-  const app = boot();
-  app.add();
-  await app.submit();
-  const card = app.get('generated-recipe').children[0];
-  card.children.find((child) => child.dataset.testid === 'save-generated-recipe').listeners.click();
-  assert.equal(JSON.parse(app.storage.get(SAVED)).length, 1);
-  const reloaded = boot({ storage: app.storage, online: false, page: 'saved' });
-  assert.match(reloaded.text(reloaded.get('saved-recipes')), /Arroz de tomate/);
-  assert.equal(reloaded.calls.length, 0);
-  assert.deepEqual([...app.storage.keys()], [SAVED]);
-});
-
-test('first launch, empty ingredients and offline generation never call the API', async () => {
-  for (const options of [{ household: false }, {}, { online: false }]) {
-    const app = boot(options);
-    if (options.online === false || options.household === false) app.add();
-    await app.submit();
-    assert.equal(app.calls.length, 0);
-    assert.notEqual(app.get('generation-message').textContent, '');
-  }
-});
-
-test('service failures preserve entered ingredients and allow another request', async () => {
-  for (const error of ['QUOTA', 'TIMEOUT', 'BLOCKED', 'INVALID_RECIPE', 'RESTRICTION', 'NOT_CONFIGURED']) {
-    const app = boot({ reply: () => ({ error }) });
+describe('US-15 (SCRUM-33): Generate recipes with AI', () => {
+  test('US-15: Defaults to active servings and sends combined ingredients and dietary constraints', async () => {
+    const storage = new Map([['smartPantry_inventory', JSON.stringify([{ name: 'tomate', quantity: 300, unit: 'g' }])]]);
+    const app = boot({ storage });
+    assert.equal(app.get('generation-servings').value, 2);
+    app.get('generation-pantry').children[0].children[0].checked = true;
     app.add();
     await app.submit();
-    assert.match(app.text(app.get('leftover-list')), /arroz cozido/);
-    assert.equal(app.get('generated-recipe').children.length, 0);
-    assert.notEqual(app.get('generation-message').textContent, '');
+    assert.deepEqual(app.calls[0], { ingredients: [{ name: 'tomate', available: '300 g' }, { name: 'arroz cozido', available: '200 g' }], servings: 3,
+      lifestyle: 'vegan', allergies: ['Peanuts'], excludedIngredients: ['cogumelos'], allowMissing: false });
+    assert.match(app.text(app.get('generated-recipe')), /Arroz de tomate/);
+  });
+
+  test('US-15: Missing ingredients require an explicit second action; edited inputs invalidate consent', async () => {
+    const app = boot({ reply: (data) => data.allowMissing ? { status: 'ready', recipe } : { status: 'no_recipe', recipe: null } });
+    app.add();
     await app.submit();
+    assert.equal(app.calls.length, 1);
+    assert.equal(app.get('missing-consent').hidden, false);
+    assert.equal(app.get('generated-recipe').children.length, 0);
+    app.click('allow-missing');
+    await tick();
     assert.equal(app.calls.length, 2);
-  }
-});
+    assert.equal(app.calls[1].allowMissing, true);
+    await app.submit();
+    app.add('cebola', '');
+    assert.equal(app.get('missing-consent').hidden, true);
+    app.click('allow-missing');
+    await tick();
+    assert.equal(app.calls.length, 3);
+  });
 
-test('storage failures retain generated result and report unsuccessful save', async () => {
-  const app = boot({ failWrites: true });
-  app.add();
-  await app.submit();
-  const save = app.get('generated-recipe').children[0].children.find((child) => child.dataset.testid === 'save-generated-recipe');
-  save.listeners.click();
-  assert.match(app.get('generation-message').textContent, /Não foi possível guardar/);
-  assert.equal(app.storage.has(SAVED), false);
-  assert.equal(app.get('generated-recipe').children.length, 1);
-});
+  test('US-15: Saved recipes survive reload offline without API requests or changing shared inventory', async () => {
+    const app = boot();
+    app.add();
+    await app.submit();
+    const card = app.get('generated-recipe').children[0];
+    card.children.find((child) => child.dataset.testid === 'save-generated-recipe').listeners.click();
+    assert.equal(JSON.parse(app.storage.get(SAVED)).length, 1);
+    const reloaded = boot({ storage: app.storage, online: false, page: 'saved' });
+    assert.match(reloaded.text(reloaded.get('saved-recipes')), /Arroz de tomate/);
+    assert.equal(reloaded.calls.length, 0);
+    assert.deepEqual([...app.storage.keys()], [SAVED]);
+  });
 
-test('generated text is rendered as text, and a profile change invalidates an in-flight recipe', async () => {
-  let release;
-  const app = boot({ reply: () => new Promise((resolve) => { release = resolve; }) });
-  app.add('<img src=x onerror=alert(1)>');
-  await app.submit();
-  assert.match(app.text(app.get('leftover-list')), /<img src=x/);
-  app.active.id = 'other';
-  release({ status: 'ready', recipe });
-  await tick();
-  assert.equal(app.get('generated-recipe').children.length, 0);
-  assert.match(app.get('generation-message').textContent, /perfil válido/);
-});
+  test('US-15: First launch, empty ingredients and offline generation never call the API', async () => {
+    for (const options of [{ household: false }, {}, { online: false }]) {
+      const app = boot(options);
+      if (options.online === false || options.household === false) app.add();
+      await app.submit();
+      assert.equal(app.calls.length, 0);
+      assert.notEqual(app.get('generation-message').textContent, '');
+    }
+  });
 
-test('discovery menu shows a saved-recipe count, updated after saving without rendering the collection', async () => {
-  const app = boot();
-  assert.equal(app.get('saved-recipes-link').textContent, 'Receitas Guardadas (0)');
-  app.add();
-  await app.submit();
-  const save = app.get('generated-recipe').children[0].children.find((child) => child.dataset.testid === 'save-generated-recipe');
-  save.listeners.click();
-  assert.equal(app.get('saved-recipes-link').textContent, 'Receitas Guardadas (1)');
-  save.listeners.click();
-  assert.equal(JSON.parse(app.storage.get(SAVED)).length, 1);
-  assert.equal(app.get('saved-recipes'), null);
-});
+  test('US-15: Service failures preserve entered ingredients and allow another request', async () => {
+    for (const error of ['QUOTA', 'TIMEOUT', 'BLOCKED', 'INVALID_RECIPE', 'RESTRICTION', 'NOT_CONFIGURED']) {
+      const app = boot({ reply: () => ({ error }) });
+      app.add();
+      await app.submit();
+      assert.match(app.text(app.get('leftover-list')), /arroz cozido/);
+      assert.equal(app.get('generated-recipe').children.length, 0);
+      assert.notEqual(app.get('generation-message').textContent, '');
+      await app.submit();
+      assert.equal(app.calls.length, 2);
+    }
+  });
 
-test('saved-recipe menu count initializes after the deferred menu mounts and keeps its language', () => {
-  const storage = new Map([[SAVED, JSON.stringify([recipe])]]);
-  const before = new Map(storage);
-  const app = boot({ storage, deferredMenu: true });
-  assert.equal(app.get('saved-recipes-link'), null);
-  app.mountMenu('Saved recipes');
-  assert.equal(app.get('saved-recipes-link').textContent, 'Saved recipes (1)');
-  assert.deepEqual(storage, before);
-});
+  test('US-15: Storage failures retain generated result and report unsuccessful save', async () => {
+    const app = boot({ failWrites: true });
+    app.add();
+    await app.submit();
+    const save = app.get('generated-recipe').children[0].children.find((child) => child.dataset.testid === 'save-generated-recipe');
+    save.listeners.click();
+    assert.match(app.get('generation-message').textContent, /Não foi possível guardar/);
+    assert.equal(app.storage.has(SAVED), false);
+    assert.equal(app.get('generated-recipe').children.length, 1);
+  });
 
-test('existing saved recipes open as collapsed cards with portions and total time, without storage changes', () => {
-  const storage = new Map([[SAVED, JSON.stringify([recipe, { ...recipe, title: 'Sopa de legumes' }])], ['smartPantry_inventory', '[]']]);
-  const before = new Map(storage);
-  const app = boot({ storage, page: 'saved', online: false, household: false });
-  const cards = app.get('saved-recipes').children;
-  assert.equal(cards.length, 2);
-  for (const card of cards) {
-    assert.equal(card.tag, 'details');
-    assert.equal(card.open, false);
-    assert.equal(card.children[0].tag, 'summary');
-    assert.match(app.text(card.children[0]), /3 porções · 15 min/);
-    assert.match(app.text(card.children[1]), /100 g de tomate/);
-    assert.ok(card.children[1].children.some((child) => child.tag === 'ol'));
-  }
-  assert.deepEqual(storage, before);
-  assert.equal(app.calls.length, 0);
-});
+  test('US-15: Generated text is rendered as text, and a profile change invalidates an in-flight recipe', async () => {
+    let release;
+    const app = boot({ reply: () => new Promise((resolve) => { release = resolve; }) });
+    app.add('<img src=x onerror=alert(1)>');
+    await app.submit();
+    assert.match(app.text(app.get('leftover-list')), /<img src=x/);
+    app.active.id = 'other';
+    release({ status: 'ready', recipe });
+    await tick();
+    assert.equal(app.get('generated-recipe').children.length, 0);
+    assert.match(app.get('generation-message').textContent, /perfil válido/);
+  });
 
-test('saved title search ignores case and accents and distinguishes empty and no-match states', () => {
-  const storage = new Map([[SAVED, JSON.stringify([recipe, { ...recipe, title: 'Grão com legumes' }])]]);
-  const app = boot({ storage, page: 'saved' });
-  app.get('saved-search').value = ' GRAO ';
-  app.get('saved-search').listeners.input();
-  assert.equal(app.get('saved-recipes').children.length, 1);
-  assert.match(app.text(app.get('saved-recipes')), /Grão com legumes/);
-  assert.equal(app.get('saved-status').textContent, '1 de 2 receitas');
-  app.get('saved-search').value = 'inexistente';
-  app.get('saved-search').listeners.input();
-  assert.match(app.text(app.get('saved-recipes')), /Não foram encontradas/);
-  app.get('saved-search').value = '';
-  app.get('saved-search').listeners.input();
-  assert.equal(app.get('saved-recipes').children.length, 2);
-  const empty = boot({ page: 'saved' });
-  assert.match(empty.text(empty.get('saved-recipes')), /Ainda não guardaste/);
-});
+  =test('US-25: Discovery menu shows a saved-recipe count, updated after saving without rendering the collection', async () => {
+    const app = boot();
+    assert.equal(app.get('saved-recipes-link').textContent, 'Receitas Guardadas (0)');
+    app.add();
+    await app.submit();
+    const save = app.get('generated-recipe').children[0].children.find((child) => child.dataset.testid === 'save-generated-recipe');
+    save.listeners.click();
+    assert.equal(app.get('saved-recipes-link').textContent, 'Receitas Guardadas (1)');
+    save.listeners.click();
+    assert.equal(JSON.parse(app.storage.get(SAVED)).length, 1);
+    assert.equal(app.get('saved-recipes'), null);
+  });
 
-test('saved page reports malformed or inaccessible storage without overwriting it', () => {
-  for (const raw of ['{', '{}', '[{"title":"Incomplete"}]']) {
-    const storage = new Map([[SAVED, raw]]);
+  =test('US-25: Saved-recipe menu count initializes after the deferred menu mounts and keeps its language', () => {
+    const storage = new Map([[SAVED, JSON.stringify([recipe])]]);
+    const before = new Map(storage);
+    const app = boot({ storage, deferredMenu: true });
+    assert.equal(app.get('saved-recipes-link'), null);
+    app.mountMenu('Saved recipes');
+    assert.equal(app.get('saved-recipes-link').textContent, 'Saved recipes (1)');
+    assert.deepEqual(storage, before);
+  });
+
+  test('US-15: Existing saved recipes open as collapsed cards with portions and total time, without storage changes', () => {
+    const storage = new Map([[SAVED, JSON.stringify([recipe, { ...recipe, title: 'Sopa de legumes' }])], ['smartPantry_inventory', '[]']]);
+    const before = new Map(storage);
+    const app = boot({ storage, page: 'saved', online: false, household: false });
+    const cards = app.get('saved-recipes').children;
+    assert.equal(cards.length, 2);
+    for (const card of cards) {
+      assert.equal(card.tag, 'details');
+      assert.equal(card.open, false);
+      assert.equal(card.children[0].tag, 'summary');
+      assert.match(app.text(card.children[0]), /3 porções · 15 min/);
+      assert.match(app.text(card.children[1]), /100 g de tomate/);
+      assert.ok(card.children[1].children.some((child) => child.tag === 'ol'));
+    }
+    assert.deepEqual(storage, before);
+    assert.equal(app.calls.length, 0);
+  });
+
+  test('US-15: Saved title search ignores case and accents and distinguishes empty and no-match states', () => {
+    const storage = new Map([[SAVED, JSON.stringify([recipe, { ...recipe, title: 'Grão com legumes' }])]]);
     const app = boot({ storage, page: 'saved' });
+    app.get('saved-search').value = ' GRAO ';
+    app.get('saved-search').listeners.input();
+    assert.equal(app.get('saved-recipes').children.length, 1);
+    assert.match(app.text(app.get('saved-recipes')), /Grão com legumes/);
+    assert.equal(app.get('saved-status').textContent, '1 de 2 receitas');
+    app.get('saved-search').value = 'inexistente';
+    app.get('saved-search').listeners.input();
+    assert.match(app.text(app.get('saved-recipes')), /Não foram encontradas/);
+    app.get('saved-search').value = '';
+    app.get('saved-search').listeners.input();
+    assert.equal(app.get('saved-recipes').children.length, 2);
+    const empty = boot({ page: 'saved' });
+    assert.match(empty.text(empty.get('saved-recipes')), /Ainda não guardaste/);
+  });
+
+  test('US-15: Saved page reports malformed or inaccessible storage without overwriting it', () => {
+    for (const raw of ['{', '{}', '[{"title":"Incomplete"}]']) {
+      const storage = new Map([[SAVED, raw]]);
+      const app = boot({ storage, page: 'saved' });
+      assert.match(app.get('saved-status').textContent, /Não foi possível ler/);
+      assert.equal(storage.get(SAVED), raw);
+      assert.equal(app.get('saved-recipes').children.length, 0);
+    }
+    const app = boot({ page: 'saved', failReads: true });
     assert.match(app.get('saved-status').textContent, /Não foi possível ler/);
-    assert.equal(storage.get(SAVED), raw);
-    assert.equal(app.get('saved-recipes').children.length, 0);
-  }
-  const app = boot({ page: 'saved', failReads: true });
-  assert.match(app.get('saved-status').textContent, /Não foi possível ler/);
-});
+  });
 
-test('saved page and discovery count refresh on changes from another tab', () => {
-  const storage = new Map();
-  const saved = boot({ storage, page: 'saved' });
-  const discovery = boot({ storage });
-  storage.set(SAVED, JSON.stringify([recipe]));
-  saved.windowListeners.storage({ key: SAVED });
-  discovery.windowListeners.storage({ key: SAVED });
-  assert.match(saved.text(saved.get('saved-recipes')), /Arroz de tomate/);
-  assert.equal(discovery.get('saved-recipes-link').textContent, 'Receitas Guardadas (1)');
-  storage.delete(SAVED);
-  saved.windowListeners.storage({ key: null });
-  discovery.windowListeners.storage({ key: null });
-  assert.match(saved.text(saved.get('saved-recipes')), /Ainda não guardaste/);
-  assert.equal(discovery.get('saved-recipes-link').textContent, 'Receitas Guardadas (0)');
-});
+  test('US-15: Saved page and discovery count refresh on changes from another tab', () => {
+    const storage = new Map();
+    const saved = boot({ storage, page: 'saved' });
+    const discovery = boot({ storage });
+    storage.set(SAVED, JSON.stringify([recipe]));
+    saved.windowListeners.storage({ key: SAVED });
+    discovery.windowListeners.storage({ key: SAVED });
+    assert.match(saved.text(saved.get('saved-recipes')), /Arroz de tomate/);
+    assert.equal(discovery.get('saved-recipes-link').textContent, 'Receitas Guardadas (1)');
+    storage.delete(SAVED);
+    saved.windowListeners.storage({ key: null });
+    discovery.windowListeners.storage({ key: null });
+    assert.match(saved.text(saved.get('saved-recipes')), /Ainda não guardaste/);
+    assert.equal(discovery.get('saved-recipes-link').textContent, 'Receitas Guardadas (0)');
+  });
 
-test('saved titles and instructions remain literal text', () => {
-  const title = '<img src=x onerror=alert(1)>';
-  const storage = new Map([[SAVED, JSON.stringify([{ ...recipe, title, steps: ['<script>alert(1)</script>'] }])]]);
-  const app = boot({ storage, page: 'saved' });
-  const card = app.get('saved-recipes').children[0];
-  assert.equal(card.children[0].children[0].textContent, title);
-  assert.equal(card.children[0].children[0].children.length, 0);
-  assert.match(app.text(card), /<script>alert\(1\)<\/script>/);
+  test('US-15: Saved titles and instructions remain literal text', () => {
+    const title = '<img src=x onerror=alert(1)>';
+    const storage = new Map([[SAVED, JSON.stringify([{ ...recipe, title, steps: ['<script>alert(1)</script>'] }])]]);
+    const app = boot({ storage, page: 'saved' });
+    const card = app.get('saved-recipes').children[0];
+    assert.equal(card.children[0].children[0].textContent, title);
+    assert.equal(card.children[0].children[0].children.length, 0);
+    assert.match(app.text(card), /<script>alert\(1\)<\/script>/);
+  });
 });

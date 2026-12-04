@@ -48,7 +48,7 @@ describe('US-22: Manual Grocery Management', () => {
         localStorage.clear();
     });
 
-    test('deve adicionar um novo item à lista', () => {
+    test('SCRUM-40: Deve adicionar um novo item à lista', () => {
         addItem("Pão", 2);
         const list = JSON.parse(localStorage.getItem("smartPantry.shoppingList"));
         
@@ -57,7 +57,7 @@ describe('US-22: Manual Grocery Management', () => {
         assert.strictEqual(list[0].quantity, 2);
     });
 
-    test('deve editar o nome e a quantidade de um item existente', () => {
+    test('SCRUM-40: Deve editar o nome e a quantidade de um item existente', () => {
         addItem("Pão", 2);
         saveEdit(0, "Pão de Forma", 1);
         
@@ -66,7 +66,7 @@ describe('US-22: Manual Grocery Management', () => {
         assert.strictEqual(list[0].quantity, 1);
     });
 
-    test('deve remover um item da lista', () => {
+    test('SCRUM-40: Deve remover um item da lista', () => {
         addItem("Pão", 2);
         addItem("Leite", 1);
         removeItem(0); // Remove o Pão
@@ -76,7 +76,7 @@ describe('US-22: Manual Grocery Management', () => {
         assert.strictEqual(list[0].name, "Leite");
     });
 
-    test('deve marcar um item como comprado', () => {
+    test('SCRUM-40: Deve marcar um item como comprado', () => {
         addItem("Pão", 2);
         toggleItem(0, true);
         

@@ -40,7 +40,7 @@ describe('US-18: Automatic Pantry Update', () => {
         localStorage.clear();
     });
 
-    test('US-18: decrementa as quantidades dos ingredientes usados', () => {
+    test('SCRUM-36: Decrementa as quantidades dos ingredientes usados', () => {
         localStorage.setItem('smartPantry_inventory', JSON.stringify([
             { name: 'tomato', quantity: 3 },
             { name: 'chicken', quantity: 500 }
@@ -59,7 +59,7 @@ describe('US-18: Automatic Pantry Update', () => {
         assert.strictEqual(chicken.quantity, 300);
     });
 
-    test('US-18: remove o item quando a quantidade chega a zero', () => {
+    test('SCRUM-36: Remove o item quando a quantidade chega a zero', () => {
         localStorage.setItem('smartPantry_inventory', JSON.stringify([
             { name: 'onion', quantity: 1 }
         ]));
@@ -70,7 +70,7 @@ describe('US-18: Automatic Pantry Update', () => {
         assert.strictEqual(inventory.length, 0);
     });
 
-    test('US-18: lida com quantidades fracionadas (ex: 0.5)', () => {
+    test('SCRUM-36: Lida com quantidades fracionadas (ex: 0.5)', () => {
         localStorage.setItem('smartPantry_inventory', JSON.stringify([
             { name: 'milk', quantity: 1.5 }
         ]));
@@ -82,7 +82,7 @@ describe('US-18: Automatic Pantry Update', () => {
         assert.strictEqual(milk.quantity, 1);
     });
 
-    test('US-18: alerta quando o stock é insuficiente', () => {
+    test('SCRUM-36: Alerta quando o stock é insuficiente', () => {
         localStorage.setItem('smartPantry_inventory', JSON.stringify([
             { name: 'tomato', quantity: 2 }
         ]));

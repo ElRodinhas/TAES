@@ -1,4 +1,4 @@
-const test = require('node:test');
+const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -65,99 +65,101 @@ function seeded(households = profiles, activeHouseholdId = 'family') {
   ]);
 }
 
-test('US-02: alternar perfil no cabeçalho persiste o perfil ativo e preserva os restantes dados', () => {
-  const storage = seeded();
-  const before = new Map(storage);
-  const app = boot(storage);
-  assert.equal(app.get('profile-switcher').hidden, false);
-  assert.deepEqual(app.get('active-profile').children.map((o) => o.textContent), ['Family', 'Guests']);
-  app.choose('guests');
-  assert.equal(app.get('active-title').textContent, 'Guests');
-  assert.equal(app.get('active-description').textContent, '2 servings · Vegan');
-  assert.equal(app.get('active-profile').value, 'guests');
-  assert.equal(JSON.parse(storage.get(KEY)).activeHouseholdId, 'guests');
-  assert.deepEqual(JSON.parse(storage.get(KEY)).households, profiles);
-  for (const [key, value] of before) {
-    if (key !== KEY) assert.equal(storage.get(key), value);
-  }
-  assert.deepEqual(app.writes, [KEY]);
-  const reloaded = boot(storage);
-  assert.equal(reloaded.get('active-profile').value, 'guests');
-  assert.equal(reloaded.get('setup-screen').hidden, true);
-  reloaded.choose('family');
-  assert.equal(reloaded.get('active-title').textContent, 'Family');
-  assert.equal(storage.get(KEY), before.get(KEY));
-});
-
-test('US-02: falhas de escrita no armazenamento restauram a seleção e mantêm perfil ativo e dados inalterados', () => {
-  const storage = seeded();
-  const before = new Map(storage);
-  const app = boot(storage, true);
-  app.choose('guests');
-  assert.equal(app.get('active-profile').value, 'family');
-  assert.equal(app.get('active-title').textContent, 'Family');
-  assert.equal(app.get('profile-switch-error').hidden, false);
-  assert.match(app.get('profile-switch-error').textContent, /Could not switch/);
-  assert.deepEqual(storage, before);
-});
-
-test('US-02: um perfil desconhecido não pode tornar-se ativo', () => {
-  const app = boot(seeded());
-  app.choose('missing');
-  assert.equal(app.get('active-profile').value, 'family');
-  assert.equal(JSON.parse(app.storage.get(KEY)).activeHouseholdId, 'family');
-  assert.equal(app.get('profile-switch-error').hidden, false);
-  assert.deepEqual(app.writes, []);
-});
-
-test('US-02: o primeiro arranque oculta o seletor e um perfil guardado é mostrado sem escrita redundante', () => {
-  const firstLaunch = boot();
-  assert.equal(firstLaunch.get('profile-switcher').hidden, true);
-  assert.equal(firstLaunch.get('setup-screen').hidden, false);
-  const app = boot(seeded([profiles[0]]));
-  assert.equal(app.get('active-profile').children.length, 1);
-  app.choose('family');
-  assert.deepEqual(app.writes, []);
-});
-
-for (const page of ['pantry.html', 'scan.html']) {
-  test(`US-02 (${page}): alternar perfil persiste entre páginas sem alterar conteúdos nem dados partilhados`, () => {
+describe('US-02: Switch active profile', () => {
+  test('SCRUM-20: Alternar perfil no cabeçalho persiste o perfil ativo e preserva os restantes dados', () => {
     const storage = seeded();
     const before = new Map(storage);
-    const app = boot(storage, false, page);
-    app.get('pantry-list').innerHTML = 'Existing pantry items';
-    app.get('productName').value = 'Unsaved product';
+    const app = boot(storage);
+    assert.equal(app.get('profile-switcher').hidden, false);
+    assert.deepEqual(app.get('active-profile').children.map((o) => o.textContent), ['Family', 'Guests']);
     app.choose('guests');
+    assert.equal(app.get('active-title').textContent, 'Guests');
+    assert.equal(app.get('active-description').textContent, '2 servings · Vegan');
     assert.equal(app.get('active-profile').value, 'guests');
-    assert.equal(app.get('pantry-list').innerHTML, 'Existing pantry items');
-    assert.equal(app.get('productName').value, 'Unsaved product');
-    assert.deepEqual(app.writes, [KEY]);
+    assert.equal(JSON.parse(storage.get(KEY)).activeHouseholdId, 'guests');
     assert.deepEqual(JSON.parse(storage.get(KEY)).households, profiles);
     for (const [key, value] of before) {
       if (key !== KEY) assert.equal(storage.get(key), value);
     }
-    for (const nextPage of ['index.html', 'pantry.html', 'scan.html']) {
-      assert.equal(boot(storage, false, nextPage).get('active-profile').value, 'guests');
-    }
+    assert.deepEqual(app.writes, [KEY]);
+    const reloaded = boot(storage);
+    assert.equal(reloaded.get('active-profile').value, 'guests');
+    assert.equal(reloaded.get('setup-screen').hidden, true);
+    reloaded.choose('family');
+    assert.equal(reloaded.get('active-title').textContent, 'Family');
+    assert.equal(storage.get(KEY), before.get(KEY));
   });
 
-  test(`US-02 (${page}): falhas de escrita e perfis inexistentes são tratados com segurança`, () => {
+  test('SCRUM-20: Falhas de escrita no armazenamento restauram a seleção e mantêm perfil ativo e dados inalterados', () => {
     const storage = seeded();
     const before = new Map(storage);
-    const app = boot(storage, true, page);
+    const app = boot(storage, true);
     app.choose('guests');
     assert.equal(app.get('active-profile').value, 'family');
+    assert.equal(app.get('active-title').textContent, 'Family');
     assert.equal(app.get('profile-switch-error').hidden, false);
+    assert.match(app.get('profile-switch-error').textContent, /Could not switch/);
     assert.deepEqual(storage, before);
-    assert.equal(boot(new Map(), false, page).get('profile-switcher').hidden, true);
   });
-}
 
-test('US-02: alternar perfil usa as preferências guardadas atuais em vez de sobrescrever alterações recentes', () => {
-  const app = boot(seeded(), false, 'pantry.html');
-  const newer = JSON.parse(app.storage.get(KEY));
-  newer.households[1].servings = 6;
-  app.storage.set(KEY, JSON.stringify(newer));
-  app.choose('guests');
-  assert.equal(JSON.parse(app.storage.get(KEY)).households[1].servings, 6);
+  test('SCRUM-20: Um perfil desconhecido não pode tornar-se ativo', () => {
+    const app = boot(seeded());
+    app.choose('missing');
+    assert.equal(app.get('active-profile').value, 'family');
+    assert.equal(JSON.parse(app.storage.get(KEY)).activeHouseholdId, 'family');
+    assert.equal(app.get('profile-switch-error').hidden, false);
+    assert.deepEqual(app.writes, []);
+  });
+
+  test('SCRUM-20: O primeiro arranque oculta o seletor e um perfil guardado é mostrado sem escrita redundante', () => {
+    const firstLaunch = boot();
+    assert.equal(firstLaunch.get('profile-switcher').hidden, true);
+    assert.equal(firstLaunch.get('setup-screen').hidden, false);
+    const app = boot(seeded([profiles[0]]));
+    assert.equal(app.get('active-profile').children.length, 1);
+    app.choose('family');
+    assert.deepEqual(app.writes, []);
+  });
+
+  for (const page of ['pantry.html', 'scan.html']) {
+    test(`SCRUM-20: ${page}: Alternar perfil persiste entre páginas sem alterar conteúdos nem dados partilhados`, () => {
+      const storage = seeded();
+      const before = new Map(storage);
+      const app = boot(storage, false, page);
+      app.get('pantry-list').innerHTML = 'Existing pantry items';
+      app.get('productName').value = 'Unsaved product';
+      app.choose('guests');
+      assert.equal(app.get('active-profile').value, 'guests');
+      assert.equal(app.get('pantry-list').innerHTML, 'Existing pantry items');
+      assert.equal(app.get('productName').value, 'Unsaved product');
+      assert.deepEqual(app.writes, [KEY]);
+      assert.deepEqual(JSON.parse(storage.get(KEY)).households, profiles);
+      for (const [key, value] of before) {
+        if (key !== KEY) assert.equal(storage.get(key), value);
+      }
+      for (const nextPage of ['index.html', 'pantry.html', 'scan.html']) {
+        assert.equal(boot(storage, false, nextPage).get('active-profile').value, 'guests');
+      }
+    });
+
+    test(`SCRUM-20: ${page}: Falhas de escrita e perfis inexistentes são tratados com segurança`, () => {
+      const storage = seeded();
+      const before = new Map(storage);
+      const app = boot(storage, true, page);
+      app.choose('guests');
+      assert.equal(app.get('active-profile').value, 'family');
+      assert.equal(app.get('profile-switch-error').hidden, false);
+      assert.deepEqual(storage, before);
+      assert.equal(boot(new Map(), false, page).get('profile-switcher').hidden, true);
+    });
+  }
+
+  test('SCRUM-20: Alternar perfil usa as preferências guardadas atuais em vez de sobrescrever alterações recentes', () => {
+    const app = boot(seeded(), false, 'pantry.html');
+    const newer = JSON.parse(app.storage.get(KEY));
+    newer.households[1].servings = 6;
+    app.storage.set(KEY, JSON.stringify(newer));
+    app.choose('guests');
+    assert.equal(JSON.parse(app.storage.get(KEY)).households[1].servings, 6);
+  });
 });

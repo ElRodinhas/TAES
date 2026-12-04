@@ -1,5 +1,5 @@
 // Executar: node --test camera.fallback.test.js
-const test = require('node:test');
+const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -36,36 +36,38 @@ function criarAmbiente() {
     return { context, fields };
 }
 
-test('SCRUM-26: showFallback esconde a câmara e mostra a caixa de alternativas', () => {
-    const { context, fields } = criarAmbiente();
+describe('US-08 (SCRUM-26): Fallback when camera is unavailable', () => {
+    test('US-08: showFallback esconde a câmara e mostra a caixa de alternativas', () => {
+        const { context, fields } = criarAmbiente();
+
+        
+        context.showFallback('Teste de câmara indisponível');
+
+        // Verifica se a câmara foi escondida
+        assert.equal(fields['camera-container'].style.display, 'none');
 
     
-    context.showFallback('Teste de câmara indisponível');
+        assert.equal(fields['fallback-container'].style.display, 'block');
 
-    // Verifica se a câmara foi escondida
-    assert.equal(fields['camera-container'].style.display, 'none');
+    
+        assert.equal(fields['formContainer'].style.display, 'none');
 
-   
-    assert.equal(fields['fallback-container'].style.display, 'block');
+        // Verifica se a mensagem de erro foi atualizada e mostrada
+        assert.equal(fields['scanner-msg'].hidden, false);
+        assert.equal(fields['scanner-msg'].textContent, 'Teste de câmara indisponível');
+    });
 
-   
-    assert.equal(fields['formContainer'].style.display, 'none');
+    test('US-08: mostrarFormulario esconde o fallback e a câmara, e abre o formulário', () => {
+        const { context, fields } = criarAmbiente();
 
-    // Verifica se a mensagem de erro foi atualizada e mostrada
-    assert.equal(fields['scanner-msg'].hidden, false);
-    assert.equal(fields['scanner-msg'].textContent, 'Teste de câmara indisponível');
-});
+        // Executa a função do scanner.js
+        context.mostrarFormulario();
 
-test('SCRUM-26: mostrarFormulario esconde o fallback e a câmara, e abre o formulário', () => {
-    const { context, fields } = criarAmbiente();
+        // Verifica se a câmara e o fallback foram escondidos
+        assert.equal(fields['camera-container'].style.display, 'none');
+        assert.equal(fields['fallback-container'].style.display, 'none');
 
-    // Executa a função do scanner.js
-    context.mostrarFormulario();
-
-    // Verifica se a câmara e o fallback foram escondidos
-    assert.equal(fields['camera-container'].style.display, 'none');
-    assert.equal(fields['fallback-container'].style.display, 'none');
-
-    // Verifica se o formulário de guardar produto foi mostrado
-    assert.equal(fields['formContainer'].style.display, 'block');
+        // Verifica se o formulário de guardar produto foi mostrado
+        assert.equal(fields['formContainer'].style.display, 'block');
+    });
 });

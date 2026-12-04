@@ -1,5 +1,5 @@
 // Executar: node --test barcode.validation.test.js
-const test = require('node:test');
+const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -46,97 +46,99 @@ function criarAmbiente(barcode = '') {
     };
 }
 
-test('SCRUM-58: aceita códigos EAN-8, EAN-13, UPC-A e UPC-E com dígito de controlo válido', () => {
-    const { context } = criarAmbiente();
-    for (const code of ['96385074', '4006381333931', '036000291452', '00000019']) {
-        assert.equal(context.codigoBarrasValido(code), true, code);
-    }
-});
+describe('SCRUM-58: Barcode verification', () => {
+    test('SCRUM-58: aceita códigos EAN-8, EAN-13, UPC-A e UPC-E com dígito de controlo válido', () => {
+        const { context } = criarAmbiente();
+        for (const code of ['96385074', '4006381333931', '036000291452', '00000019']) {
+            assert.equal(context.codigoBarrasValido(code), true, code);
+        }
+    });
 
-test('SCRUM-58: rejeita dígitos de controlo errados, letras e comprimentos não suportados', () => {
-    const { context } = criarAmbiente();
-    for (const code of ['96385075', '4006381333932', '036000291453', 'ABC123', '1234567', '12 345678', '']) {
-        assert.equal(context.codigoBarrasValido(code), false, code);
-    }
-});
+    test('SCRUM-58: rejeita dígitos de controlo errados, letras e comprimentos não suportados', () => {
+        const { context } = criarAmbiente();
+        for (const code of ['96385075', '4006381333932', '036000291453', 'ABC123', '1234567', '12 345678', '']) {
+            assert.equal(context.codigoBarrasValido(code), false, code);
+        }
+    });
 
-test('SCRUM-58: não grava nem altera o inventário quando o código é inválido', () => {
-    const app = criarAmbiente('4006381333932');
-    app.storage.set('smartPantry_inventory', JSON.stringify([{ name: 'Leite', quantity: 1 }]));
-    const antes = app.storage.get('smartPantry_inventory');
-    app.save();
-    assert.equal(app.storage.get('smartPantry_inventory'), antes);
-    assert.equal(app.fields['form-msg'].className, 'error');
-    assert.match(app.fields['form-msg'].textContent, /inválido/i);
-    assert.equal(app.fields.barcodeVal.focused, true);
-});
+    test('SCRUM-58: não grava nem altera o inventário quando o código é inválido', () => {
+        const app = criarAmbiente('4006381333932');
+        app.storage.set('smartPantry_inventory', JSON.stringify([{ name: 'Leite', quantity: 1 }]));
+        const antes = app.storage.get('smartPantry_inventory');
+        app.save();
+        assert.equal(app.storage.get('smartPantry_inventory'), antes);
+        assert.equal(app.fields['form-msg'].className, 'error');
+        assert.match(app.fields['form-msg'].textContent, /inválido/i);
+        assert.equal(app.fields.barcodeVal.focused, true);
+    });
 
-test('SCRUM-58: grava um produto com código válido sem perder zeros iniciais', () => {
-    const app = criarAmbiente('036000291452');
-    app.save();
-    const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
-    assert.equal(inventory.length, 1);
-    assert.equal(inventory[0].barcode, '036000291452');
-    assert.equal(app.fields['form-msg'].className, 'success');
-});
+    test('SCRUM-58: grava um produto com código válido sem perder zeros iniciais', () => {
+        const app = criarAmbiente('036000291452');
+        app.save();
+        const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
+        assert.equal(inventory.length, 1);
+        assert.equal(inventory[0].barcode, '036000291452');
+        assert.equal(app.fields['form-msg'].className, 'success');
+    });
 
-test('SCRUM-58: mantém entrada manual de produtos sem código de barras', () => {
-    const app = criarAmbiente('');
-    app.save();
-    const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
-    assert.equal(inventory[0].barcode, null);
-    assert.equal(inventory[0].name, 'Leite');
-});
+    test('SCRUM-58: mantém entrada manual de produtos sem código de barras', () => {
+        const app = criarAmbiente('');
+        app.save();
+        const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
+        assert.equal(inventory[0].barcode, null);
+        assert.equal(inventory[0].name, 'Leite');
+    });
 
-test('SCRUM-58: rejeita o mesmo código de barras para outro produto', () => {
-    const app = criarAmbiente('4006381333931');
-    app.storage.set('smartPantry_inventory', JSON.stringify([
-        { name: 'Arroz', barcode: '4006381333931', quantity: 1 }
-    ]));
-    const antes = app.storage.get('smartPantry_inventory');
+    test('SCRUM-58: rejeita o mesmo código de barras para outro produto', () => {
+        const app = criarAmbiente('4006381333931');
+        app.storage.set('smartPantry_inventory', JSON.stringify([
+            { name: 'Arroz', barcode: '4006381333931', quantity: 1 }
+        ]));
+        const antes = app.storage.get('smartPantry_inventory');
 
-    app.save();
+        app.save();
 
-    assert.equal(app.storage.get('smartPantry_inventory'), antes);
-    assert.equal(app.fields['form-msg'].className, 'error');
-    assert.equal(app.fields['form-msg'].hidden, false);
-    assert.match(app.fields['form-msg'].textContent, /outro produto/i);
-    assert.equal(app.fields.barcodeVal.focused, true);
-});
+        assert.equal(app.storage.get('smartPantry_inventory'), antes);
+        assert.equal(app.fields['form-msg'].className, 'error');
+        assert.equal(app.fields['form-msg'].hidden, false);
+        assert.match(app.fields['form-msg'].textContent, /outro produto/i);
+        assert.equal(app.fields.barcodeVal.focused, true);
+    });
 
-test('SCRUM-58: permite aumentar a quantidade do mesmo produto com o mesmo código', () => {
-    const app = criarAmbiente('4006381333931');
-    app.storage.set('smartPantry_inventory', JSON.stringify([
-        { name: 'leite', barcode: '4006381333931', quantity: 1 }
-    ]));
+    test('SCRUM-58: permite aumentar a quantidade do mesmo produto com o mesmo código', () => {
+        const app = criarAmbiente('4006381333931');
+        app.storage.set('smartPantry_inventory', JSON.stringify([
+            { name: 'leite', barcode: '4006381333931', quantity: 1 }
+        ]));
 
-    app.save();
+        app.save();
 
-    const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
-    assert.equal(inventory.length, 1);
-    assert.equal(inventory[0].quantity, 3);
-    assert.equal(app.fields['form-msg'].className, 'success');
-});
+        const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
+        assert.equal(inventory.length, 1);
+        assert.equal(inventory[0].quantity, 3);
+        assert.equal(app.fields['form-msg'].className, 'success');
+    });
 
-test('SCRUM-58: permite produtos diferentes com códigos diferentes', () => {
-    const app = criarAmbiente('4006381333931');
-    app.storage.set('smartPantry_inventory', JSON.stringify([
-        { name: 'Arroz', barcode: '96385074', quantity: 1 }
-    ]));
+    test('SCRUM-58: permite produtos diferentes com códigos diferentes', () => {
+        const app = criarAmbiente('4006381333931');
+        app.storage.set('smartPantry_inventory', JSON.stringify([
+            { name: 'Arroz', barcode: '96385074', quantity: 1 }
+        ]));
 
-    app.save();
+        app.save();
 
-    const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
-    assert.equal(inventory.length, 2);
-    assert.equal(inventory[1].name, 'Leite');
-    assert.equal(inventory[1].barcode, '4006381333931');
-});
+        const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
+        assert.equal(inventory.length, 2);
+        assert.equal(inventory[1].name, 'Leite');
+        assert.equal(inventory[1].barcode, '4006381333931');
+    });
 
-test('SCRUM-58: remove espaços do código sem perder zeros iniciais', () => {
-    const app = criarAmbiente(' 036000291452 ');
+    test('SCRUM-58: remove espaços do código sem perder zeros iniciais', () => {
+        const app = criarAmbiente(' 036000291452 ');
 
-    app.save();
+        app.save();
 
-    const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
-    assert.equal(inventory[0].barcode, '036000291452');
+        const inventory = JSON.parse(app.storage.get('smartPantry_inventory'));
+        assert.equal(inventory[0].barcode, '036000291452');
+    });
 });

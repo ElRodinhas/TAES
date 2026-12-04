@@ -51,7 +51,7 @@ describe('US-11: Add Missing Ingredients to Shopping List', () => {
         localStorage.clear();
     });
 
-    test('deve adicionar ingredientes em falta à lista de compras', () => {
+    test('US-11: Deve adicionar ingredientes em falta à lista de compras', () => {
         localStorage.setItem("smartPantry.inventory", JSON.stringify([]));
         
         const missedIngredients = [
@@ -68,7 +68,7 @@ describe('US-11: Add Missing Ingredients to Shopping List', () => {
         assert.strictEqual(shoppingList[0].name, "black beans");
     });
 
-    test('NÃO deve adicionar ingredientes que já estão na despensa', () => {
+    test('US-11: Não deve adicionar ingredientes que já estão na despensa', () => {
 
         localStorage.setItem("smartPantry.inventory", JSON.stringify([{ name: "Tomato", quantity: 1 }]));
         
@@ -86,7 +86,7 @@ describe('US-11: Add Missing Ingredients to Shopping List', () => {
         assert.strictEqual(shoppingList[0].name, "Onion");
     });
 
-    test('NÃO deve duplicar ingredientes que já estão na lista de compras', () => {
+    test('US-11: Não deve duplicar ingredientes que já estão na lista de compras', () => {
         localStorage.setItem("smartPantry.inventory", JSON.stringify([]));
         localStorage.setItem("smartPantry.shoppingList", JSON.stringify([{ name: "Milk", quantity: 1 }]));
         

@@ -1,4 +1,4 @@
-const test = require('node:test');
+const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -43,71 +43,73 @@ function boot(storage = seeded(), options = {}) {
     click() { elements.get('export-data').click(); } };
 }
 
-test('download preserves all saved fields, active selection, Unicode and barcode zeros', async () => {
-  const storage = seeded(), before = new Map(storage), app = boot(storage);
-  app.click();
-  assert.equal(app.downloads.length, 1);
-  assert.match(app.downloads[0].filename, /^smartpantry-backup-.*\.json$/);
-  assert.equal(app.blobs[0].type, 'application/json');
-  const result = JSON.parse(await app.blobs[0].text());
-  assert.equal(result.application, 'SmartPantry');
-  assert.equal(result.schemaVersion, 1);
-  assert.equal(new Date(result.exportedAt).toISOString(), result.exportedAt);
-  assert.deepEqual(result.data, { profiles, pantryStock: pantry });
-  assert.deepEqual(storage, before);
-  assert.equal(app.links[0].removed, true);
-  assert.deepEqual(app.revoked, []);
-  app.timers[0]();
-  assert.deepEqual(app.revoked, ['blob:backup']);
-  assert.equal(app.elements.get('export-error').hidden, true);
-  assert.match(app.elements.get('export-status').textContent, /Check your browser downloads/);
-});
-
-test('first launch exports documented empty values without saving them', async () => {
-  const storage = new Map(), app = boot(storage);
-  app.click();
-  const result = JSON.parse(await app.blobs[0].text());
-  assert.deepEqual(result.data, { profiles: { version: 1, households: [], activeHouseholdId: null }, pantryStock: [] });
-  assert.equal(storage.size, 0);
-});
-
-test('export reads fresh storage each time and includes new nested fields automatically', async () => {
-  const storage = seeded(), app = boot(storage);
-  app.click();
-  storage.set(PANTRY_KEY, JSON.stringify([...pantry, { name: 'Beans', quantity: 5, extra: ['new'] }]));
-  app.click();
-  assert.deepEqual(JSON.parse(await app.blobs[1].text()).data.pantryStock, [...pantry, { name: 'Beans', quantity: 5, extra: ['new'] }]);
-});
-
-for (const key of [PROFILE_KEY, PANTRY_KEY]) {
-  test(`invalid JSON in ${key} blocks the entire download and can be retried`, () => {
-    const storage = seeded();
-    storage.set(key, '{broken');
-    const before = new Map(storage), app = boot(storage);
-    app.click();
-    assert.equal(app.downloads.length, 0);
-    assert.equal(app.blobs.length, 0);
-    assert.equal(app.elements.get('export-error').hidden, false);
-    assert.equal(app.elements.get('export-status').textContent, '');
-    assert.deepEqual(storage, before);
-    storage.delete(key);
+describe('US-20 (SCRUM-38): State Export to JSON', () => {
+  test('US-20: Download preserves all saved fields, active selection, Unicode and barcode zeros', async () => {
+    const storage = seeded(), before = new Map(storage), app = boot(storage);
     app.click();
     assert.equal(app.downloads.length, 1);
-    assert.equal(app.elements.get('export-error').hidden, true);
-  });
-}
-
-for (const option of ['blockRead', 'blockDownload']) {
-  test(`${option} shows an error and preserves saved data`, () => {
-    const storage = seeded(), before = new Map(storage), app = boot(storage, { [option]: true });
-    app.click();
-    assert.equal(app.downloads.length, 0);
-    assert.equal(app.elements.get('export-error').hidden, false);
+    assert.match(app.downloads[0].filename, /^smartpantry-backup-.*\.json$/);
+    assert.equal(app.blobs[0].type, 'application/json');
+    const result = JSON.parse(await app.blobs[0].text());
+    assert.equal(result.application, 'SmartPantry');
+    assert.equal(result.schemaVersion, 1);
+    assert.equal(new Date(result.exportedAt).toISOString(), result.exportedAt);
+    assert.deepEqual(result.data, { profiles, pantryStock: pantry });
     assert.deepEqual(storage, before);
-    if (option === 'blockDownload') {
-      assert.equal(app.links[0].removed, true);
-      app.timers[0]();
-      assert.deepEqual(app.revoked, ['blob:backup']);
-    }
+    assert.equal(app.links[0].removed, true);
+    assert.deepEqual(app.revoked, []);
+    app.timers[0]();
+    assert.deepEqual(app.revoked, ['blob:backup']);
+    assert.equal(app.elements.get('export-error').hidden, true);
+    assert.match(app.elements.get('export-status').textContent, /Check your browser downloads/);
   });
-}
+
+  test('US-20: First launch exports documented empty values without saving them', async () => {
+    const storage = new Map(), app = boot(storage);
+    app.click();
+    const result = JSON.parse(await app.blobs[0].text());
+    assert.deepEqual(result.data, { profiles: { version: 1, households: [], activeHouseholdId: null }, pantryStock: [] });
+    assert.equal(storage.size, 0);
+  });
+
+  test('US-20: Export reads fresh storage each time and includes new nested fields automatically', async () => {
+    const storage = seeded(), app = boot(storage);
+    app.click();
+    storage.set(PANTRY_KEY, JSON.stringify([...pantry, { name: 'Beans', quantity: 5, extra: ['new'] }]));
+    app.click();
+    assert.deepEqual(JSON.parse(await app.blobs[1].text()).data.pantryStock, [...pantry, { name: 'Beans', quantity: 5, extra: ['new'] }]);
+  });
+
+  for (const key of [PROFILE_KEY, PANTRY_KEY]) {
+    test(`US-20: Invalid JSON in ${key} blocks the entire download and can be retried`, () => {
+      const storage = seeded();
+      storage.set(key, '{broken');
+      const before = new Map(storage), app = boot(storage);
+      app.click();
+      assert.equal(app.downloads.length, 0);
+      assert.equal(app.blobs.length, 0);
+      assert.equal(app.elements.get('export-error').hidden, false);
+      assert.equal(app.elements.get('export-status').textContent, '');
+      assert.deepEqual(storage, before);
+      storage.delete(key);
+      app.click();
+      assert.equal(app.downloads.length, 1);
+      assert.equal(app.elements.get('export-error').hidden, true);
+    });
+  }
+
+  for (const option of ['blockRead', 'blockDownload']) {
+    test(`US-20: ${option} shows an error and preserves saved data`, () => {
+      const storage = seeded(), before = new Map(storage), app = boot(storage, { [option]: true });
+      app.click();
+      assert.equal(app.downloads.length, 0);
+      assert.equal(app.elements.get('export-error').hidden, false);
+      assert.deepEqual(storage, before);
+      if (option === 'blockDownload') {
+        assert.equal(app.links[0].removed, true);
+        app.timers[0]();
+        assert.deepEqual(app.revoked, ['blob:backup']);
+      }
+    });
+  }
+});
