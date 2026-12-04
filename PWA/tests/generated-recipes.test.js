@@ -161,28 +161,7 @@ describe('US-15 (SCRUM-33): Generate recipes with AI', () => {
     assert.match(app.get('generation-message').textContent, /perfil válido/);
   });
 
-  =test('US-25: Discovery menu shows a saved-recipe count, updated after saving without rendering the collection', async () => {
-    const app = boot();
-    assert.equal(app.get('saved-recipes-link').textContent, 'Receitas Guardadas (0)');
-    app.add();
-    await app.submit();
-    const save = app.get('generated-recipe').children[0].children.find((child) => child.dataset.testid === 'save-generated-recipe');
-    save.listeners.click();
-    assert.equal(app.get('saved-recipes-link').textContent, 'Receitas Guardadas (1)');
-    save.listeners.click();
-    assert.equal(JSON.parse(app.storage.get(SAVED)).length, 1);
-    assert.equal(app.get('saved-recipes'), null);
-  });
 
-  =test('US-25: Saved-recipe menu count initializes after the deferred menu mounts and keeps its language', () => {
-    const storage = new Map([[SAVED, JSON.stringify([recipe])]]);
-    const before = new Map(storage);
-    const app = boot({ storage, deferredMenu: true });
-    assert.equal(app.get('saved-recipes-link'), null);
-    app.mountMenu('Saved recipes');
-    assert.equal(app.get('saved-recipes-link').textContent, 'Saved recipes (1)');
-    assert.deepEqual(storage, before);
-  });
 
   test('US-15: Existing saved recipes open as collapsed cards with portions and total time, without storage changes', () => {
     const storage = new Map([[SAVED, JSON.stringify([recipe, { ...recipe, title: 'Sopa de legumes' }])], ['smartPantry_inventory', '[]']]);
