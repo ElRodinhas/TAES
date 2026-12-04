@@ -43,8 +43,8 @@ function boot(storage = seeded(), options = {}) {
     click() { elements.get('export-data').click(); } };
 }
 
-describe('US-20 (SCRUM-38): State Export to JSON', () => {
-  test('US-20: Download preserves all saved fields, active selection, Unicode and barcode zeros', async () => {
+describe('US-20: State Export to JSON', () => {
+  test('SCRUM-38: Download preserves all saved fields, active selection, Unicode and barcode zeros', async () => {
     const storage = seeded(), before = new Map(storage), app = boot(storage);
     app.click();
     assert.equal(app.downloads.length, 1);
@@ -64,7 +64,7 @@ describe('US-20 (SCRUM-38): State Export to JSON', () => {
     assert.match(app.elements.get('export-status').textContent, /Check your browser downloads/);
   });
 
-  test('US-20: First launch exports documented empty values without saving them', async () => {
+  test('SCRUM-38: First launch exports documented empty values without saving them', async () => {
     const storage = new Map(), app = boot(storage);
     app.click();
     const result = JSON.parse(await app.blobs[0].text());
@@ -72,7 +72,7 @@ describe('US-20 (SCRUM-38): State Export to JSON', () => {
     assert.equal(storage.size, 0);
   });
 
-  test('US-20: Export reads fresh storage each time and includes new nested fields automatically', async () => {
+  test('SCRUM-38: Export reads fresh storage each time and includes new nested fields automatically', async () => {
     const storage = seeded(), app = boot(storage);
     app.click();
     storage.set(PANTRY_KEY, JSON.stringify([...pantry, { name: 'Beans', quantity: 5, extra: ['new'] }]));
@@ -81,7 +81,7 @@ describe('US-20 (SCRUM-38): State Export to JSON', () => {
   });
 
   for (const key of [PROFILE_KEY, PANTRY_KEY]) {
-    test(`US-20: Invalid JSON in ${key} blocks the entire download and can be retried`, () => {
+    test(`SCRUM-38: Invalid JSON in ${key} blocks the entire download and can be retried`, () => {
       const storage = seeded();
       storage.set(key, '{broken');
       const before = new Map(storage), app = boot(storage);
@@ -99,7 +99,7 @@ describe('US-20 (SCRUM-38): State Export to JSON', () => {
   }
 
   for (const option of ['blockRead', 'blockDownload']) {
-    test(`US-20: ${option} shows an error and preserves saved data`, () => {
+    test(`SCRUM-38: ${option} shows an error and preserves saved data`, () => {
       const storage = seeded(), before = new Map(storage), app = boot(storage, { [option]: true });
       app.click();
       assert.equal(app.downloads.length, 0);

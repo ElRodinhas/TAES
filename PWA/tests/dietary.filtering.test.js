@@ -42,8 +42,8 @@ const receitasExemplo = [
   }
 ];
 
-describe('US-10 (SCRUM-28): Dietary filtering', () => {
-  test('US-10: constrói o URL do complexSearch com dieta, intolerâncias e ingredientes excluídos', () => {
+describe('US-10: Dietary filtering', () => {
+  test('SCRUM-28: constrói o URL do complexSearch com dieta, intolerâncias e ingredientes excluídos', () => {
     const perfil = {
       lifestyle: 'vegan',
       allergies: ['Milk', 'Peanuts'],
@@ -60,7 +60,7 @@ describe('US-10 (SCRUM-28): Dietary filtering', () => {
     assert.equal(url.searchParams.get('addRecipeInformation'), 'true');
   });
 
-  test('US-10: omite o parâmetro diet quando o perfil é omnivore', () => {
+  test('SCRUM-28: omite o parâmetro diet quando o perfil é omnivore', () => {
     const url = new URL(construirUrlReceitas('chicken,rice', {
       lifestyle: 'omnivore',
       allergies: [],
@@ -71,14 +71,14 @@ describe('US-10 (SCRUM-28): Dietary filtering', () => {
     assert.equal(url.searchParams.has('excludeIngredients'), false);
   });
 
-  test('US-10: oculta receitas que contêm um alergénio do perfil ativo', () => {
+  test('SCRUM-28: oculta receitas que contêm um alergénio do perfil ativo', () => {
     const perfilAlergiaLeite = { lifestyle: 'omnivore', allergies: ['Milk'], excludedIngredients: [] };
     const filtradas = filtrarReceitasPorPerfil(receitasExemplo, perfilAlergiaLeite);
 
     assert.deepEqual(filtradas.map((r) => r.title), ['Penne Arrabiata', 'Simple Tomato Basil Salad']);
   });
 
-  test('US-10: oculta receitas não-vegan quando o perfil ativo tem dieta vegan', () => {
+  test('SCRUM-28: oculta receitas não-vegan quando o perfil ativo tem dieta vegan', () => {
     const perfilVegan = { lifestyle: 'vegan', allergies: [], excludedIngredients: [] };
     const receitaComMel = {
       id: 4,
@@ -91,14 +91,14 @@ describe('US-10 (SCRUM-28): Dietary filtering', () => {
     assert.deepEqual(filtradas.map((r) => r.title), ['Penne Arrabiata', 'Simple Tomato Basil Salad']);
   });
 
-  test('US-10: oculta receitas que contêm um ingrediente excluído pelo utilizador', () => {
+  test('SCRUM-28: oculta receitas que contêm um ingrediente excluído pelo utilizador', () => {
     const perfilSemAlho = { lifestyle: 'omnivore', allergies: [], excludedIngredients: ['Garlic'] };
     const filtradas = filtrarReceitasPorPerfil(receitasExemplo, perfilSemAlho);
 
     assert.deepEqual(filtradas.map((r) => r.title), ['Pasta Margherita', 'Simple Tomato Basil Salad']);
   });
 
-  test('US-10: procura e renderiza apenas receitas seguras no DOM a partir do perfil guardado', async () => {
+  test('SCRUM-28: procura e renderiza apenas receitas seguras no DOM a partir do perfil guardado', async () => {
     const storage = new Map([
       ['smartPantry_inventory', JSON.stringify([{ name: 'tomato', quantity: 2, expiry: '2026-12-31' }])],
       ['smartPantry.households.v1', JSON.stringify({

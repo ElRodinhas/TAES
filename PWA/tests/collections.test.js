@@ -58,13 +58,13 @@ function filterRecipesByCollection(recipes, collectionName) {
 }
 
 
-describe('US-13 (SCRUM-31): Save and Organize Recipes', () => {
+describe('US-13: Save and organize recipes', () => {
 
     beforeEach(() => {
         localStorage.clear();
     });
 
-    test('US-13: deve criar uma nova coleção', () => {
+    test('SCRUM-31: deve criar uma nova coleção', () => {
         createCollection('Carnes');
         const collections = readCollections();
         assert.strictEqual(collections.length, 1);
@@ -72,7 +72,7 @@ describe('US-13 (SCRUM-31): Save and Organize Recipes', () => {
         assert.deepStrictEqual(collections[0].recipeIds, []);
     });
 
-    test('US-13: deve adicionar uma receita a uma coleção', () => {
+    test('SCRUM-31: deve adicionar uma receita a uma coleção', () => {
         createCollection('Carnes');
         addRecipeToCollection('Arroz de tomate', 'Carnes');
         const collections = readCollections();
@@ -81,7 +81,7 @@ describe('US-13 (SCRUM-31): Save and Organize Recipes', () => {
         assert.strictEqual(collection.recipeIds[0], 'Arroz de tomate');
     });
 
-    test('US-13: não deve adicionar a mesma receita duas vezes à mesma coleção', () => {
+    test('SCRUM-31: não deve adicionar a mesma receita duas vezes à mesma coleção', () => {
         createCollection('Carnes');
         addRecipeToCollection('Arroz de tomate', 'Carnes');
         addRecipeToCollection('Arroz de tomate', 'Carnes');
@@ -90,7 +90,7 @@ describe('US-13 (SCRUM-31): Save and Organize Recipes', () => {
         assert.strictEqual(collection.recipeIds.length, 1);
     });
 
-    test('US-13: deve remover uma receita de uma coleção', () => {
+    test('SCRUM-31: deve remover uma receita de uma coleção', () => {
         createCollection('Carnes');
         addRecipeToCollection('Arroz de tomate', 'Carnes');
         removeRecipeFromCollection('Arroz de tomate', 'Carnes');
@@ -99,7 +99,7 @@ describe('US-13 (SCRUM-31): Save and Organize Recipes', () => {
         assert.strictEqual(collection.recipeIds.length, 0);
     });
 
-    test('US-13: deve filtrar receitas por coleção', () => {
+    test('SCRUM-31: deve filtrar receitas por coleção', () => {
         // Criar duas receitas de teste
         const recipes = [
             { title: 'Arroz de tomate' },

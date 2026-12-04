@@ -34,8 +34,8 @@ function boot(today = [2026, 10, 24]) {
   } };
 }
 
-describe('US-06 (SCRUM-24): Expiring items alert tray', () => {
-  test('US-06: The pantry window includes today, 24 and 48 hours, excluding expired and later items', () => {
+describe('US-06: Expiring items alert tray', () => {
+  test('SCRUM-24: The pantry window includes today, 24 and 48 hours, excluding expired and later items', () => {
     const { context } = boot();
     for (const [date, expected] of [
       ['2026-11-23', 'expirado'], ['2026-11-24', 'quase'],
@@ -49,7 +49,7 @@ describe('US-06 (SCRUM-24): Expiring items alert tray', () => {
     assert.equal(context.estaQuaseAExpirar('2026-11-27'), true);
   });
 
-  test('US-06: Calendar-day boundaries work across daylight saving and month/year changes', () => {
+  test('SCRUM-24: Calendar-day boundaries work across daylight saving and month/year changes', () => {
     for (const [today, expiry] of [
       [[2026, 2, 28], '2026-03-30'], // Lisbon switches to summer time.
       [[2026, 9, 24], '2026-10-26'], // Lisbon switches back to winter time.
@@ -61,7 +61,7 @@ describe('US-06 (SCRUM-24): Expiring items alert tray', () => {
     }
   });
 
-  test('US-06: Tray and inventory warning include only soon-expiring items, escaping saved names', () => {
+  test('SCRUM-24: Tray and inventory warning include only soon-expiring items, escaping saved names', () => {
     const app = boot();
     app.render([
       { id: 'soon', name: 'Milk <script>', expiry: '2026-11-25' },
@@ -86,7 +86,7 @@ describe('US-06 (SCRUM-24): Expiring items alert tray', () => {
     assert.doesNotMatch(html, /<script>/);
   });
 
-  test('US-06: Rerendering clears stale tray entries and hides an empty tray', () => {
+  test('SCRUM-24: Rerendering clears stale tray entries and hides an empty tray', () => {
     const app = boot();
     app.render([{ id: 'soon', name: 'Milk', expiry: '2026-11-25' }]);
     assert.equal(app.get('expiry-alert-tray').hidden, false);

@@ -11,8 +11,8 @@ const {
 
 const shoppingListSource = fs.readFileSync(path.join(__dirname, '..', 'shopping-list.js'), 'utf8');
 
-describe('US-24 (SCRUM-42): Batch Transfer to Pantry', () => {
-  test('US-24: filtra apenas os itens marcados da lista de compras preservando o índice original', () => {
+describe('US-24: Batch Transfer to Pantry', () => {
+  test('SCRUM-42: Filtra apenas os itens marcados da lista de compras preservando o índice original', () => {
     const lista = [
       { name: 'Leite', quantity: 2, unit: 'L', checked: true },
       { name: 'Maçãs', quantity: 4, unit: 'un', checked: false },
@@ -27,7 +27,7 @@ describe('US-24 (SCRUM-42): Batch Transfer to Pantry', () => {
     ]);
   });
 
-  test('US-24: transfere itens selecionados para a despensa com quantidade, categoria e validade personalizadas e remove-os da lista', () => {
+  test('SCRUM-42: Transfere itens selecionados para a despensa com quantidade, categoria e validade personalizadas e remove-os da lista', () => {
     const shoppingList = [
       { name: 'Leite', quantity: 1, unit: 'L', checked: true },
       { name: 'Pão', quantity: 2, unit: 'un', checked: false },
@@ -59,7 +59,7 @@ describe('US-24 (SCRUM-42): Batch Transfer to Pantry', () => {
     assert.equal(novaLista[0].name, 'Pão');
   });
 
-  test('US-24: soma a quantidade se já existir um produto idêntico com a mesma categoria e validade na despensa', () => {
+  test('SCRUM-42: Soma a quantidade se já existir um produto idêntico com a mesma categoria e validade na despensa', () => {
     const shoppingList = [{ name: 'Leite', quantity: 1, unit: 'L', checked: true }];
     const inventarioAtual = [
       { id: 'inv-1', name: 'leite', category: 'Laticínios', quantity: 2, expiry: '2026-12-15' }
@@ -77,7 +77,7 @@ describe('US-24 (SCRUM-42): Batch Transfer to Pantry', () => {
     assert.equal(novaLista.length, 0);
   });
 
-  test('US-24: rejeita quantidades inválidas durante a transferência em lote', () => {
+  test('SCRUM-42: Rejeita quantidades inválidas durante a transferência em lote', () => {
     assert.throws(
       () => aplicarTransferenciaEmLote(
         [{ name: 'Leite', quantity: 1, checked: true }],
@@ -88,7 +88,7 @@ describe('US-24 (SCRUM-42): Batch Transfer to Pantry', () => {
     );
   });
 
-  test('US-24: mostra alerta e não abre o painel quando não existem itens marcados no DOM', () => {
+  test('SCRUM-42: Mostra alerta e não abre o painel quando não existem itens marcados no DOM', () => {
     const storage = new Map([
       ['smartPantry.shoppingList', JSON.stringify([{ name: 'Pão', quantity: 1, unit: 'un', checked: false }])]
     ]);
@@ -113,7 +113,7 @@ describe('US-24 (SCRUM-42): Batch Transfer to Pantry', () => {
       }
     });
 
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'ingredient-units.js'), 'utf8'), context);
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'ingredient-units.js'), 'utf8'), context); // SCRUM-62
     vm.runInContext(shoppingListSource, context, { filename: 'shopping-list.js' });
     context.abrirTransferenciaEmLote();
 

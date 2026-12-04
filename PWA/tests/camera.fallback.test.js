@@ -36,8 +36,8 @@ function criarAmbiente() {
     return { context, fields };
 }
 
-describe('US-08 (SCRUM-26): Fallback when camera is unavailable', () => {
-    test('US-08: showFallback esconde a câmara e mostra a caixa de alternativas', () => {
+describe('US-08: Fallback when camera is unavailable', () => {
+    test('SCRUM-26: showFallback esconde a câmara e mostra a caixa de alternativas', () => {
         const { context, fields } = criarAmbiente();
 
         
@@ -57,7 +57,7 @@ describe('US-08 (SCRUM-26): Fallback when camera is unavailable', () => {
         assert.equal(fields['scanner-msg'].textContent, 'Teste de câmara indisponível');
     });
 
-    test('US-08: mostrarFormulario esconde o fallback e a câmara, e abre o formulário', () => {
+    test('SCRUM-26: mostrarFormulario esconde o fallback e a câmara, e abre o formulário', () => {
         const { context, fields } = criarAmbiente();
 
         // Executa a função do scanner.js
