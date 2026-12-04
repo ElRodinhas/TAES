@@ -1,4 +1,4 @@
-// Executar: node --test camera.fallback.test.js
+// Executar: node --test camera-fallback.test.js
 const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
