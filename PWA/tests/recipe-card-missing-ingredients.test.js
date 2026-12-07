@@ -1,4 +1,4 @@
-const test = require('node:test');
+const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -65,89 +65,103 @@ function boot({ pantry = [], shopping = [], recipes = [], failReads = false, fai
   };
 }
 
-test('US-23: transfers missing ingredients with their quantities, units and unchecked state', () => {
-  const app = boot();
-  assert.equal(app.add(missing), 2);
-  assert.deepEqual(app.list(), expectedItems);
-  assert.deepEqual(app.writes, [SHOPPING_KEY]);
-  assert.match(app.alerts[0], /^2 missing ingredient/);
-});
-
-test('US-23: excludes pantry ingredients and preserves unrelated device data', () => {
-  const app = boot({ pantry: [{ name: ' TOMATO ', quantity: 3 }] });
-  app.storage.set('unrelated-key', 'preserve me');
-  const before = new Map(app.storage);
-  assert.equal(app.add([{ name: 'tomato', amount: 1 }, ...missing]), 2);
-  assert.deepEqual(app.list(), expectedItems);
-  for (const [key, value] of before) {
-    if (key !== SHOPPING_KEY) assert.equal(app.storage.get(key), value);
-  }
-  assert.deepEqual(app.writes, [SHOPPING_KEY]);
-});
-
-for (const [name, checked] of [['Onion', false], ['ONION', false], [' onion ', true]]) {
-  test(`US-23: preserves existing duplicate ${JSON.stringify(name)} (checked=${checked})`, () => {
-    const existing = [
-      { name, quantity: 5, unit: 'un', checked },
-      { name: 'Bread', quantity: 1, unit: 'un', checked: false }
-    ];
-    const app = boot({ shopping: existing });
-    assert.equal(app.add(missing), 1);
-    assert.deepEqual(app.list(), [...existing, expectedItems[1]]);
+describe('US-23: Add Missing Recipe Ingredients', () => {
+  test('SCRUM-41: Transfers missing ingredients with their quantities, units and unchecked state', () => {
+    const app = boot();
+    assert.equal(app.add(missing), 2);
+    assert.deepEqual(app.list(), expectedItems);
+    assert.deepEqual(app.writes, [SHOPPING_KEY]);
+    assert.match(app.alerts[0], /^2 missing ingredient/);
   });
-}
 
-test('US-23: repeated transfers do not add duplicates or rewrite the list', () => {
-  const app = boot();
-  assert.equal(app.add(missing), 2);
-  assert.equal(app.add(missing), 0);
-  assert.deepEqual(app.list(), expectedItems);
-  assert.deepEqual(app.writes, [SHOPPING_KEY]);
-});
+  test('SCRUM-41: Excludes pantry ingredients and preserves unrelated device data', () => {
+    const app = boot({ pantry: [{ name: ' TOMATO ', quantity: 3 }] });
+    app.storage.set('unrelated-key', 'preserve me');
+    const before = new Map(app.storage);
+    assert.equal(app.add([{ name: 'tomato', amount: 1 }, ...missing]), 2);
+    assert.deepEqual(app.list(), expectedItems);
+    for (const [key, value] of before) {
+      if (key !== SHOPPING_KEY) assert.equal(app.storage.get(key), value);
+    }
+    assert.deepEqual(app.writes, [SHOPPING_KEY]);
+  });
 
-test('US-23: duplicate ingredients within one response are added only once', () => {
-  const app = boot();
-  assert.equal(app.add([...missing, { name: ' ONION ', amount: 7, unit: 'un' }]), 2);
-  assert.deepEqual(app.list(), expectedItems);
-});
+  for (const [name, checked] of [['Onion', false], ['ONION', false], [' onion ', true]]) {
+    test(`SCRUM-41: Preserves existing duplicate ${JSON.stringify(name)} (checked=${checked})`, () => {
+      const existing = [
+        { name, quantity: 5, unit: 'un', checked },
+        { name: 'Bread', quantity: 1, unit: 'un', checked: false }
+      ];
+      const app = boot({ shopping: existing });
+      assert.equal(app.add(missing), 1);
+      assert.deepEqual(app.list(), [...existing, expectedItems[1]]);
+    });
+  }
 
-test('US-23: nothing missing leaves existing shopping data unchanged', () => {
-  const app = boot({ shopping: expectedItems });
-  const before = app.storage.get(SHOPPING_KEY);
-  assert.equal(app.add([]), 0);
-  assert.equal(app.storage.get(SHOPPING_KEY), before);
-  assert.deepEqual(app.writes, []);
-});
+  test('SCRUM-41: Repeated transfers do not add duplicates or rewrite the list', () => {
+    const app = boot();
+    assert.equal(app.add(missing), 2);
+    assert.equal(app.add(missing), 0);
+    assert.deepEqual(app.list(), expectedItems);
+    assert.deepEqual(app.writes, [SHOPPING_KEY]);
+  });
 
-test('US-23: initializes absent storage keys without changing the pantry', () => {
-  const app = boot();
-  app.storage.clear();
-  assert.equal(app.add(missing), 2);
-  assert.deepEqual(app.list(), expectedItems);
-  assert.equal(app.storage.has(PANTRY_KEY), false);
-});
+  test('SCRUM-41: Duplicate ingredients within one response are added only once', () => {
+    const app = boot();
+    assert.equal(app.add([...missing, { name: ' ONION ', amount: 7, unit: 'un' }]), 2);
+    assert.deepEqual(app.list(), expectedItems);
+  });
 
-test('US-23: re-reads shopping and pantry changes made since the previous transfer', () => {
-  const app = boot();
-  app.add(missing);
-  app.storage.set(SHOPPING_KEY, JSON.stringify([expectedItems[0]]));
-  app.storage.set(PANTRY_KEY, JSON.stringify([{ name: 'Rice', quantity: 1 }]));
-  assert.equal(app.add(missing), 0);
-  assert.deepEqual(app.list(), [expectedItems[0]]);
-  assert.deepEqual(app.writes, [SHOPPING_KEY]);
-});
+  test('SCRUM-41: Nothing missing leaves existing shopping data unchanged', () => {
+    const app = boot({ shopping: expectedItems });
+    const before = app.storage.get(SHOPPING_KEY);
+    assert.equal(app.add([]), 0);
+    assert.equal(app.storage.get(SHOPPING_KEY), before);
+    assert.deepEqual(app.writes, []);
+  });
 
-test('US-23: ignores nameless ingredients and supplies defaults for missing quantities and units', () => {
-  const app = boot();
-  assert.equal(app.add([null, {}, { name: 42 }, { name: '   ' }, { name: ' Carrot ' }]), 1);
-  assert.deepEqual(app.list(), [{ name: 'Carrot', quantity: 1, unit: 'un', checked: false }]);
-});
+  test('SCRUM-41: Initializes absent storage keys without changing the pantry', () => {
+    const app = boot();
+    app.storage.clear();
+    assert.equal(app.add(missing), 2);
+    assert.deepEqual(app.list(), expectedItems);
+    assert.equal(app.storage.has(PANTRY_KEY), false);
+  });
 
-for (const key of [PANTRY_KEY, SHOPPING_KEY]) {
-  for (const invalid of ['invalid JSON', '{}', 'null']) {
-    test(`US-23: invalid stored ${key} (${invalid}) reports failure without overwriting data`, () => {
-      const app = boot({ shopping: expectedItems });
-      app.storage.set(key, invalid);
+  test('SCRUM-41: Re-reads shopping and pantry changes made since the previous transfer', () => {
+    const app = boot();
+    app.add(missing);
+    app.storage.set(SHOPPING_KEY, JSON.stringify([expectedItems[0]]));
+    app.storage.set(PANTRY_KEY, JSON.stringify([{ name: 'Rice', quantity: 1 }]));
+    assert.equal(app.add(missing), 0);
+    assert.deepEqual(app.list(), [expectedItems[0]]);
+    assert.deepEqual(app.writes, [SHOPPING_KEY]);
+  });
+
+  test('SCRUM-41: Ignores nameless ingredients and supplies defaults for missing quantities and units', () => {
+    const app = boot();
+    assert.equal(app.add([null, {}, { name: 42 }, { name: '   ' }, { name: ' Carrot ' }]), 1);
+    assert.deepEqual(app.list(), [{ name: 'Carrot', quantity: 1, unit: 'un', checked: false }]);
+  });
+
+  for (const key of [PANTRY_KEY, SHOPPING_KEY]) {
+    for (const invalid of ['invalid JSON', '{}', 'null']) {
+      test(`SCRUM-41: Invalid stored ${key} (${invalid}) reports failure without overwriting data`, () => {
+        const app = boot({ shopping: expectedItems });
+        app.storage.set(key, invalid);
+        const before = new Map(app.storage);
+        assert.equal(app.add(missing), null);
+        assert.deepEqual(app.storage, before);
+        assert.deepEqual(app.writes, []);
+        assert.equal(app.alerts.length, 1);
+        assert.match(app.alerts[0], /Não foi possível/);
+      });
+    }
+  }
+
+  for (const option of ['failReads', 'failWrites']) {
+    test(`SCRUM-41: ${option} reports failure and preserves saved shopping items`, () => {
+      const app = boot({ shopping: [expectedItems[0]], [option]: true });
       const before = new Map(app.storage);
       assert.equal(app.add(missing), null);
       assert.deepEqual(app.storage, before);
@@ -156,40 +170,28 @@ for (const key of [PANTRY_KEY, SHOPPING_KEY]) {
       assert.match(app.alerts[0], /Não foi possível/);
     });
   }
-}
 
-for (const option of ['failReads', 'failWrites']) {
-  test(`US-23: ${option} reports failure and preserves saved shopping items`, () => {
-    const app = boot({ shopping: [expectedItems[0]], [option]: true });
-    const before = new Map(app.storage);
-    assert.equal(app.add(missing), null);
-    assert.deepEqual(app.storage, before);
+  test('SCRUM-41: Discovery renders missing indicators and selecting a card transfers only its ingredients', async () => {
+    const app = boot({
+      pantry: [{ name: 'Tomato', quantity: 3 }],
+      recipes: [
+        { title: 'Tomato rice', usedIngredients: [{ name: 'Tomato' }], missedIngredients: missing },
+        { title: 'Tomato soup', usedIngredients: [{ name: 'Tomato' }], missedIngredients: [{ name: 'Carrot', amount: 1, unit: 'un' }] },
+        { title: 'Fresh tomato', usedIngredients: [{ name: 'Tomato' }], missedIngredients: [] }
+      ]
+    });
+    await app.search();
+    const cards = app.get('recipes-list').children;
+    assert.equal(cards.length, 3);
+    for (const [index, names] of ['Onion, Rice', 'Carrot', 'Nada!'].entries()) {
+      assert.ok(cards[index].innerHTML.includes(`<strong>❌ Falta:</strong> ${names}`));
+      assert.equal((cards[index].innerHTML.match(/data-testid="add-missing-ingredients"/g) || []).length, 1);
+      assert.ok(cards[index].innerHTML.includes(`onclick="handleAddMissingIngredients(${index})"`));
+    }
     assert.deepEqual(app.writes, []);
-    assert.equal(app.alerts.length, 1);
-    assert.match(app.alerts[0], /Não foi possível/);
+    assert.equal(app.select(1), 1);
+    assert.deepEqual(app.list(), [{ name: 'Carrot', quantity: 1, unit: 'un', checked: false }]);
+    assert.equal(app.select(2), 0);
+    assert.deepEqual(app.writes, [SHOPPING_KEY]);
   });
-}
-
-test('US-23: discovery renders missing indicators and selecting a card transfers only its ingredients', async () => {
-  const app = boot({
-    pantry: [{ name: 'Tomato', quantity: 3 }],
-    recipes: [
-      { title: 'Tomato rice', usedIngredients: [{ name: 'Tomato' }], missedIngredients: missing },
-      { title: 'Tomato soup', usedIngredients: [{ name: 'Tomato' }], missedIngredients: [{ name: 'Carrot', amount: 1, unit: 'un' }] },
-      { title: 'Fresh tomato', usedIngredients: [{ name: 'Tomato' }], missedIngredients: [] }
-    ]
-  });
-  await app.search();
-  const cards = app.get('recipes-list').children;
-  assert.equal(cards.length, 3);
-  for (const [index, names] of ['Onion, Rice', 'Carrot', 'Nada!'].entries()) {
-    assert.ok(cards[index].innerHTML.includes(`<strong>❌ Falta:</strong> ${names}`));
-    assert.equal((cards[index].innerHTML.match(/data-testid="add-missing-ingredients"/g) || []).length, 1);
-    assert.ok(cards[index].innerHTML.includes(`onclick="handleAddMissingIngredients(${index})"`));
-  }
-  assert.deepEqual(app.writes, []);
-  assert.equal(app.select(1), 1);
-  assert.deepEqual(app.list(), [{ name: 'Carrot', quantity: 1, unit: 'un', checked: false }]);
-  assert.equal(app.select(2), 0);
-  assert.deepEqual(app.writes, [SHOPPING_KEY]);
 });
