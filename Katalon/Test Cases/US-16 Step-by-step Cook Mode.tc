@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>US-16: sequential cook-mode carousel and active-step ingredient measurements.</description>
+   <name>US-16 Step-by-step Cook Mode</name>
+   <tag>US-16</tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>0513fbb1-17e8-47d1-80de-a3827852d216</testCaseGuid>
+</TestCaseEntity>
