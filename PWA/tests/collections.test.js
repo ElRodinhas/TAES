@@ -12,6 +12,7 @@ function element(tag = '') {
         tag, children: [], dataset: {}, style: {}, value: '', textContent: '', handlers: {},
         append(...nodes) { this.children.push(...nodes); },
         replaceChildren(...nodes) { this.children = nodes; },
+        setAttribute(name, value) { this[name] = value; },
         addEventListener(type, handler) { this.handlers[type] = handler; }
     };
 }
