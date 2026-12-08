@@ -98,6 +98,109 @@
     return nextCount;
   }
 
+  // Saved recipes contain plain-text steps. Match complete ingredient names
+  // and explicit measurements; never substitute a recipe total for a step amount.
+  function getStepIngredients(recipe, stepText) {
+    const text = normalize(stepText);
+    const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return recipe.ingredients.flatMap((item) => {
+      const name = normalize(item.name);
+      if (!name) return [];
+      const mention = new RegExp(`(^|[^\\p{L}\\p{N}])${escape(name)}(?![\\p{L}\\p{N}])`, 'u').exec(text);
+      if (!mention) return [];
+      const prefix = text.slice(0, mention.index + mention[1].length);
+      const measurement = prefix.match(/(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?)\s*(kg|g|mg|ml|l|un|unidades?|colheres? de (?:sopa|cha)|chavenas?)?\s*(?:de\s+|do\s+|da\s+)?$/u);
+      return [{ name: item.name, quantity: measurement ? measurement[1] : '', unit: measurement ? (measurement[2] || '') : '' }];
+    });
+  }
+
+  function createCookMode(recipe, overview, steps, headingTag, stepsHome) {
+    const wrapper = element('div');
+    const start = element('button', 'Cozinhar passo a passo');
+    start.type = 'button';
+    start.className = 'button button-primary';
+    start.dataset.testid = 'start-cook-mode';
+    const mode = element('section');
+    mode.className = 'cook-mode';
+    mode.dataset.testid = 'cook-mode';
+    mode.setAttribute('aria-label', 'Modo de cozinha');
+    mode.hidden = true;
+    const position = element('p');
+    position.dataset.testid = 'cook-step-position';
+    position.setAttribute('aria-live', 'polite');
+    position.tabIndex = -1;
+    const ingredientList = element('ul');
+    ingredientList.className = 'cook-ingredients';
+    const empty = element('p', 'Este passo não indica ingredientes.');
+    const navigation = element('div');
+    navigation.className = 'cook-navigation';
+    const button = (label, id) => {
+      const node = element('button', label);
+      node.type = 'button';
+      node.className = 'button button-secondary';
+      node.dataset.testid = id;
+      return node;
+    };
+    const previous = button('Anterior', 'cook-previous');
+    const next = button('Seguinte', 'cook-next');
+    const exit = button('Voltar à receita', 'exit-cook-mode');
+    navigation.append(previous, next);
+    const panels = Array.from(steps.children);
+    let active = 0;
+    function render() {
+      panels.forEach((panel, index) => { panel.hidden = index !== active; });
+      position.textContent = `Passo ${active + 1} de ${panels.length}`;
+      position.dataset.stepIndex = String(active + 1);
+      position.dataset.stepCount = String(panels.length);
+      previous.disabled = active === 0;
+      next.disabled = active === panels.length - 1;
+      ingredientList.replaceChildren();
+      const ingredients = getStepIngredients(recipe, recipe.steps[active]);
+      ingredients.forEach((item) => {
+        const row = element('li');
+        row.dataset.testid = 'cook-step-ingredient';
+        const part = (text, id) => {
+          const span = element('span', text);
+          span.dataset.testid = id;
+          return span;
+        };
+        row.append(part(item.quantity, 'cook-ingredient-quantity'), document.createTextNode(' '),
+          part(item.unit, 'cook-ingredient-unit'), document.createTextNode(' '),
+          part(item.name, 'cook-ingredient-name'));
+        ingredientList.append(row);
+      });
+      empty.hidden = ingredients.length > 0;
+    }
+    start.addEventListener('click', () => {
+      active = 0;
+      // Move the existing steps so their timers retain their state.
+      mode.insertBefore(steps, navigation);
+      overview.forEach((node) => { node.hidden = true; });
+      steps.hidden = false;
+      start.hidden = true;
+      mode.hidden = false;
+      render();
+      position.focus();
+    });
+    previous.addEventListener('click', () => {
+      if (active > 0) { active -= 1; render(); position.focus(); }
+    });
+    next.addEventListener('click', () => {
+      if (active < panels.length - 1) { active += 1; render(); position.focus(); }
+    });
+    exit.addEventListener('click', () => {
+      stepsHome.insertBefore(steps, overview[2].nextSibling);
+      panels.forEach((panel) => { panel.hidden = false; });
+      mode.hidden = true;
+      overview.forEach((node) => { node.hidden = false; });
+      start.hidden = false;
+      start.focus();
+    });
+    mode.append(position, element(headingTag, 'Ingredientes deste passo'), ingredientList, empty, navigation, exit);
+    wrapper.append(start, mode);
+    return wrapper;
+  }
+
   function recipeDetails(recipe, headingTag = 'h3', options = {}) {
     const content = element('div');
     content.className = 'recipe-details';
@@ -119,13 +222,19 @@
     const ingredients = element('ul');
     recipe.ingredients.forEach((item) => ingredients.append(element('li', `${item.quantity.toLocaleString('pt-PT')} ${item.unit} de ${item.name}${item.sourceIndex === null ? ' — Em falta' : ''}`)));
     const steps = element('ol');
-    recipe.steps.forEach((step) => {
-      const li = element('li', step);
+    recipe.steps.forEach((step, index) => {
+      const li = element('li');
+      li.dataset.testid = 'cook-step';
+      li.dataset.stepIndex = String(index + 1);
+      const text = element('span', step);
+      text.dataset.testid = 'cook-step-text';
+      li.append(text);
       const seconds = parseStepDurationSeconds(step);
       if (seconds > 0) li.append(createStepTimer(seconds));
       steps.append(li);
     });
-    content.append(element(headingTag, 'Ingredientes'), ingredients, element(headingTag, 'Preparação'), steps);
+    const overview = [element(headingTag, 'Ingredientes'), ingredients, element(headingTag, 'Preparação'), steps];
+    content.append(createCookMode(recipe, overview, steps, headingTag, content), ...overview);
     content.append(element('p', 'Receita gerada por IA. Confirma os ingredientes e rótulos, sobretudo em caso de alergia.'));
     return content;
   }
@@ -333,6 +442,7 @@
   }
 
   const api = {
+    getStepIngredients,
     isRecipe,
     saveRecipe,
     recipeDetails,
