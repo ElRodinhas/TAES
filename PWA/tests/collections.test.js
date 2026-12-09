@@ -11,6 +11,7 @@ function element(tag = '') {
     return {
         tag, children: [], dataset: {}, style: {}, value: '', textContent: '', handlers: {},
         append(...nodes) { this.children.push(...nodes); },
+        appendChild(node) { this.children.push(node); },
         replaceChildren(...nodes) { this.children = nodes; },
         addEventListener(type, handler) { this.handlers[type] = handler; }
     };
@@ -30,7 +31,7 @@ function boot() {
     const context = vm.createContext({
         localStorage,
         alert: message => alerts.push(message),
-        window: { addEventListener() {} },
+        window: { addEventListener() { } },
         navigator: {},
         document: {
             getElementById: id => fields.get(id) ?? null,
@@ -111,16 +112,89 @@ describe('US-13: Save and organize recipes', () => {
 
     test('SCRUM-31: Deve filtrar receitas por coleção', () => {
         api.saveRecipe(recipe('Batatas cozidas'));
-        
+
         api.createCollection('Carnes');
         assignRecipe('Arroz de tomate', 'Carnes');
-        
-        const button = fields.get('collections-container').children.find(node => node.dataset.collectionName === 'Carnes');
+
+        function findCollectionButton(node, collectionName) {
+            if (!node || !node.children) return null;
+            if (node.dataset && node.dataset.collectionName === collectionName) return node;
+            for (const child of node.children) {
+                const found = findCollectionButton(child, collectionName);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        const container = fields.get('collections-container');
+        const button = findCollectionButton(container, 'Carnes');
+        assert.ok(button, 'Expected to find the collection button');
         button.handlers.click();
 
         const cards = fields.get('saved-recipes').children;
         assert.equal(cards.length, 1);
         assert.equal(cards[0].children[0].children[0].textContent, 'Arroz de tomate');
         assert.equal(localStorage.getItem('smartPantry.activeCollectionFilter'), 'Carnes');
+    });
+});
+
+describe('US-26: Edit and delete collections', () => {
+
+    beforeEach(() => {
+        api = boot();
+    });
+
+    test('SCRUM-66: Deve editar o nome de uma coleção existente', () => {
+        api.createCollection('Carnes');
+        api.editCollection('Carnes', 'Carnes e Peixes');
+
+        const collections = readCollections();
+        assert.equal(collections.length, 1);
+        assert.equal(collections[0].name, 'Carnes e Peixes');
+    });
+
+    test('SCRUM-66: Não deve editar se o novo nome for vazio', () => {
+        api.createCollection('Carnes');
+        api.editCollection('Carnes', '');
+
+        const collections = readCollections();
+        assert.equal(collections[0].name, 'Carnes');
+    });
+
+    test('SCRUM-66: Deve apagar uma coleção existente', () => {
+        api.createCollection('Carnes');
+        api.createCollection('Peixes');
+        api.deleteCollection('Carnes');
+
+        const collections = readCollections();
+        assert.equal(collections.length, 1);
+        assert.equal(collections[0].name, 'Peixes');
+    });
+
+    test('SCRUM-66: Não deve falhar ao apagar uma coleção que não existe', () => {
+        api.createCollection('Carnes');
+        api.deleteCollection('Inexistente');
+
+        const collections = readCollections();
+        assert.equal(collections.length, 1);
+        assert.equal(collections[0].name, 'Carnes');
+    });
+
+    test('SCRUM-66: Deve atualizar o filtro ativo se a coleção for editada', () => {
+        api.createCollection('Carnes');
+        localStorage.setItem('smartPantry.activeCollectionFilter', 'Carnes');
+
+        api.editCollection('Carnes', 'Carnes e Peixes');
+
+        assert.equal(localStorage.getItem('smartPantry.activeCollectionFilter'), 'Carnes e Peixes');
+    });
+
+    test('SCRUM-66: Deve remover o filtro ativo se a coleção for apagada', () => {
+        api.createCollection('Carnes');
+        localStorage.setItem('smartPantry.activeCollectionFilter', 'Carnes');
+
+        api.deleteCollection('Carnes');
+
+        assert.equal(localStorage.getItem('smartPantry.activeCollectionFilter'), null);
     });
 });
