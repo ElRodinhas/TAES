@@ -1,5 +1,4 @@
 // Configuração da API
-const API_KEY = "5961276e67e64480bac8833f29cc17be";
 const HOUSEHOLDS_STORAGE_KEY = "smartPantry.households.v1";
 
 const ALLERGY_TO_INTOLERANCE = {
@@ -103,34 +102,13 @@ function filtrarReceitasPorPerfil(receitas, perfil) {
     return receitas.filter((receita) => receitaAdequadaAoPerfil(receita, perfil));
 }
 
-function construirUrlReceitas(nomesIngredientes, perfil) {
-    const params = new URLSearchParams({
-        includeIngredients: nomesIngredientes,
-        fillIngredients: "true",
-        addRecipeInformation: "true",
-        number: "10",
-        apiKey: API_KEY
-    });
-
-    if (perfil) {
-        if (["vegetarian", "vegan", "pescatarian"].includes(perfil.lifestyle)) {
-            params.set("diet", perfil.lifestyle);
-        }
-        if (Array.isArray(perfil.allergies) && perfil.allergies.length > 0) {
-            const intolerances = perfil.allergies
-                .map((a) => ALLERGY_TO_INTOLERANCE[a])
-                .filter(Boolean);
-            if (intolerances.length > 0) {
-                params.set("intolerances", intolerances.join(","));
-            }
-        }
-        if (Array.isArray(perfil.excludedIngredients) && perfil.excludedIngredients.length > 0) {
-            params.set("excludeIngredients", perfil.excludedIngredients.join(","));
-        }
-    }
-
-    return `https://api.spoonacular.com/recipes/complexSearch?${params.toString()}`;
-}
+function construirUrlReceitas(nomesIngredientes, perfil, apiKey) {
+    // Correção: Usar o endpoint findByIngredients.
+    // Ele procura receitas que contenham os ingredientes (não exige todos) e devolve os que faltam.
+    // ranking=2 significa "maximizar ingredientes usados e minimizar os que faltam".
+    let url = `https://api.spoonacular.com/recipes/findByIngredients?ingredients=${nomesIngredientes}&number=50&ranking=2&ignorePantry=true&apiKey=${apiKey}`;
+    return url;
+}   
 
 function analisarReceita(ingredientesDespensa, receita) {
     const used = receita.usedIngredients || [];
@@ -220,7 +198,13 @@ async function procurarReceitas() {
     }
 
     const perfilAtivo = obterPerfilAtivo();
-    const nomesIngredientes = inventario.map(item => item.name).join(',');
+    
+    // Codificar os ingredientes para evitar que carateres especiais quebrem o URL
+    const nomesIngredientes = inventario
+        .map(item => (item.name || '').trim().toLowerCase())
+        .filter(name => name.length > 0)
+        .map(encodeURIComponent)
+        .join(',');
 
     // Estado de loading
     btn.disabled = true;
@@ -229,16 +213,52 @@ async function procurarReceitas() {
     lista.innerHTML = '';
     loading.style.display = 'block';
 
+    let apiKey = '';
     try {
-        const url = construirUrlReceitas(nomesIngredientes, perfilAtivo);
+        const configResponse = await fetch('/api/config');
+        
+        if (!configResponse.ok) throw new Error("Não foi possível obter a configuração do servidor.");
+        
+        const config = await configResponse.json();
+        apiKey = config.spoonacularKey;
+
+        if (!apiKey) {
+            throw new Error('Chave da API não configurada.');
+        }
+
+        const url = construirUrlReceitas(nomesIngredientes, perfilAtivo, apiKey);
+        console.log("URL da API:", url);
+        
         const response = await fetch(url);
 
-        if (!response.ok) throw new Error('Falha ao contactar a API.');
+        if (!response.ok) {
+            if (response.status === 402) {
+                throw new Error('Quota diária da Spoonacular esgotada. Tenta novamente amanhã ou pede a alguém para trocar a chave.');
+            } else if (response.status === 401) {
+                throw new Error('A chave da API Spoonacular é inválida ou foi revogada.');
+            } else if (response.status === 429) {
+                throw new Error('Demasiados pedidos à Spoonacular (Rate Limit). Aguarda uns segundos.');
+            } else {
+                throw new Error(`Falha ao contactar a API (Status ${response.status}).`);
+            }
+        }
 
         const data = await response.json();
-        const receitasBrutas = Array.isArray(data) ? data : (data.results || []);
-        const receitas = filtrarReceitasPorPerfil(receitasBrutas, perfilAtivo).slice(0, 5);
+        
+        // O findByIngredients devolve um array diretamente
+        const receitasBrutas = Array.isArray(data) ? data : [];
+        
+        // LOG DE DEBUG: Ver quantas receitas a API devolveu antes do filtro
+        console.log(`A Spoonacular devolveu ${receitasBrutas.length} receitas antes de filtrar por perfil.`);
 
+        // Filtrar as receitas localmente de acordo com o perfil (dieta/alergias)
+        const receitasFiltradas = filtrarReceitasPorPerfil(receitasBrutas, perfilAtivo);
+        
+        // LOG DE DEBUG: Ver quantas sobraram depois do filtro
+        console.log(`Sobraram ${receitasFiltradas.length} receitas após o filtro de perfil.`);
+
+        // Cortar para as 5 melhores
+        const receitas = receitasFiltradas.slice(0, 5);
         receitasAtuais = receitas;
 
         // 3. Processar e Renderizar
@@ -246,7 +266,7 @@ async function procurarReceitas() {
         countEl.textContent = receitas.length;
 
         if (receitas.length === 0) {
-            msg.textContent = "Não foram encontradas receitas adequadas ao teu perfil e ingredientes.";
+            msg.textContent = "Não foram encontradas receitas. Tenta adicionar mais ingredientes à despensa ou verifica as tuas restrições alimentares.";
             msg.hidden = false;
             btn.disabled = false;
             return;
@@ -322,7 +342,7 @@ async function procurarReceitas() {
     } catch (error) {
         console.error(error);
         loading.style.display = 'none';
-        msg.textContent = "Ocorreu um erro ao procurar as receitas. Tenta novamente.";
+        msg.textContent = error.message;
         msg.className = "form-error";
         msg.hidden = false;
     } finally {
