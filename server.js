@@ -174,6 +174,11 @@ function createRequestHandler({ generate = generateRecipe, root = PWA_ROOT } = {
       let pathname;
       try { pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname); }
       catch { return reply(response, 400, { error: 'INPUT' }); }
+
+      if (request.method === 'GET' && pathname === '/api/config') {
+        return reply(response, 200, { spoonacularKey: process.env.SPOONACULAR_API_KEY || '' });
+      }
+      
       if (request.method === 'POST' && pathname === '/api/generate-recipe') {
         const origin = request.headers.origin;
         if (origin && !['http://', 'https://'].some((scheme) => origin === scheme + request.headers.host)) return reply(response, 403, { error: 'ORIGIN' });
