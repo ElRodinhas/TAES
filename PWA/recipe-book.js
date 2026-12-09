@@ -165,8 +165,40 @@
   function createCollection(name) {
     if (!name || !name.trim()) return;
     const collections = readCollections();
+
+    const existing = collections.find(c => c.name.toLowerCase() === name.trim().toLowerCase());
+    if (existing) {
+      alert(`Já existe uma coleção chamada "${name.trim()}". Escolhe outro nome.`);
+      return;
+    }
+
     collections.push({ id: 'col-' + Date.now(), name: name.trim(), recipeIds: [] });
     saveCollections(collections);
+  }
+
+
+  function editCollection(oldName, newName) {
+    if (!newName || !newName.trim()) return;
+    const collections = readCollections();
+    const collection = collections.find(c => c.name === oldName);
+    if (collection) {
+      collection.name = newName.trim();
+      // Se a coleção editada era a que estava a filtrar, atualiza o filtro
+      if (localStorage.getItem('smartPantry.activeCollectionFilter') === oldName) {
+        localStorage.setItem('smartPantry.activeCollectionFilter', newName.trim());
+      }
+      saveCollections(collections);
+    }
+  }
+
+  function deleteCollection(name) {
+    const collections = readCollections();
+    const filtered = collections.filter(c => c.name !== name);
+    // Se a coleção apagada era a que estava a filtrar, remove o filtro
+    if (localStorage.getItem('smartPantry.activeCollectionFilter') === name) {
+      localStorage.removeItem('smartPantry.activeCollectionFilter');
+    }
+    saveCollections(filtered);
   }
 
   function renderCollections() {
@@ -177,6 +209,10 @@
     const activeFilter = localStorage.getItem('smartPantry.activeCollectionFilter');
 
     container.innerHTML = '';
+    container.style.display = 'flex';
+    container.style.flexWrap = 'wrap';
+    container.style.gap = '10px';
+    container.style.marginBottom = '15px';
 
     if (collections.length === 0) {
       container.innerHTML = '<p>Ainda não tens coleções. Cria uma para organizar as tuas receitas.</p>';
@@ -184,18 +220,114 @@
     }
 
     collections.forEach(col => {
-      const btn = element('button', col.name);
+      const wrapper = element('div');
+      wrapper.style.display = 'inline-flex';
+      wrapper.style.alignItems = 'center';
+      wrapper.style.backgroundColor = '#f7f9f7';
+      wrapper.style.border = '1px solid #e0e6df';
+      wrapper.style.borderRadius = '8px';
+      wrapper.style.padding = '4px 8px';
+      wrapper.style.gap = '8px';
+
+      if (activeFilter === col.name) {
+        wrapper.style.backgroundColor = '#eaf3ed';
+        wrapper.style.borderColor = '#8bb69b';
+      }
+
+      const viewMode = element('div');
+      viewMode.style.display = 'inline-flex';
+      viewMode.style.alignItems = 'center';
+      viewMode.style.gap = '5px';
+
       const isActive = activeFilter === col.name;
 
-      btn.className = `button button-secondary collection-btn ${isActive ? 'active-collection' : ''}`;
+
+      const btn = element('button', col.name);
+      btn.className = 'collection-btn-text';
       btn.dataset.collectionName = col.name;
-      if (btn.style) btn.style.margin = '5px';
+      btn.style.background = 'transparent';
+      btn.style.border = 'none';
+      btn.style.cursor = 'pointer';
+      btn.style.padding = '5px 8px';
+      btn.style.fontWeight = 'bold';
+      btn.style.fontSize = '1rem';
+      btn.style.color = activeFilter === col.name ? '#17352b' : '#24593e';
+      btn.style.padding = '4px';
+
       btn.addEventListener('click', () => {
         localStorage.setItem('smartPantry.activeCollectionFilter', col.name);
         renderSaved();
         renderCollections();
       });
-      container.append(btn);
+      viewMode.appendChild(btn);
+
+      const editBtn = element('button', '✏️');
+      editBtn.className = 'button button-small';
+      editBtn.style.marginLeft = '5px';
+      editBtn.style.background = 'transparent';
+      editBtn.style.border = 'none';
+      editBtn.style.cursor = 'pointer';
+      editBtn.title = 'Editar coleção';
+      editBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        viewMode.style.display = 'none';
+        editMode.style.display = 'inline-flex';
+        input.value = col.name;
+        input.focus();
+      });
+      viewMode.appendChild(editBtn);
+
+      // Botão Apagar
+      const deleteBtn = element('button', '🗑️');
+      deleteBtn.className = 'button button-small';
+      deleteBtn.style.marginLeft = '5px';
+      deleteBtn.style.background = 'transparent';
+      deleteBtn.style.border = 'none';
+      deleteBtn.style.cursor = 'pointer';
+      deleteBtn.title = 'Apagar coleção';
+      deleteBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (confirm(`Tens a certeza que queres apagar a coleção "${col.name}"? As receitas não serão apagadas.`)) {
+          deleteCollection(col.name);
+        }
+      });
+      viewMode.appendChild(deleteBtn);
+
+      const editMode = element('div');
+      editMode.style.display = 'none';
+      editMode.style.alignItems = 'center';
+      editMode.style.gap = '5px';
+
+      const input = element('input');
+      input.type = 'text';
+      input.value = col.name;
+      input.style.padding = '5px';
+      input.style.border = '1px solid #ccc';
+      input.style.borderRadius = '4px';
+      input.style.width = '120px';
+
+      const saveBtn = element('button', 'Gravar');
+      saveBtn.className = 'button button-primary button-small';
+      saveBtn.addEventListener('click', () => {
+        const newName = input.value.trim();
+        if (newName && newName !== col.name) {
+          editCollection(col.name, newName);
+        } else {
+          viewMode.style.display = 'inline-flex';
+          editMode.style.display = 'none';
+        }
+      });
+
+      const cancelBtn = element('button', 'Cancelar');
+      cancelBtn.className = 'button button-secondary button-small';
+      cancelBtn.addEventListener('click', () => {
+        viewMode.style.display = 'inline-flex';
+        editMode.style.display = 'none';
+      });
+
+      editMode.append(input, saveBtn, cancelBtn);
+      wrapper.append(viewMode, editMode);
+      container.appendChild(wrapper);
     });
 
     const clearBtn = element('button', 'Mostrar Todas');
@@ -343,6 +475,8 @@
     formatTimerSeconds,
     createStepTimer,
     createCollection,
+    editCollection,
+    deleteCollection,
     renderCollections
   };
 
@@ -355,7 +489,7 @@
     window.addEventListener('pageshow', updateSavedLink);
     updateSavedLink();
     renderSaved();
-    if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    if ($('saved-recipes') && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(() => { });
 
     if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
       document.addEventListener('DOMContentLoaded', () => {
