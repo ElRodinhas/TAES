@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>Test Case for US-26: Edit and delete recipe collections.</description>
+   <name>US-26 Edit And Delete Collections</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>fba319db-c7d3-47b8-9cda-29a9bb76efd9</testCaseGuid>
+</TestCaseEntity>
