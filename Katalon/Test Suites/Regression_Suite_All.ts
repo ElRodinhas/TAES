@@ -89,6 +89,13 @@
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
+      <guid>c77da7c7-6b3e-470c-a1ff-2f61ab3772cd</guid>
+      <isReuseDriver>false</isReuseDriver>
+      <isRun>true</isRun>
+      <testCaseId>Test Cases/US-12 Consumption Summary</testCaseId>
+      <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
+   </testCaseLink>
+   <testCaseLink>
       <guid>fae4dfdc-c16e-41d9-a582-f1d08e1b430a</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>

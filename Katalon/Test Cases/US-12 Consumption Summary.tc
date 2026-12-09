@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<TestCaseEntity>
+   <description>View summary of the ingredients consumed after finishing a recipe</description>
+   <name>US-12 Consumption Summary</name>
+   <tag></tag>
+   <comment></comment>
+   <recordOption>OTHER</recordOption>
+   <testCaseGuid>1c84cc37-66c8-4e73-9e9c-a2aa346e9c06</testCaseGuid>
+</TestCaseEntity>
