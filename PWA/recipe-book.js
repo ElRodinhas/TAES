@@ -83,6 +83,78 @@
     return box;
   }
 
+  function createConsumptionSummary(recipe, onConfirm, onCancel) {
+    const panel = element('section');
+    panel.className = 'consumption-summary';
+    panel.dataset.testid = 'consumption-summary';
+    if (panel.style) {
+      panel.style.cssText = 'margin-top:14px;padding:14px;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;';
+    }
+
+    const title = element('h4', `Resumo de Consumo — ${recipe.title}`);
+    title.dataset.testid = 'consumption-summary-title';
+    const hint = element('p', 'Confirma ou ajusta as quantidades realmente utilizadas antes de atualizar a despensa:');
+
+    const list = element('ul');
+    list.dataset.testid = 'consumption-summary-list';
+    if (list.style) list.style.cssText = 'list-style:none;padding:0;margin:10px 0;display:grid;gap:8px;';
+
+    const rows = recipe.ingredients.map((item) => {
+      const li = element('li');
+      li.dataset.testid = 'consumption-summary-item';
+      if (li.style) li.style.cssText = 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;';
+
+      const nameLabel = element('span', `${item.name} (${item.unit}):`);
+      nameLabel.dataset.testid = 'consumption-item-name';
+
+      const input = element('input');
+      input.type = 'number';
+      input.min = '0';
+      input.step = 'any';
+      input.value = String(item.quantity);
+      input.setAttribute('aria-label', `Quantidade consumida de ${item.name}`);
+      input.dataset.testid = 'consumption-qty-input';
+      input.dataset.ingredientName = item.name;
+      if (input.style) input.style.cssText = 'width:90px;padding:4px 6px;';
+
+      li.append(nameLabel, input);
+      list.append(li);
+      return { ingredient: item, input };
+    });
+
+    const actions = element('div');
+    if (actions.style) actions.style.cssText = 'display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;';
+
+    const confirmBtn = element('button', 'Confirmar Quantidades');
+    confirmBtn.type = 'button';
+    confirmBtn.className = 'button button-primary';
+    confirmBtn.dataset.testid = 'btn-confirm-summary';
+    confirmBtn.addEventListener('click', () => {
+      const adjusted = rows
+        .map(({ ingredient, input }) => {
+          const parsed = Number(input.value);
+          const quantity = Number.isFinite(parsed) && parsed >= 0 ? parsed : ingredient.quantity;
+          return { ...ingredient, quantity };
+        })
+        .filter((item) => item.quantity > 0);
+
+      if (typeof onConfirm === 'function') onConfirm(adjusted);
+    });
+
+    const cancelBtn = element('button', 'Fechar');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'button button-secondary';
+    cancelBtn.dataset.testid = 'btn-cancel-summary';
+    cancelBtn.addEventListener('click', () => {
+      if (typeof onCancel === 'function') onCancel();
+      else panel.remove();
+    });
+
+    actions.append(confirmBtn, cancelBtn);
+    panel.append(title, hint, list, actions);
+    return panel;
+  }
+
   function readSaved() {
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     if (!Array.isArray(stored) || !stored.every(isRecipe)) throw new Error('STORAGE');
@@ -112,7 +184,12 @@
       btn.className = 'button button-secondary';
       if (btn.style) btn.style.marginLeft = '12px';
       btn.dataset.testid = 'btn-mark-prepared';
-      btn.addEventListener('click', () => { countEl.textContent = formatPreparationCount(options.onMarkPrepared()); });
+      btn.addEventListener('click', () => {
+        countEl.textContent = formatPreparationCount(options.onMarkPrepared());
+        if (typeof options.onOpenConsumptionSummary === 'function') {
+          options.onOpenConsumptionSummary(content);
+        }
+      });
       prepBar.append(btn);
     }
     content.append(prepBar);
@@ -240,7 +317,28 @@
           const summary = element('summary');
           summary.dataset.testid = 'saved-recipe-summary';
           summary.append(element('h2', recipe.title), element('p', `${recipe.servings} porções · ${recipe.totalMinutes} min`));
-          const content = recipeDetails(recipe, 'h3', { onMarkPrepared: () => markRecipePrepared(index) });
+
+          let summaryPanel = null;
+          const content = recipeDetails(recipe, 'h3', {
+            onMarkPrepared: () => markRecipePrepared(index),
+            onOpenConsumptionSummary: (detailsEl) => {
+              if (summaryPanel) summaryPanel.remove();
+              summaryPanel = createConsumptionSummary(
+                recipe,
+                (adjustedIngredients) => {
+                  updatePantryAfterConsumption(adjustedIngredients);
+                  summaryPanel.remove();
+                  summaryPanel = null;
+                  if (typeof alert === 'function') alert('Consumo confirmado! A despensa foi atualizada.');
+                },
+                () => {
+                  summaryPanel.remove();
+                  summaryPanel = null;
+                }
+              );
+              detailsEl.insertBefore(summaryPanel, detailsEl.children[2] || null);
+            }
+          });
           content.dataset.testid = 'saved-recipe-details';
 
           const consumeBtn = element('button', 'Confirmar Consumo');
@@ -323,7 +421,7 @@
 
     localStorage.setItem('smartPantry_inventory', JSON.stringify(inventory));
 
-    if (warnings.length > 0) {
+    if (warnings.length > 0 && typeof alert === 'function') {
       alert(warnings.join('\n'));
     }
 
@@ -342,6 +440,8 @@
     parseStepDurationSeconds,
     formatTimerSeconds,
     createStepTimer,
+    createConsumptionSummary,
+    updatePantryAfterConsumption,
     createCollection,
     renderCollections
   };
@@ -368,7 +468,7 @@
               const recipe = saved.find(r => r.title === recipeTitle);
               if (recipe && recipe.ingredients) {
                 updatePantryAfterConsumption(recipe.ingredients);
-                alert('Consumo confirmado! A despensa foi atualizada.');
+                if (typeof alert === 'function') alert('Consumo confirmado! A despensa foi atualizada.');
               }
             }
           });
