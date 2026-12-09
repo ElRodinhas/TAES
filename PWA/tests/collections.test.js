@@ -13,6 +13,7 @@ function element(tag = '') {
         append(...nodes) { this.children.push(...nodes); },
         appendChild(node) { this.children.push(node); },
         replaceChildren(...nodes) { this.children = nodes; },
+        setAttribute(name, value) { this[name] = value; },
         addEventListener(type, handler) { this.handlers[type] = handler; }
     };
 }

@@ -117,6 +117,13 @@
       <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
    </testCaseLink>
    <testCaseLink>
+      <guid>80e849e1-1bfa-40e6-a1bb-2aa26bdfac16</guid>
+      <isReuseDriver>false</isReuseDriver>
+      <isRun>true</isRun>
+      <testCaseId>Test Cases/US-16 Step-by-step Cook Mode</testCaseId>
+      <usingDataBindingAtTestSuiteLevel>false</usingDataBindingAtTestSuiteLevel>
+   </testCaseLink>
+   <testCaseLink>
       <guid>a7488fef-bda6-4e9a-9810-70965dc73b2c</guid>
       <isReuseDriver>false</isReuseDriver>
       <isRun>true</isRun>
