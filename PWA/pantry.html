@@ -18,9 +18,11 @@
         <div class="header-inner">
             <div class="brand" aria-label="Smart Pantry">Smart Pantry</div>
             <div id="profile-switcher" class="profile-switcher" data-testid="profile-switcher" hidden>
-              <label for="active-profile">Active profile</label>
-              <select id="active-profile" data-testid="active-profile" aria-describedby="profile-switch-error"></select>
-              <p id="profile-switch-error" data-testid="profile-switch-error" class="field-error" role="alert" hidden></p>
+                <label for="active-profile">Active profile</label>
+                <select id="active-profile" data-testid="active-profile"
+                    aria-describedby="profile-switch-error"></select>
+                <p id="profile-switch-error" data-testid="profile-switch-error" class="field-error" role="alert" hidden>
+                </p>
             </div>
         </div>
     </header>
@@ -38,6 +40,12 @@
                 <p>Estes produtos expiram nos próximos 2 dias:</p>
                 <ul id="expiry-alert-items"></ul>
             </section>
+
+            <div class="filter-group" style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                <button class="button button-primary btn-expiry-filter" data-filter="todos">Todos</button>
+                <button class="button button-secondary btn-expiry-filter" data-filter="expirado">Expirados</button>
+                <button class="button button-secondary btn-expiry-filter" data-filter="quase">A Expirar</button>
+            </div>
 
             <div id="pantry-list" class="result-box" style="margin-top: 15px;">
                 <!-- Os produtos vão aparecer aqui injetados pelo JavaScript -->

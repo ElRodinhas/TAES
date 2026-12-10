@@ -1,4 +1,6 @@
 // Saved data may come from a JSON backup; render its values as text, never markup.
+let filtroAtivo = 'todos';
+
 function escapePantryText(value) {
     return String(value ?? '').replace(/[&<>"']/g, character => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -7,13 +9,22 @@ function escapePantryText(value) {
 
 function renderPantry() {
     const pantryListContainer = document.getElementById('pantry-list');
-    const inventory = JSON.parse(localStorage.getItem('smartPantry_inventory')) || [];
+    let inventory = JSON.parse(localStorage.getItem('smartPantry_inventory')) || [];
+
+    console.log("--- RENDER PANTRY ---");
+    console.log("Filtro ativo:", filtroAtivo);
+    console.log("Inventário inicial:", inventory);
+
     // US-06 uses today through two calendar days ahead, inclusive.
     const expiringSoon = inventory.filter(item => obterEstadoValidade(item.expiry, 2) === 'quase');
     document.getElementById('expiry-alert-items').innerHTML = expiringSoon.map(item =>
         `<li><strong>${escapePantryText(item.name)}</strong></li>`
     ).join('');
     document.getElementById('expiry-alert-tray').hidden = expiringSoon.length === 0;
+
+    if (filtroAtivo !== 'todos') {
+        inventory = inventory.filter(item => obterEstadoValidade(item.expiry, 2) === filtroAtivo);
+    }
 
     if (inventory.length === 0) {
         pantryListContainer.innerHTML = '<p style="text-align: center;">A tua despensa está vazia.</p>';
@@ -66,17 +77,32 @@ function renderPantry() {
 document.addEventListener('DOMContentLoaded', () => {
     renderPantry(); // Desenha a lista inicial
 
+    const filterButtons = document.querySelectorAll('.btn-expiry-filter');
+    filterButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            // 1. Atualiza as classes visuais dos botões (ativa/inativo)
+            filterButtons.forEach(b => {
+                b.className = 'button button-secondary btn-expiry-filter';
+            });
+            e.target.className = 'button button-primary btn-expiry-filter';
+
+            // 2. Atualiza o filtro ativo e redesenha a lista
+            filtroAtivo = e.target.dataset.filter;
+            renderPantry();
+        });
+    });
+
     const pantryListContainer = document.getElementById('pantry-list');
-    
+
     // Delegação de eventos: deteta cliques em qualquer botão dentro da lista
     pantryListContainer.addEventListener('click', (e) => {
         const card = e.target.closest('.pantry-item');
         if (!card) return;
-        
+
         const id = card.getAttribute('data-id');
         let inventory = JSON.parse(localStorage.getItem('smartPantry_inventory')) || [];
         const itemIndex = inventory.findIndex(item => item.id === id);
-        
+
         if (itemIndex === -1) return;
 
         // 1. Remover Item
@@ -87,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 renderPantry();
             }
         }
-        
+
         // 2. Abrir Modo de Edição
         if (e.target.classList.contains('btn-edit')) {
             card.querySelector('.view-mode').style.display = 'none';
@@ -103,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 4. Gravar Nova Quantidade
         if (e.target.classList.contains('btn-save-edit')) {
             const newQty = SmartPantryUnits.quantity(card.querySelector('input[name="edit-quantity"]').value);
-            
+
             if (Number.isFinite(newQty)) {
                 inventory[itemIndex].quantity = newQty;
                 inventory[itemIndex].unit = SmartPantryUnits.normalize(card.querySelector('[name="edit-unit"]').value);
