@@ -5,12 +5,14 @@ import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
-import groovy.json.JsonOutput
+
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
 import com.kms.katalon.core.testobject.ConditionType
 
-class SwitchProfileSteps {
+import groovy.json.JsonOutput
+
+class SwitchActiveProfileSteps {
     private static final String KEY = 'smartPantry.households.v1'
     private Map originalData
     private String originalProfiles
@@ -109,6 +111,7 @@ class SwitchProfileSteps {
     void verifyOneOption() {
         assert WebUI.executeJavaScript('return document.getElementById("active-profile").options.length', null) == 1
     }
+	
     @When('I visit the {string} app page')
     void visitPage(String page) {
         assert page in ['index.html', 'pantry.html', 'scan.html']

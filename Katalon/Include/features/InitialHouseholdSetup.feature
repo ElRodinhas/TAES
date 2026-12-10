@@ -1,4 +1,4 @@
-@initial-household-setup
+@us-01 @initial-household-setup
 Feature: Initial household setup
   As a new user
   I want to create my default household profile on first launch

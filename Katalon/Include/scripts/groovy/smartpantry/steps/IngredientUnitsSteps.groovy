@@ -1,25 +1,23 @@
 package smartpantry.steps
 
-import com.kms.katalon.core.testobject.ConditionType
-import com.kms.katalon.core.testobject.TestObject
+import io.cucumber.java.Before
+import io.cucumber.java.After
+import io.cucumber.java.en.Given
+import io.cucumber.java.en.When
+import io.cucumber.java.en.Then
+
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import com.kms.katalon.core.testobject.TestObject
+import com.kms.katalon.core.testobject.ConditionType
+
 import com.kms.katalon.core.webui.driver.DriverFactory
+
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
-import io.cucumber.java.After
-import io.cucumber.java.Before
-import io.cucumber.java.en.Given
-import io.cucumber.java.en.Then
-import io.cucumber.java.en.When
-import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 import java.time.LocalDate
+import org.openqa.selenium.support.ui.WebDriverWait
 
-// Test-first UI contract (controls intentionally absent before implementation):
-// Entry selects: #productUnit, #input-item-unit.
-// Edit selects: pantry [name="edit-unit"], shopping #edit-item-unit-0.
-// Transfer select: #batch-unit-0. All select values use UNITS below.
-// Each list row exposes visible "quantity unit" text as data-testid="ingredient-amount".
 class IngredientUnitsSteps {
     private static final String BASE_URL = 'http://localhost:8000/'
     private static final String PANTRY = 'smartPantry_inventory'
@@ -78,7 +76,7 @@ class IngredientUnitsSteps {
     void startUnitsScenario() {
         WebUI.openBrowser('')
         WebUI.navigateToUrl(BASE_URL + 'shopping-list.html')
-        // Only these application keys on the local test origin are seeded.
+        WebUI.executeJavaScript('localStorage.clear();', null)
         store(PANTRY, [])
         store(SHOPPING, [])
         WebUI.executeJavaScript('localStorage.setItem(arguments[0], arguments[1]);', [
@@ -102,8 +100,6 @@ class IngredientUnitsSteps {
         destination = target
         WebUI.navigateToUrl(BASE_URL + (target == 'pantry' ? 'scan.html' : 'shopping-list.html'))
         if (target == 'pantry') {
-            // Isolate quantity entry from camera permissions and external product lookup.
-            // Selenium waits for this promise before interacting with the real form.
             WebUI.executeJavaScript('return pararCamara().then(() => mostrarFormulario());', null)
         }
         visible(target == 'pantry' ? '#productName' : '#input-item-name')
@@ -148,7 +144,6 @@ class IngredientUnitsSteps {
 
     @Then('the units test finds exactly 1 {string} record with quantity {string} and unit {string}')
     void verifySaved(String name, String quantity, String unit) {
-        // Wait for persistence rather than sleeping through the scanner's navigation delay.
         new WebDriverWait(DriverFactory.getWebDriver(), Duration.ofSeconds(10)).until { driver ->
             records(key()).any { it.name == name && it.unit == unit &&
                 new BigDecimal(it.quantity.toString()) == new BigDecimal(quantity) }
@@ -165,7 +160,6 @@ class IngredientUnitsSteps {
 
     @Then('the units list displays {string} with quantity {string} and unit {string}')
     void verifyDisplayed(String name, String quantity, String unit) {
-        // New UI contract: amount text inside each row, independent of hidden edit controls.
         String row = destination == 'pantry' ? '#pantry-list .pantry-item' : '#shopping-list-container > li'
         visible(row + ' [data-testid="ingredient-amount"]')
         List rows = WebUI.executeJavaScript('''
@@ -217,7 +211,6 @@ class IngredientUnitsSteps {
             assert WebUI.getAlertText().trim()
             WebUI.acceptAlert()
         } else {
-            // Accept native form validation or a visible application error.
             String selector = destination == 'pantry' ? '#productQty' : '#input-item-qty'
             boolean nativeError = WebUI.executeJavaScript(
                 'return !document.querySelector(arguments[0]).checkValidity();', [selector]) as boolean

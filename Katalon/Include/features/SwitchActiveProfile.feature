@@ -1,11 +1,10 @@
-@switch-active-profile
+@us-02 @switch-active-profile
 Feature: Switch the active profile from the dashboard header
   As a household member
   I want to switch profiles from the dashboard header
   So that suggestions match whoever is eating
-
-  # AC2 depends on recipe results, which are not yet implemented.
-  # Shopping-list UI is outside this story; unrelated stored data is protected.
+  
+  #AC2 is verified in US-10 with the filters by diet
 
   @AC1 @AC3
   Scenario: Switch profiles while keeping shared device data
@@ -63,7 +62,7 @@ Feature: Switch the active profile from the dashboard header
   Scenario Outline: A failed switch on another page preserves the active profile
     Given the profile dashboard has two saved profiles and shared device data
     When I visit the "<page>" app page
-    Given profile switching cannot write to device storage
+    And profile switching cannot write to device storage
     When I choose "Guests" in the dashboard header
     Then the page header shows profile "Family"
     And a profile switching storage error is visible

@@ -15,7 +15,7 @@ import com.kms.katalon.core.testobject.ConditionType
  * Uses Katalon 11+ (Cucumber 7) imports.
  * Requires the local Smart Pantry web server on port 8000.
  */
-class HouseholdSteps {
+class InitialHouseholdSetupSteps {
     private static final String BASE_URL = 'http://localhost:8000/'
     private static final String STORAGE_KEY = 'smartPantry.households.v1'
 

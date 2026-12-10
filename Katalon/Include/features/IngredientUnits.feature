@@ -8,6 +8,7 @@ Feature: Explicit units for pantry and shopping-list quantities
   # Existing records without a unit mean un. No automatic unit conversion is required.
   # Spoon labels must distinguish teaspoons from tablespoons in the Portuguese UI.
 
+  @create
   Scenario Outline: Add and reload an ingredient with a chosen unit
     Given the units test opens the "<destination>" entry form
     Then the units entry selector offers all supported units and defaults to "un"
@@ -34,6 +35,7 @@ Feature: Explicit units for pantry and shopping-list quantities
       | shopping list | 0.5      | tsp  |
       | shopping list | 1.5      | tbsp |
 
+  @edit
   Scenario Outline: Edit both quantity and unit
     Given the units test seeds "<destination>" with "Farinha", quantity "500" and unit "g"
     When the units test edits the ingredient to quantity "0.75" and unit "kg"
@@ -46,6 +48,7 @@ Feature: Explicit units for pantry and shopping-list quantities
       | pantry        |
       | shopping list |
 
+  @validation
   Scenario Outline: Reject empty, zero or negative measured quantities
     Given the units test opens the "<destination>" entry form
     When the units test enters "Ingrediente" with quantity "<quantity>" and unit "kg"
@@ -61,6 +64,7 @@ Feature: Explicit units for pantry and shopping-list quantities
       | shopping list | 0        |
       | shopping list | -0.5     |
 
+  @legacy-units
   Scenario Outline: Existing items without a unit remain usable as units
     Given the units test seeds "<destination>" with "Ovos", quantity "6" and no unit
     Then the units list displays "Ovos" with quantity "6" and unit "un"
@@ -72,6 +76,7 @@ Feature: Explicit units for pantry and shopping-list quantities
       | pantry        |
       | shopping list |
 
+  @transfer
   Scenario Outline: Preserve or change the unit when transferring purchased ingredients
     Given the units test seeds "shopping list" with "Farinha", quantity "0.5" and unit "kg"
     When the units test opens the transfer of the purchased ingredient
@@ -87,6 +92,7 @@ Feature: Explicit units for pantry and shopping-list quantities
       | 0.5      | kg   |
       | 500      | g    |
 
+  @stock-aggregation
   Scenario Outline: Never add together stock amounts with different units
     Given the units test seeds "pantry" with "Farinha", quantity "500" and unit "g"
     When the units test adds more flour via "<source>" with quantity "0.5" and unit "kg"
@@ -97,6 +103,7 @@ Feature: Explicit units for pantry and shopping-list quantities
       | entry    |
       | transfer |
 
+  @stock-aggregation
   Scenario Outline: Adding stock with the same unit retains its meaning
     Given the units test seeds "pantry" with "Farinha", quantity "0.5" and unit "kg"
     When the units test adds more flour via "<source>" with quantity "0.25" and unit "kg"

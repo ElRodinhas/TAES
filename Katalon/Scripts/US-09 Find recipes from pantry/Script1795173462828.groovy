@@ -1,4 +1,4 @@
 import com.kms.katalon.core.cucumber.keyword.CucumberBuiltinKeywords as CucumberKW
 
 CucumberKW.GLUE = ['smartpantry.steps']
-CucumberKW.runFeatureFile('Include/features/Recipes.feature')
+CucumberKW.runFeatureFile('Include/features/FindRecipes.feature')

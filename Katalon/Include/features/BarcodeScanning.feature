@@ -1,6 +1,5 @@
-@tag
+@us-07 @barcode-scanning
 Feature: Barcode Scanning and Form Auto-fill
-
   As a user
   I want to scan a barcode
   So that the item form is filled automatically
@@ -8,10 +7,12 @@ Feature: Barcode Scanning and Form Auto-fill
   Background:
     Given the user is on the scanner page
 
+  @AC1
   Scenario: Scan a known barcode and auto-fill the form
     When the user scans a known barcode "5449000000996"
     Then the item form should be auto-filled with product details
 
+  @AC2
   Scenario: Edit auto-filled data before saving
     When the user scans a known barcode "5449000000996"
     And edits the item name to "Produto Editado Teste"
@@ -19,6 +20,7 @@ Feature: Barcode Scanning and Form Auto-fill
     And clicks the save button
     Then the item should be saved with the updated details
 
+  @AC3
   Scenario: Unlisted barcode opens manual entry
     When the user scans an unlisted barcode "0000000000001"
     Then the form should open for manual entry with empty product details

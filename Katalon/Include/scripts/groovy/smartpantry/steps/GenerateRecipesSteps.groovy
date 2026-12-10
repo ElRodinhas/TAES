@@ -1,13 +1,14 @@
 package smartpantry.steps
 
-import com.kms.katalon.core.testobject.ConditionType
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import io.cucumber.java.Before
 import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
+
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import com.kms.katalon.core.testobject.TestObject
+import com.kms.katalon.core.testobject.ConditionType
 
 /** Browser tests stub the recipe endpoint; live API checks are in PWA/tests/recipe-api.spike.js. */
 class GenerateRecipesSteps {
@@ -28,6 +29,7 @@ class GenerateRecipesSteps {
     void openGenerator() {
         WebUI.openBrowser('')
         WebUI.navigateToUrl('http://localhost:8000/recipes.html')
+        WebUI.executeJavaScript('localStorage.clear();', null)
     }
 
     @After('@generate-recipes')

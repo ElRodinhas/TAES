@@ -1,25 +1,25 @@
 package smartpantry.steps
 
-import com.kms.katalon.core.testobject.ConditionType
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.webui.driver.DriverFactory
-import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import io.cucumber.java.After
 import io.cucumber.java.Before
+import io.cucumber.java.After
 import io.cucumber.java.en.Given
-import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
+import io.cucumber.java.en.Then
+
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import com.kms.katalon.core.testobject.TestObject
+import com.kms.katalon.core.testobject.ConditionType
+import com.kms.katalon.core.webui.driver.DriverFactory
 
 class WindowSwitchingMenuSteps {
     private static final String BASE_URL = 'http://localhost:8000/'
     private static final String TOGGLE = '[data-testid="navigation-toggle"]'
     private static final String MENU = '[data-testid="navigation-menu"]'
-    // Existing page markers also prove that navigation rendered the requested screen.
     private static final Map<String, String> PAGES = [
-        'index.html': '[data-testid="households-screen"]',
-        'pantry.html': '[data-testid="pantry-screen"]',
-        'scan.html': '#scanner-title',
-        'recipes.html': '#recipes-screen',
+        'index.html'        : '[data-testid="households-screen"]',
+        'pantry.html'       : '[data-testid="pantry-screen"]',
+        'scan.html'         : '#scanner-title',
+        'recipes.html'      : '#recipes-screen',
         'saved-recipes.html': '#saved-title',
         'shopping-list.html': '#shopping-list-container'
     ]
@@ -44,17 +44,15 @@ class WindowSwitchingMenuSteps {
         WebUI.openBrowser('')
         WebUI.setViewPortSize(1280, 900)
         WebUI.navigateToUrl(BASE_URL)
-        // Reset only the dedicated local test origin, never another browser origin.
         WebUI.executeJavaScript('localStorage.clear();', null)
     }
 
-    // Run before the legacy unscoped teardown in ManualGroceryManagementSteps.
-    @After(value = '@window-switching-menu', order = 100)
+    @After('@window-switching-menu')
     void closeWindowSwitchingMenuBrowser() {
         WebUI.closeBrowser()
     }
 
-    @Given('US-25 has a saved active household and shared device data')
+    @Given('the app has a saved active household and shared device data')
     void seedWindowSwitchingData() {
         WebUI.executeJavaScript('''
             localStorage.setItem('smartPantry.households.v1', JSON.stringify({
@@ -76,25 +74,25 @@ class WindowSwitchingMenuSteps {
                     {name: 'Rice', quantity: 1, unit: 'cup', sourceIndex: 0}
                 ], steps: ['Cook the rice.']
             }]));
-            localStorage.setItem('us25.unrelated', 'preserve me');
+            localStorage.setItem('navigation.unrelated', 'preserve me');
         ''', null)
         originalData = storageSnapshot()
     }
 
-    @Given('I am on the US-25 page {string}')
+    @Given('I am on the app page {string}')
     void visitPage(String page) {
-        assert PAGES.containsKey(page) : 'Unknown US-25 page: ' + page
+        assert PAGES.containsKey(page) : 'Unknown app page: ' + page
         WebUI.navigateToUrl(BASE_URL + page)
         verifyPage(page)
     }
 
-    @Given('the US-25 browser viewport is {int} by {int}')
+    @Given('the browser viewport is {int} by {int}')
     void resizeViewport(int width, int height) {
         WebUI.setViewPortSize(width, height)
         WebUI.verifyEqual(WebUI.executeJavaScript('return window.innerWidth;', null), width)
     }
 
-    @When('I open the US-25 menu')
+    @When('I open the window switching menu')
     void openMenu() {
         visible(TOGGLE)
         WebUI.verifyElementAttributeValue(byCss(TOGGLE), 'aria-expanded', 'false', 10)
@@ -104,24 +102,22 @@ class WindowSwitchingMenuSteps {
         WebUI.verifyElementAttributeValue(byCss(TOGGLE), 'aria-expanded', 'true', 10)
     }
 
-    @When('I close the US-25 menu with its toggle')
+    @When('I close the window switching menu with its toggle')
     void closeMenu() {
         visible(MENU)
         WebUI.click(byCss(TOGGLE))
     }
 
-    @When('I choose the US-25 menu window {string}')
+    @When('I choose the window {string} from the menu')
     void chooseWindow(String page) {
-        assert PAGES.containsKey(page) : 'Unknown US-25 destination: ' + page
+        assert PAGES.containsKey(page) : 'Unknown app destination: ' + page
         visible(MENU)
-        // Compare resolved local URLs so ./page.html and /page.html both work.
         List links = (List) WebUI.executeJavaScript('''
             const target = new URL(arguments[1], arguments[2]).href;
             return Array.from(document.querySelectorAll(arguments[0] + ' a[href]'))
                 .filter(link => link.href === target);
         ''', [MENU, page, BASE_URL])
         WebUI.verifyEqual(links.size(), 1)
-        // Use a browser click, never a JS redirect, to exercise actual navigation.
         TestObject link = WebUI.convertWebElementToTestObject(links[0])
         WebUI.verifyEqual(WebUI.waitForElementClickable(link, 10), true)
         WebUI.click(link)
@@ -129,28 +125,27 @@ class WindowSwitchingMenuSteps {
         WebUI.verifyEqual(DriverFactory.getWebDriver().getWindowHandles().size(), 1)
     }
 
-    @When('I reload the US-25 page')
+    @When('I reload the current app page')
     void reloadPage() {
         WebUI.refresh()
     }
 
-    @Then('the US-25 page {string} is displayed')
+    @Then('the app page {string} is displayed')
     void verifyPage(String page) {
-        assert PAGES.containsKey(page) : 'Unknown US-25 page: ' + page
+        assert PAGES.containsKey(page) : 'Unknown app page: ' + page
         WebUI.verifyEqual(WebUI.getUrl(), BASE_URL + page)
         visible(PAGES[page])
     }
 
-    @Then('the US-25 menu is closed')
+    @Then('the window switching menu is closed')
     void verifyMenuClosed() {
         visible(TOGGLE)
-        // A missing menu must fail, rather than count as successfully hidden.
         WebUI.verifyEqual(WebUI.waitForElementPresent(byCss(MENU), 10), true)
         WebUI.verifyEqual(WebUI.waitForElementNotVisible(byCss(MENU), 10), true)
         WebUI.verifyElementAttributeValue(byCss(TOGGLE), 'aria-expanded', 'false', 10)
     }
 
-    @Then('the US-25 menu lists all app windows')
+    @Then('the window switching menu lists all app windows')
     void verifyAllWindows() {
         visible(MENU)
         WebUI.verifyElementAttributeValue(byCss(TOGGLE), 'aria-expanded', 'true', 10)
@@ -169,7 +164,7 @@ class WindowSwitchingMenuSteps {
         ''', [MENU, PAGES.keySet().toList(), BASE_URL]), true)
     }
 
-    @Then('every US-25 menu link fits within the phone width')
+    @Then('every window switching menu link fits within the phone width')
     void verifyPhoneWidth() {
         WebUI.verifyEqual(WebUI.executeJavaScript('''
             const width = document.documentElement.clientWidth;
@@ -181,7 +176,7 @@ class WindowSwitchingMenuSteps {
         ''', [MENU]), true)
     }
 
-    @Then('the US-25 saved device data is unchanged')
+    @Then('the saved device data is unchanged')
     void verifyDataUnchanged() {
         WebUI.verifyEqual(storageSnapshot(), originalData)
     }

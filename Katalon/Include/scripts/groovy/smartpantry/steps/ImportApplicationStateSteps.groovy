@@ -5,18 +5,21 @@ import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
-import groovy.json.JsonOutput
-import groovy.json.JsonSlurper
-import java.nio.file.Files
-import java.nio.file.Path
-import java.nio.charset.StandardCharsets
-import org.openqa.selenium.By
+
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.webui.driver.DriverFactory
 import com.kms.katalon.core.testobject.TestObject
 import com.kms.katalon.core.testobject.ConditionType
 
-class ImportSteps {
+import com.kms.katalon.core.webui.driver.DriverFactory
+
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.Path
+import org.openqa.selenium.By
+
+class ImportApplicationStateSteps {
     private static final String PROFILE_KEY = 'smartPantry.households.v1'
     private static final String PANTRY_KEY = 'smartPantry_inventory'
     private final List<Path> files = []
@@ -78,7 +81,6 @@ class ImportSteps {
         Path file = Files.createTempFile('smartpantry-import-', '.json')
         files.add(file)
         Files.write(file, content.getBytes(StandardCharsets.UTF_8))
-        // Selenium sends a real file to the input; the browser reads it with File.text().
         DriverFactory.getWebDriver().findElement(By.cssSelector('[data-testid="import-file"]')).sendKeys(file.toAbsolutePath().toString())
     }
 
@@ -125,10 +127,9 @@ class ImportSteps {
 
     @Then('the imported profiles and pantry stock replace the saved data')
     void verifyRestoredData() {
-        // This element becomes visible only after the newly imported profile is rendered.
-        TestObject guests = new TestObject('imported-profile')
-        guests.addProperty('xpath', ConditionType.EQUALS, "//*[@data-testid='active-household-name' and text()='Guests']")
-        assert WebUI.waitForElementVisible(guests, 10)
+        TestObject householdName = byTestId('active-household-name')
+        assert WebUI.waitForElementVisible(householdName, 10)
+        WebUI.verifyElementText(householdName, 'Guests')
         Map stored = storedData()
         assert new JsonSlurper().parseText(stored[PROFILE_KEY]) == backup().data.profiles
         assert new JsonSlurper().parseText(stored[PANTRY_KEY]) == backup().data.pantryStock

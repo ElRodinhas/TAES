@@ -1,13 +1,14 @@
 package smartpantry.steps
 
-import com.kms.katalon.core.testobject.ConditionType
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import io.cucumber.java.After
 import io.cucumber.java.Before
+import io.cucumber.java.After
 import io.cucumber.java.en.Given
-import io.cucumber.java.en.Then
 import io.cucumber.java.en.When
+import io.cucumber.java.en.Then
+
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import com.kms.katalon.core.testobject.TestObject
+import com.kms.katalon.core.testobject.ConditionType
 
 class ExpiryAlertsSteps {
     private static final String BASE_URL = 'http://localhost:8000/'
@@ -19,7 +20,6 @@ class ExpiryAlertsSteps {
     }
 
     private TestObject alertTray() {
-        // Expected UI contract for US-06; intentionally absent until implementation.
         return byCss('[data-testid="expiry-alert-tray"]')
     }
 

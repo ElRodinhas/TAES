@@ -5,15 +5,18 @@ import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
-import groovy.json.JsonOutput
-import groovy.json.JsonSlurper
+
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.webui.driver.DriverFactory
 import com.kms.katalon.core.testobject.TestObject
 import com.kms.katalon.core.testobject.ConditionType
+
+import com.kms.katalon.core.webui.driver.DriverFactory
+
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
 import org.openqa.selenium.JavascriptExecutor
 
-class ExportSteps {
+class ExportApplicationStateSteps {
     private static final String PROFILE_KEY = 'smartPantry.households.v1'
     private static final String PANTRY_KEY = 'smartPantry_inventory'
     private Map originalData
@@ -37,7 +40,6 @@ class ExportSteps {
     void openExportBrowser() {
         WebUI.openBrowser('')
         WebUI.navigateToUrl('http://localhost:8000/')
-        // Reset only the dedicated local test origin.
         WebUI.executeJavaScript('localStorage.clear()', null)
     }
 
@@ -76,7 +78,6 @@ class ExportSteps {
 
     @When('I request a JSON data export')
     void exportData() {
-        // Capture the exact download Blob and anchor instead of depending on OS download folders.
         WebUI.executeJavaScript('''
             window.exportDownload = null;
             const createURL = URL.createObjectURL.bind(URL);

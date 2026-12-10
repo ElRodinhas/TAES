@@ -1,83 +1,119 @@
 package smartpantry.steps
-import static com.kms.katalon.core.testobject.ObjectRepository.findTestObject
-import com.kms.katalon.core.testobject.ConditionType
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+
+import io.cucumber.java.Before
+import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
-class EditAndRemovePantryItemSteps {
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import com.kms.katalon.core.testobject.TestObject
+import com.kms.katalon.core.testobject.ConditionType
 
-    // Função auxiliar para criar objetos dinâmicos sem precisar do Object Repository
-    def createTestObject(String xpath) {
-        TestObject to = new TestObject()
-        to.addProperty("xpath", ConditionType.EQUALS, xpath)
+import groovy.json.JsonOutput
+
+class EditAndRemovePantryItemSteps {
+    private static final String BASE_URL = 'http://localhost:8000/pantry.html'
+    private static final String STORAGE_KEY = 'smartPantry_inventory'
+
+    private TestObject byCss(String selector) {
+        TestObject to = new TestObject(selector)
+        to.addProperty('css', ConditionType.EQUALS, selector)
         return to
     }
 
-    @Given("the user is on the pantry list page")
-    def userOnPantryPage() {
-		WebUI.openBrowser('')
-        WebUI.navigateToUrl("http://localhost:8000/pantry.html") // Ajusta a porta se necessário
+    private void clickItemAction(String itemName, String buttonClass) {
+        String script = """
+            const cards = Array.from(document.querySelectorAll('#pantry-list > div, .pantry-item, [data-testid="pantry-item"]'));
+            const card = cards.find(el => el.textContent.includes(arguments[0]));
+            const btn = card ? card.querySelector(arguments[1]) : document.querySelector(arguments[1]);
+            if (!btn) return false;
+            btn.click();
+            return true;
+        """
+        Boolean clicked = WebUI.executeJavaScript(script, Arrays.asList(itemName, buttonClass)) as Boolean
+        assert clicked : "Could not find button '${buttonClass}' for item '${itemName}'"
+    }
+
+    private boolean pantryContainsText(String text) {
+        String script = """
+            const container = document.getElementById('pantry-list') || document.body;
+            return container.textContent.includes(arguments[0]);
+        """
+        return WebUI.executeJavaScript(script, Arrays.asList(text)) as Boolean
+    }
+
+    @Before('@edit-remove-pantry-item')
+    void openCleanBrowser() {
+        WebUI.openBrowser('')
+        WebUI.navigateToUrl(BASE_URL)
+        WebUI.executeJavaScript('localStorage.clear()', null)
+        WebUI.refresh()
         WebUI.waitForPageLoad(5)
     }
 
-    @Given("there is an item named {string} in the pantry")
-	def itemExistsInPantry(String itemName) {
-	    String js = "localStorage.setItem('smartPantry_inventory', JSON.stringify([{id: '12345', name: '" + itemName + "', category: 'Geral', quantity: 1, expiry: '2026-12-31'}]));"
-	    WebUI.executeJavaScript(js, null)
-	    
-	    WebUI.refresh()
-	    WebUI.waitForPageLoad(5)
-
-	    WebUI.waitForElementPresent(createTestObject("//*[contains(text(), '${itemName}')]"), 5)
-	    WebUI.verifyElementPresent(createTestObject("//*[contains(text(), '${itemName}')]"), 5)
-}
-
-    // --- CENÁRIO: EDITAR --- //
-
-    @When("the user clicks to edit the quantity of {string}")
-    def clickEditQuantity(String itemName) {
-        // Assume que vais criar um botão com class="btn-edit" perto do nome do item
-        WebUI.click(createTestObject("//div[contains(., '${itemName}')]//button[contains(@class, 'btn-edit')]"))
+    @After('@edit-remove-pantry-item')
+    void closeBrowser() {
+        WebUI.closeBrowser()
     }
 
-    @When("changes the value to {string}")
+    @Given('the user is on the pantry list page')
+    def userOnPantryPage() {
+        WebUI.waitForPageLoad(5)
+    }
+
+    @Given('there is an item named {string} in the pantry')
+    def itemExistsInPantry(String itemName) {
+        String payload = JsonOutput.toJson([
+            [id: '12345', name: itemName, category: 'Geral', quantity: 1, unit: 'Unidades', expiry: '2026-12-31']
+        ])
+        WebUI.executeJavaScript('localStorage.setItem(arguments[0], arguments[1]);', Arrays.asList(STORAGE_KEY, payload))
+        WebUI.refresh()
+        WebUI.waitForPageLoad(5)
+        assert pantryContainsText(itemName) : "Expected '${itemName}' to be rendered in pantry"
+    }
+
+    @When('the user clicks to edit the quantity of {string}')
+    def clickEditQuantity(String itemName) {
+        clickItemAction(itemName, '.btn-edit')
+    }
+
+    @When('changes the value to {string}')
     def changeQuantityValue(String newQuantity) {
-        // Assume um input de quantidade que aparece ou fica editável
-        TestObject inputQtd = createTestObject("//input[@name='edit-quantity']")
+        TestObject inputQtd = byCss("input[name='edit-quantity']")
+        WebUI.waitForElementVisible(inputQtd, 5)
         WebUI.clearText(inputQtd)
         WebUI.setText(inputQtd, newQuantity)
     }
 
-    @When("saves the edit")
+    @When('saves the edit')
     def saveEdit() {
-        WebUI.click(createTestObject("//button[contains(@class, 'btn-save-edit')]"))
+        WebUI.click(byCss('button.btn-save-edit'))
     }
 
-    @Then("the item {string} should show the updated quantity of {string}")
+    @Then('the item {string} should show the updated quantity of {string}')
     def verifyUpdatedQuantity(String itemName, String expectedQuantity) {
-        WebUI.verifyElementPresent(createTestObject("//div[contains(., '${itemName}') and contains(., '${expectedQuantity}')]"), 3)
+        String script = """
+            const cards = Array.from(document.querySelectorAll('#pantry-list > div, .pantry-item, [data-testid="pantry-item"]'));
+            const card = cards.find(el => el.textContent.includes(arguments[0]));
+            return card ? card.textContent.includes(arguments[1]) : false;
+        """
+        Boolean matched = WebUI.executeJavaScript(script, Arrays.asList(itemName, expectedQuantity)) as Boolean
+        assert matched : "Expected '${itemName}' to display quantity '${expectedQuantity}'"
     }
 
-    // --- CENÁRIO: APAGAR --- //
-
-    @When("the user clicks to delete the item {string}")
+    @When('the user clicks to delete the item {string}')
     def clickDelete(String itemName) {
-        // Assume que vais criar um botão de apagar com class="btn-delete"
-        WebUI.click(createTestObject("//div[contains(., '${itemName}')]//button[contains(@class, 'btn-delete')]"))
+        clickItemAction(itemName, '.btn-delete')
     }
 
-    @When("confirms the removal action")
+    @When('confirms the removal action')
     def confirmRemoval() {
-        // Se usares um window.confirm() nativo do browser:
         WebUI.acceptAlert()
-        // Se for um modal HTML teu, usa WebUI.click no botão "Sim"
     }
 
-    @Then("the item {string} should disappear from the pantry list")
+    @Then('the item {string} should disappear from the pantry list')
     def verifyItemDisappeared(String itemName) {
-        WebUI.verifyElementNotPresent(createTestObject("//*[contains(text(), '${itemName}')]"), 3)
+        assert !pantryContainsText(itemName) : "Expected '${itemName}' to be removed from pantry"
     }
 }

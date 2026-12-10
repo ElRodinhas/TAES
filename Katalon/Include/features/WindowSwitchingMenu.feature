@@ -4,22 +4,16 @@ Feature: US-25 Window switching menu
   I want to open a menu with all the windows
   So that I can move around the app easily
 
-  # Windows means the six existing app pages. Profile management and backup
-  # share index.html; recipe discovery and generation share recipes.html.
-  # Expected UI contract (test-first):
-  # - a button with data-testid="navigation-toggle" and aria-expanded;
-  # - a collapsible container with data-testid="navigation-menu";
-  # - one named link per page inside that container, using real local hrefs.
-  # These controls do not exist yet. Do not substitute existing page links.
   Background:
-    Given US-25 has a saved active household and shared device data
+    Given the app has a saved active household and shared device data
 
+  @menu-availability
   Scenario Outline: Every app page offers the complete window switching menu
-    Given I am on the US-25 page "<page>"
-    Then the US-25 menu is closed
-    When I open the US-25 menu
-    Then the US-25 menu lists all app windows
-    And the US-25 saved device data is unchanged
+    Given I am on the app page "<page>"
+    Then the window switching menu is closed
+    When I open the window switching menu
+    Then the window switching menu lists all app windows
+    And the saved device data is unchanged
 
     Examples:
       | page               |
@@ -30,15 +24,16 @@ Feature: US-25 Window switching menu
       | saved-recipes.html |
       | shopping-list.html |
 
+  @navigation
   Scenario Outline: Menu links open the selected window and allow further navigation
-    Given I am on the US-25 page "<source>"
-    When I open the US-25 menu
-    And I choose the US-25 menu window "<destination>"
-    Then the US-25 page "<destination>" is displayed
-    And the US-25 menu is closed
-    When I open the US-25 menu
-    Then the US-25 menu lists all app windows
-    And the US-25 saved device data is unchanged
+    Given I am on the app page "<source>"
+    When I open the window switching menu
+    And I choose the window "<destination>" from the menu
+    Then the app page "<destination>" is displayed
+    And the window switching menu is closed
+    When I open the window switching menu
+    Then the window switching menu lists all app windows
+    And the saved device data is unchanged
 
     Examples:
       | source             | destination        |
@@ -49,34 +44,37 @@ Feature: US-25 Window switching menu
       | saved-recipes.html | shopping-list.html |
       | shopping-list.html | index.html         |
 
+  @toggle-state
   Scenario: Closing and reopening the menu does not navigate away
-    Given I am on the US-25 page "pantry.html"
-    When I open the US-25 menu
-    And I close the US-25 menu with its toggle
-    Then the US-25 menu is closed
-    And the US-25 page "pantry.html" is displayed
-    When I open the US-25 menu
-    Then the US-25 menu lists all app windows
-    And the US-25 saved device data is unchanged
+    Given I am on the app page "pantry.html"
+    When I open the window switching menu
+    And I close the window switching menu with its toggle
+    Then the window switching menu is closed
+    And the app page "pantry.html" is displayed
+    When I open the window switching menu
+    Then the window switching menu lists all app windows
+    And the saved device data is unchanged
 
+  @responsive
   Scenario: The menu remains usable on a narrow phone screen
-    Given the US-25 browser viewport is 360 by 640
-    And I am on the US-25 page "pantry.html"
-    When I open the US-25 menu
-    Then the US-25 menu lists all app windows
-    And every US-25 menu link fits within the phone width
-    When I choose the US-25 menu window "shopping-list.html"
-    Then the US-25 page "shopping-list.html" is displayed
-    And the US-25 saved device data is unchanged
+    Given the browser viewport is 360 by 640
+    And I am on the app page "pantry.html"
+    When I open the window switching menu
+    Then the window switching menu lists all app windows
+    And every window switching menu link fits within the phone width
+    When I choose the window "shopping-list.html" from the menu
+    Then the app page "shopping-list.html" is displayed
+    And the saved device data is unchanged
 
+  @reload-persistence
   Scenario: Navigation still works after reloading a destination
-    Given I am on the US-25 page "pantry.html"
-    When I open the US-25 menu
-    And I choose the US-25 menu window "shopping-list.html"
-    And I reload the US-25 page
-    Then the US-25 page "shopping-list.html" is displayed
-    And the US-25 menu is closed
-    When I open the US-25 menu
-    And I choose the US-25 menu window "pantry.html"
-    Then the US-25 page "pantry.html" is displayed
-    And the US-25 saved device data is unchanged
+    Given I am on the app page "pantry.html"
+    When I open the window switching menu
+    And I choose the window "shopping-list.html" from the menu
+    And I reload the current app page
+    Then the app page "shopping-list.html" is displayed
+    And the window switching menu is closed
+    When I open the window switching menu
+    And I choose the window "pantry.html" from the menu
+    Then the app page "pantry.html" is displayed
+    And the saved device data is unchanged

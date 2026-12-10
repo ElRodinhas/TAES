@@ -1,9 +1,10 @@
-@tag
-Feature: US-12 Consumption Summary
+@us-12 @consumption-summary
+Feature: Consumption Summary
   As a user
   I want to view a summary of the ingredients consumed after finishing a recipe
   So that I can confirm or fine-tune the actual amounts used
 
+  @AC1 @AC2 @AC3 @AC4
   Scenario: Review, adjust, and confirm consumed ingredients after preparing a recipe
     Given I have a saved recipe "Omelete Simples" requiring "4" "unidade" of "Ovos" and "5" "g" of "Sal"
     And my pantry has "6" "unidade" of "Ovos" and "100" "g" of "Sal"

@@ -1,3 +1,4 @@
+@us-18 @automatic-pantry-update
 Feature: Automatic Pantry Update
   As a user
   I want the system to automatically decrement or remove consumed ingredients from my inventory upon confirmation
@@ -11,6 +12,7 @@ Feature: Automatic Pantry Update
       | onion   | 1        | un   |
       | chicken | 500      | g    |
 
+  @AC1
   Scenario: Decrement quantities upon recipe consumption
     When the user confirms the consumption of a recipe that uses:
       | name    | quantity |
@@ -22,12 +24,14 @@ Feature: Automatic Pantry Update
       | onion   | 1        |
       | chicken | 300      |
 
+  @AC2
   Scenario: Remove items when quantity reaches zero
     When the user confirms the consumption of a recipe that uses:
-      | name    | quantity |
-      | onion   | 1        |
+      | name  | quantity |
+      | onion | 1        |
     Then the item "onion" should be removed from the pantry
 
+  @AC3
   Scenario: Handle fractional quantities correctly
     Given the pantry has an item "milk" with quantity 1.5
     When the user confirms the consumption of a recipe that uses:
@@ -35,7 +39,8 @@ Feature: Automatic Pantry Update
       | milk | 0.5      |
     Then the pantry should have an item "milk" with quantity 1
 
-   Scenario: Alert when consumption exceeds available stock
+  @AC4
+  Scenario: Alert when consumption exceeds available stock
     When the user confirms the consumption of a recipe that uses:
       | name   | quantity |
       | tomato | 5        |
