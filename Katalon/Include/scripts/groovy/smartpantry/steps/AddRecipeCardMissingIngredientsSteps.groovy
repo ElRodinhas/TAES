@@ -76,17 +76,7 @@ class AddRecipeCardMissingIngredientsSteps {
             [id: 2303, title: 'Fresh tomato', usedIngredients: [[name: 'Tomato']], missedIngredients: []]
         ]
         recipes.each { it.image = './icons/icon-192.png' }
-        WebUI.executeJavaScript('''
-            const payload = JSON.parse(arguments[0]);
-            const originalFetch = window.fetch.bind(window);
-            window.fetch = function(input, options) {
-                const url = new URL(typeof input === 'string' ? input : input.url, location.href);
-                if (url.hostname === 'api.spoonacular.com' && url.pathname === '/recipes/complexSearch') {
-                    return Promise.resolve({ok: true, json: () => Promise.resolve(payload)});
-                }
-                return originalFetch(input, options);
-            };
-        ''', [JsonOutput.toJson([results: recipes])])
+        BrowserTestSupport.mockRecipeSearch(recipes)
     }
 
     @Given('the discovery shopping list contains:')
@@ -138,16 +128,14 @@ class AddRecipeCardMissingIngredientsSteps {
 
     @When('I click add missing once on the discovery card {string}')
     void transfer(String title) {
-        Boolean clicked = WebUI.executeJavaScript('''
-            const card = Array.from(document.querySelectorAll('#recipes-list article'))
-                .find(el => el.querySelector('h3')?.textContent.trim() === arguments[0]);
-            const btn = card ? Array.from(card.querySelectorAll('button'))
-                .find(b => b.textContent.includes('Adicionar Ingredientes em Falta')) : null;
-            if (!btn) return false;
-            btn.click();
-            return true;
-        ''', [title]) as Boolean
-        assert clicked : "Could not click add-missing button on card '${title}'"
+        int index = ((Number) WebUI.executeJavaScript('''
+            return Array.from(document.querySelectorAll('#recipes-list article'))
+                .findIndex(el => el.querySelector('h3')?.textContent.trim() === arguments[0]);
+        ''', [title])).intValue()
+        assert index >= 0 : "Could not find discovery card '${title}'"
+        TestObject button = byCss("#recipes-list article:nth-child(${index + 1}) [data-testid='add-missing-ingredients']")
+        assert WebUI.waitForElementClickable(button, 10) : "Could not click add-missing button on '${title}'"
+        WebUI.click(button)
 
         if (WebUI.waitForAlert(1, FailureHandling.OPTIONAL)) {
             WebUI.acceptAlert()

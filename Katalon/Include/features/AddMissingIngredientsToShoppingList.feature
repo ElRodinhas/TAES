@@ -4,6 +4,9 @@ Feature: Add missing ingredients to shopping list
   I want to push missing ingredients from a recipe card to my list in one click
   So that I don't retype them
 
+  # Search uses fixed API responses; the application renders the cards and
+  # transfers their ingredients through its normal button handlers.
+
   Background:
     Given I am on the recipes page
     And my pantry has the ingredient "Tomato"

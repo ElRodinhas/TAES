@@ -28,6 +28,8 @@ Feature: Barcode Scanning and Form Auto-fill
   @barcode-uniqueness
   Scenario: Reject a barcode already assigned to another product
     Given the pantry contains Arroz with barcode "4006381333931"
+    # Manual submission fills all other required fields so browser validation
+    # does not prevent the application's duplicate-barcode check.
     When I manually submit product "Leite" with barcode "4006381333931"
     Then the duplicate barcode error should be displayed
     And the pantry inventory should remain unchanged

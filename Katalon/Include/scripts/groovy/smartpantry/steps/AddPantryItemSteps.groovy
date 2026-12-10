@@ -10,8 +10,6 @@ import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
 import com.kms.katalon.core.testobject.ConditionType
 
-import com.kms.katalon.core.model.FailureHandling
-
 class AddPantryItemSteps {
     private static final String BASE_URL = 'http://localhost:8000/scan.html'
 
@@ -68,10 +66,14 @@ class AddPantryItemSteps {
 
     @Given('the user sets the expiration date to {string}')
     def fillExpirationDate(String expiry) {
-        TestObject expiryField = byId('productExpiry')
-        if (WebUI.verifyElementPresent(expiryField, 2, FailureHandling.OPTIONAL)) {
-            WebUI.setText(expiryField, expiry)
-        }
+        String isoDate = java.time.LocalDate.parse(expiry,
+            java.time.format.DateTimeFormatter.ofPattern('dd-MM-yyyy')).toString()
+        BrowserTestSupport.setExpiry(isoDate)
+    }
+
+    @Given('the product has a valid future expiration date')
+    void fillValidExpirationDate() {
+        BrowserTestSupport.setExpiry()
     }
 
     @Given('the user leaves the product name empty')

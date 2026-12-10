@@ -24,15 +24,15 @@ class EditAndRemovePantryItemSteps {
 
     private void clickItemAction(String itemName, String buttonClass) {
         String script = """
-            const cards = Array.from(document.querySelectorAll('#pantry-list > div, .pantry-item, [data-testid="pantry-item"]'));
-            const card = cards.find(el => el.textContent.includes(arguments[0]));
-            const btn = card ? card.querySelector(arguments[1]) : document.querySelector(arguments[1]);
-            if (!btn) return false;
-            btn.click();
-            return true;
+            const card = Array.from(document.querySelectorAll('#pantry-list .pantry-item'))
+                .find(el => el.querySelector('h3')?.textContent.trim() === arguments[0]);
+            return card ? card.getAttribute('data-id') : null;
         """
-        Boolean clicked = WebUI.executeJavaScript(script, Arrays.asList(itemName, buttonClass)) as Boolean
-        assert clicked : "Could not find button '${buttonClass}' for item '${itemName}'"
+        String itemId = WebUI.executeJavaScript(script, [itemName]) as String
+        assert itemId != null : "Could not find pantry item '${itemName}'"
+        TestObject button = byCss("#pantry-list .pantry-item[data-id='${itemId}'] ${buttonClass}")
+        assert WebUI.waitForElementClickable(button, 10) : "Could not find button '${buttonClass}' for '${itemName}'"
+        WebUI.click(button)
     }
 
     private boolean pantryContainsText(String text) {
@@ -109,6 +109,7 @@ class EditAndRemovePantryItemSteps {
 
     @When('confirms the removal action')
     def confirmRemoval() {
+        assert WebUI.waitForAlert(5) : 'Expected the removal confirmation'
         WebUI.acceptAlert()
     }
 

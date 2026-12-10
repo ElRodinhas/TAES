@@ -84,7 +84,7 @@ class StepByStepCookModeSteps {
 
     @Given('the cook mode viewport is phone sized')
     void resizePhone() {
-        WebUI.setViewPortSize(360, 800)
+        BrowserTestSupport.setViewport(360, 800)
     }
 
     @When('the user starts cook mode')
@@ -175,16 +175,23 @@ class StepByStepCookModeSteps {
 
     @Then('the cook mode instruction and navigation fit within the phone width')
     void verifyPhoneLayout() {
-        WebUI.verifyEqual(WebUI.executeJavaScript('''
+        Map layout = (Map) WebUI.executeJavaScript('''
             const width = document.documentElement.clientWidth;
             const selectors = ['cook-mode', 'cook-step-text', 'cook-previous', 'cook-next'];
-            return window.innerWidth === 360 && document.documentElement.scrollWidth <= width + 1 &&
-                selectors.every(id => {
+            return {viewport: window.innerWidth, width, scrollWidth: document.documentElement.scrollWidth,
+                elements: selectors.map(id => {
                     const el = document.querySelector('[data-testid="' + id + '"]');
-                    if (!el) return false;
+                    if (!el) return {id, missing: true};
                     const rect = el.getBoundingClientRect();
-                    return rect.width > 0 && rect.left >= 0 && rect.right <= width + 1;
-                });
-        ''', null), true)
+                    return {id, width: rect.width, left: rect.left, right: rect.right};
+                })};
+        ''', null)
+        assert layout.viewport == 360 : "Expected 360px viewport, got ${layout.viewport}px"
+        assert layout.scrollWidth <= layout.width + 1 : "Page overflows: ${layout}"
+        layout.elements.each { el ->
+            assert !el.missing : "Missing cook mode element: ${el.id}"
+            assert el.width > 0 && el.left >= 0 && el.right <= layout.width + 1 :
+                "Cook mode element does not fit the ${layout.width}px screen: ${el}"
+        }
     }
 }

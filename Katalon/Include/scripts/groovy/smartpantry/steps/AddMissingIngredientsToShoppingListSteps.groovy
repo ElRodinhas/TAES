@@ -64,48 +64,42 @@ class AddMissingIngredientsToShoppingListSteps {
 
     @When('I click on {string}')
     def iClickOn(String buttonText) {
-        WebUI.waitForElementClickable(byId('btn-fetch-recipes'), 10)
-        Boolean clicked = WebUI.executeJavaScript('''
-            const btn = Array.from(document.querySelectorAll('button'))
-                .find(el => el.textContent.includes(arguments[0]));
-            if (!btn) return false;
-            btn.click();
-            return true;
-        ''', Arrays.asList(buttonText)) as Boolean
-        assert clicked : "Could not find button with text '${buttonText}'"
-
-        WebUI.waitForElementNotVisible(byId('loading-recipes'), 15, FailureHandling.OPTIONAL)
-        WebUI.waitForElementVisible(byCss('article.household-card'), 10)
+        BrowserTestSupport.mockRecipeSearch([
+            [id: 1101, title: 'Tomato with onion', image: './icons/icon-192.png',
+                usedIngredients: [[name: 'Tomato']], missedIngredients: [
+                    [name: 'Onion', amount: 1, unit: 'un'],
+                    [name: 'Tomato', amount: 1, unit: 'un']
+                ]]
+        ])
+        TestObject search = byId('btn-fetch-recipes')
+        assert WebUI.waitForElementClickable(search, 10)
+        assert WebUI.getText(search).contains(buttonText)
+        WebUI.click(search)
+        assert WebUI.waitForElementVisible(byCss('#recipes-list article.household-card'), 10)
+        WebUI.verifyElementText(byId('recipe-count'), '1')
     }
 
     @When('I click on {string} on the first recipe')
     def iClickOnAddMissingFirstRecipe(String buttonText) {
-        WebUI.waitForElementVisible(byCss('article.household-card'), 10)
-        Boolean clicked = WebUI.executeJavaScript('''
-            const btn = Array.from(document.querySelectorAll('article.household-card button'))
-                .find(el => el.textContent.includes(arguments[0]));
-            if (!btn) return false;
-            btn.click();
-            return true;
-        ''', Arrays.asList(buttonText)) as Boolean
-        assert clicked : "Could not find '${buttonText}' button on the first recipe card"
+        clickAddMissing('#recipes-list article.household-card:first-child', buttonText)
     }
 
     @When('I click on {string} on a recipe that uses {string}')
     def iClickOnAddMissingRecipeWithIngredient(String buttonText, String ingredient) {
-        WebUI.waitForElementVisible(byCss('article.household-card'), 10)
-        Boolean clicked = WebUI.executeJavaScript('''
-            const targetIngredient = arguments[1].toLowerCase();
-            const card = Array.from(document.querySelectorAll('article.household-card'))
-                .find(el => el.textContent.toLowerCase().includes(targetIngredient));
-            if (!card) return false;
-            const btn = Array.from(card.querySelectorAll('button'))
-                .find(el => el.textContent.includes(arguments[0]));
-            if (!btn) return false;
-            btn.click();
-            return true;
-        ''', Arrays.asList(buttonText, ingredient)) as Boolean
-        assert clicked : "Could not find '${buttonText}' on a recipe card using '${ingredient}'"
+        int index = ((Number) WebUI.executeJavaScript('''
+            return Array.from(document.querySelectorAll('#recipes-list article.household-card'))
+                .findIndex(card => card.textContent.toLowerCase().includes(arguments[0].toLowerCase()));
+        ''', [ingredient])).intValue()
+        assert index >= 0 : "Could not find a recipe using '${ingredient}'"
+        clickAddMissing("#recipes-list article:nth-child(${index + 1})", buttonText)
+    }
+
+    private void clickAddMissing(String cardSelector, String buttonText) {
+        TestObject button = byCss(cardSelector + ' [data-testid="add-missing-ingredients"]')
+        assert WebUI.waitForElementClickable(button, 10) : "Missing add-ingredients button on ${cardSelector}"
+        assert WebUI.getText(button).contains(buttonText)
+        // WebUI returns control with the native alert open for the next step.
+        WebUI.click(button)
     }
 
     @Then('I accept the confirmation alert')

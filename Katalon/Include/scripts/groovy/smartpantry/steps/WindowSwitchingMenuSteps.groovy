@@ -88,8 +88,7 @@ class WindowSwitchingMenuSteps {
 
     @Given('the browser viewport is {int} by {int}')
     void resizeViewport(int width, int height) {
-        WebUI.setViewPortSize(width, height)
-        WebUI.verifyEqual(WebUI.executeJavaScript('return window.innerWidth;', null), width)
+        BrowserTestSupport.setViewport(width, height)
     }
 
     @When('I open the window switching menu')

@@ -107,7 +107,7 @@ class BarcodeScanningSteps {
 
     @When('fills the required form fields')
     def fillsRequiredFormFields() {
-        WebUI.setText(byId('productExpiry'), '31-12-2026')
+        BrowserTestSupport.setExpiry()
         WebUI.setText(byId('productQty'), '1')
     }
 
@@ -178,6 +178,7 @@ class BarcodeScanningSteps {
         }
         WebUI.setText(byTestId('input-item-category'), 'Geral')
         WebUI.setText(byTestId('input-item-qty'), '2')
+        BrowserTestSupport.setExpiry()
         WebUI.click(byTestId('btn-save-item'))
     }
 

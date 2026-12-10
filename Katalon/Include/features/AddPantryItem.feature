@@ -6,6 +6,7 @@ Feature: Add pantry item
 
   Background:
     Given the user is on the product validation form
+    And the product has a valid future expiration date
 
   @AC1
   Scenario: Save the item successfully with all valid fields
@@ -13,7 +14,6 @@ Feature: Add pantry item
     And the user sets the category to "Cereais"
     And the user sets the quantity to "2"
     And the user selects the unit "Quilogramas (kg)"
-    And the user sets the expiration date to "31-12-2026"
     When the user clicks the "Guardar na Despensa" button
     Then the item should be saved in the pantry successfully
     And a success message is displayed

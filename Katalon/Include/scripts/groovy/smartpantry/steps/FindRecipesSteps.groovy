@@ -31,28 +31,12 @@ class FindRecipesSteps {
         return to
     }
 
-    private void mockRecipesFetch(JavascriptExecutor js) {
-        String mockScript = """
-            window.fetch = function() {
-                return Promise.resolve({
-                    ok: true,
-                    json: function() {
-                        return Promise.resolve({
-                            results: [
-                                {
-                                    id: 1,
-                                    title: 'Mock Recipe with Tomato',
-                                    image: 'test.jpg',
-                                    usedIngredients: [{ name: 'tomato' }],
-                                    missedIngredients: [{ name: 'onion', amount: 1, unit: 'un' }]
-                                }
-                            ]
-                        });
-                    }
-                });
-            };
-        """
-        js.executeScript(mockScript)
+    private void mockRecipesFetch() {
+        BrowserTestSupport.mockRecipeSearch([
+            [id: 1, title: 'Mock Recipe with Tomato', image: './icons/icon-192.png',
+                usedIngredients: [[name: 'tomato']],
+                missedIngredients: [[name: 'onion', amount: 1, unit: 'un']]]
+        ])
     }
 
     @Before('@find-recipes')
@@ -79,12 +63,12 @@ class FindRecipesSteps {
         JavascriptExecutor js = (JavascriptExecutor) DriverFactory.getWebDriver()
         String script = """
             localStorage.setItem('smartPantry_inventory', JSON.stringify([
-                { name: 'tomato', quantity: 2, expiry: '2026-12-31' },
-                { name: 'chicken', quantity: 1, expiry: '2026-12-31' }
+                { name: 'tomato', quantity: 2, expiry: '2099-12-31' },
+                { name: 'chicken', quantity: 1, expiry: '2099-12-31' }
             ]));
         """
         js.executeScript(script)
-        mockRecipesFetch(js)
+        mockRecipesFetch()
         WebUI.waitForElementVisible(byId('btn-fetch-recipes'), 10)
     }
 
@@ -104,7 +88,7 @@ class FindRecipesSteps {
     @Then('the system should display recipe cards')
     def systemDisplaysRecipeCards() {
         WebDriverWait wait = new WebDriverWait(DriverFactory.getWebDriver(), Duration.ofSeconds(15))
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id('loading-recipes')))
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector('#recipes-list article.household-card')))
 
         String recipeCount = WebUI.getText(byId('recipe-count'))
         WebUI.verifyNotEqual(recipeCount, '0', FailureHandling.STOP_ON_FAILURE)
@@ -145,18 +129,18 @@ class FindRecipesSteps {
         String script = """
             localStorage.setItem('smartPantry_inventory', JSON.stringify([
                 { name: 'tomato', quantity: 2, expiry: '${formattedDate}' },
-                { name: 'chicken', quantity: 1, expiry: '2026-12-31' }
+                { name: 'chicken', quantity: 1, expiry: '2099-12-31' }
             ]));
         """
         js.executeScript(script)
-        mockRecipesFetch(js)
+        mockRecipesFetch()
         WebUI.waitForElementVisible(byId('btn-fetch-recipes'), 10)
     }
 
     @Then('the first recipe card should show the expiry warning')
     def firstCardShowsExpiryWarning() {
         WebDriverWait wait = new WebDriverWait(DriverFactory.getWebDriver(), Duration.ofSeconds(15))
-        wait.until(ExpectedConditions.invisibilityOfElementLocated(By.id('loading-recipes')))
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.cssSelector('#recipes-list article.household-card')))
 
         Boolean hasWarning = WebUI.executeJavaScript(
             "const firstCard = document.querySelector('article.household-card'); return firstCard ? firstCard.textContent.includes('Usa produto a expirar') : false;",
