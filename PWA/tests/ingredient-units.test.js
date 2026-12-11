@@ -22,6 +22,10 @@ function boot(files) {
   const context = vm.createContext({
     document: {
       getElementById: get, createElement: () => ({ style: {} }),
+      querySelectorAll(selector) {
+        assert.equal(selector, '.btn-expiry-filter');
+        return [];
+      },
       addEventListener(type, handler) { (events[type] ||= []).push(handler); }
     },
     window: {}, navigator: {}, console, setTimeout() {},

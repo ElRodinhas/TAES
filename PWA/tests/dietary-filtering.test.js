@@ -43,21 +43,24 @@ const receitasExemplo = [
 ];
 
 describe('US-10: Dietary filtering', () => {
-  test('SCRUM-28: Constrói o URL do complexSearch com dieta, intolerâncias e ingredientes excluídos', () => {
+  test('SCRUM-28: Constrói o URL do findByIngredients com ingredientes e chave de teste; as restrições são filtradas localmente', () => {
     const perfil = {
       lifestyle: 'vegan',
       allergies: ['Milk', 'Peanuts'],
       excludedIngredients: ['garlic', 'mushrooms']
     };
 
-    const url = new URL(construirUrlReceitas('tomato,pasta', perfil));
-    assert.equal(url.pathname, '/recipes/complexSearch');
-    assert.equal(url.searchParams.get('includeIngredients'), 'tomato,pasta');
-    assert.equal(url.searchParams.get('diet'), 'vegan');
-    assert.equal(url.searchParams.get('intolerances'), 'dairy,peanut');
-    assert.equal(url.searchParams.get('excludeIngredients'), 'garlic,mushrooms');
-    assert.equal(url.searchParams.get('fillIngredients'), 'true');
-    assert.equal(url.searchParams.get('addRecipeInformation'), 'true');
+    const url = new URL(construirUrlReceitas('tomato,red%20pepper', perfil, 'test-spoonacular-key'));
+    assert.equal(url.origin, 'https://api.spoonacular.com');
+    assert.equal(url.pathname, '/recipes/findByIngredients');
+    assert.equal(url.searchParams.get('ingredients'), 'tomato,red pepper');
+    assert.equal(url.searchParams.get('apiKey'), 'test-spoonacular-key');
+    assert.equal(url.searchParams.get('number'), '50');
+    assert.equal(url.searchParams.get('ranking'), '2');
+    assert.equal(url.searchParams.get('ignorePantry'), 'true');
+    assert.equal(url.searchParams.has('diet'), false);
+    assert.equal(url.searchParams.has('intolerances'), false);
+    assert.equal(url.searchParams.has('excludeIngredients'), false);
   });
 
   test('SCRUM-28: Omite o parâmetro diet quando o perfil é omnivore', () => {
@@ -65,7 +68,7 @@ describe('US-10: Dietary filtering', () => {
       lifestyle: 'omnivore',
       allergies: [],
       excludedIngredients: []
-    }));
+    }, 'test-spoonacular-key'));
     assert.equal(url.searchParams.has('diet'), false);
     assert.equal(url.searchParams.has('intolerances'), false);
     assert.equal(url.searchParams.has('excludeIngredients'), false);
@@ -129,7 +132,7 @@ describe('US-10: Dietary filtering', () => {
       'btn-fetch-recipes': btnEl
     };
 
-    let requestedUrl = '';
+    const requestedUrls = [];
     const context = vm.createContext({
       URLSearchParams,
       console,
@@ -145,20 +148,28 @@ describe('US-10: Dietary filtering', () => {
       },
       window: {},
       fetch: async (url) => {
-        requestedUrl = url;
-        return {
-          ok: true,
-          json: async () => ({ results: receitasExemplo })
-        };
+        requestedUrls.push(url);
+        if (url === '/api/config') {
+          return { ok: true, json: async () => ({ spoonacularKey: 'test-spoonacular-key' }) };
+        }
+        const request = new URL(url);
+        assert.equal(request.origin, 'https://api.spoonacular.com');
+        assert.equal(request.pathname, '/recipes/findByIngredients');
+        return { ok: true, json: async () => receitasExemplo };
       }
     });
 
     vm.runInContext(recipesSource, context, { filename: 'js/recipes/recipes.js' });
     await context.procurarReceitas();
 
-    assert.match(requestedUrl, /diet=vegan/);
-    assert.match(requestedUrl, /intolerances=dairy/);
-    assert.match(requestedUrl, /excludeIngredients=garlic/);
+    assert.equal(requestedUrls.length, 2);
+    assert.equal(requestedUrls[0], '/api/config');
+    const searchUrl = new URL(requestedUrls[1]);
+    assert.equal(searchUrl.searchParams.get('ingredients'), 'tomato');
+    assert.equal(searchUrl.searchParams.get('apiKey'), 'test-spoonacular-key');
+    assert.equal(msgEl.hidden, true);
+    assert.equal(loadingEl.style.display, 'none');
+    assert.equal(btnEl.disabled, false);
     assert.equal(countEl.textContent, 1);
     assert.equal(lista.children.length, 1);
     assert.match(lista.children[0].innerHTML, /Simple Tomato Basil Salad/);
