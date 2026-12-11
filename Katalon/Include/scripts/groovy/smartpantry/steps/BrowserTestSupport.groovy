@@ -8,8 +8,16 @@ import groovy.json.JsonOutput
 import internal.GlobalVariable
 
 class BrowserTestSupport {
+    private static final String DEFAULT_BASE_URL = 'http://localhost:8000/'
+
     static String appUrl(String path = '') {
-        String baseUrl = GlobalVariable.appBaseUrl
+        String baseUrl
+        try {
+            baseUrl = GlobalVariable.appBaseUrl?.trim() ?: DEFAULT_BASE_URL
+        } catch (MissingPropertyException ignored) {
+            // Studio can still use a generated GlobalVariable class from an older profile.
+            baseUrl = DEFAULT_BASE_URL
+        }
         return baseUrl.replaceFirst('/+$', '') + '/' + path.replaceFirst('^/+', '')
     }
 
