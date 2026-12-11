@@ -5,13 +5,16 @@
 Requires **Node.js 22 or newer**. The application server uses only Node's built-in modules, so no dependency installation is needed to start it.
 
 1. Open `.env` in the repository root. If it does not exist, copy `.env.example` and name the copy `.env`.
-2. Paste your Gemini API key after `=` and save the file:
+2. Paste your Gemini API key and your Spoonacular API key after `=` and save the file:
 
 ```dotenv
 GEMINI_API_KEY=your_actual_key
+SPOONACULAR_API_KEY=your_actual_key
 ```
 
-Replace `your_actual_key` with your key from [Google AI Studio](https://aistudio.google.com/apikey). Do this once. `.env` is ignored by Git and stays outside the public `PWA/` folder. The shareable `.env.example` contains no credentials.
+Replace `your_actual_key` with your keys from [Google AI Studio](https://aistudio.google.com/apikey) and [Spoonacular](https://spoonacular.com/food-api/console).
+
+Do this once. `.env` is ignored by Git and stays outside the public `PWA/` folder. The shareable `.env.example` contains no credentials.
 3. From the repository root, start the app:
 
 ```bash
