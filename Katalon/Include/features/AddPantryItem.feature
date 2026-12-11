@@ -1,4 +1,4 @@
-@us-04 @add-pantry-item
+@browser @us-04 @add-pantry-item
 Feature: Add pantry item
   As a user
   I want to log an item with name, category, quantity, unit and expiration date

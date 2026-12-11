@@ -1,4 +1,4 @@
-@us-11 @add-missing-ingredients
+@browser @us-11 @add-missing-ingredients
 Feature: Add missing ingredients to shopping list
   As a user
   I want to push missing ingredients from a recipe card to my list in one click

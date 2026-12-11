@@ -1,4 +1,4 @@
-@us-23 @recipe-card-missing-ingredients
+@browser @us-23 @recipe-card-missing-ingredients
 Feature: Add missing ingredients directly from discovery cards
   As a user
   I want to push missing ingredients directly from recipe discovery cards to my shopping list with a single click

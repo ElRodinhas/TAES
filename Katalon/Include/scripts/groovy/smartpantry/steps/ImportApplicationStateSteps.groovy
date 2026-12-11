@@ -1,6 +1,5 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
 import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
@@ -8,7 +7,6 @@ import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.webui.driver.DriverFactory
 
@@ -18,6 +16,11 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 import org.openqa.selenium.By
+
+import static smartpantry.steps.BrowserTestSupport.byTestId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
 class ImportApplicationStateSteps {
     private static final String PROFILE_KEY = 'smartPantry.households.v1'
@@ -35,34 +38,18 @@ class ImportApplicationStateSteps {
         ]]
     }
 
-    private TestObject byTestId(String id) {
-        TestObject object = new TestObject(id)
-        object.addProperty('css', ConditionType.EQUALS, "[data-testid='${id}']")
-        return object
-    }
-
     private Map storedData() {
         return (Map) WebUI.executeJavaScript('return Object.fromEntries(Object.entries(localStorage))', null)
     }
 
-    @Before('@import-application-state')
-    void openImportBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl('http://localhost:8000/')
-        WebUI.executeJavaScript('localStorage.clear()', null)
-    }
-
-    @After('@import-application-state')
-    void closeImportBrowser() {
-        try {
-            WebUI.closeBrowser()
-        } finally {
-            for (Path file : files) Files.deleteIfExists(file)
-        }
+    @After(value = '@import-application-state', order = 0)
+    void deleteImportFixtures() {
+        for (Path file : files) Files.deleteIfExists(file)
     }
 
     @Given('the import page has {string} device data')
     void seedImportPage(String state) {
+        navigateTo()
         assert state in ['existing', 'empty']
         if (state == 'existing') {
             Map oldProfiles = [version: 1, activeHouseholdId: 'old', households: [
@@ -74,7 +61,7 @@ class ImportApplicationStateSteps {
         WebUI.executeJavaScript("localStorage.setItem('test.unrelated', 'preserve me')", null)
         WebUI.refresh()
         originalData = storedData()
-        WebUI.waitForElementClickable(byTestId('import-data'), 10)
+        waitUntilClickable(byTestId('import-data'), 10)
     }
 
     private void selectFile(String content) {
@@ -96,7 +83,7 @@ class ImportApplicationStateSteps {
         selectFile(JsonOutput.toJson(backup()))
         assert WebUI.waitForAlert(10)
         WebUI.dismissAlert()
-        WebUI.waitForElementVisible(byTestId('import-status'), 10)
+        waitUntilVisible(byTestId('import-status'), 10)
         WebUI.verifyElementText(byTestId('import-status'), 'Import cancelled. Your saved data is unchanged.')
     }
 
@@ -128,7 +115,7 @@ class ImportApplicationStateSteps {
     @Then('the imported profiles and pantry stock replace the saved data')
     void verifyRestoredData() {
         TestObject householdName = byTestId('active-household-name')
-        assert WebUI.waitForElementVisible(householdName, 10)
+        waitUntilVisible(householdName, 10)
         WebUI.verifyElementText(householdName, 'Guests')
         Map stored = storedData()
         assert new JsonSlurper().parseText(stored[PROFILE_KEY]) == backup().data.profiles
@@ -140,7 +127,7 @@ class ImportApplicationStateSteps {
         WebUI.verifyElementText(byTestId('active-household-name'), 'Guests')
         WebUI.verifyOptionSelectedByLabel(byTestId('active-profile'), 'Guests', false, 10)
         WebUI.refresh()
-        WebUI.waitForElementVisible(byTestId('active-household-name'), 10)
+        waitUntilVisible(byTestId('active-household-name'), 10)
         WebUI.verifyElementText(byTestId('active-household-name'), 'Guests')
     }
 
@@ -156,6 +143,6 @@ class ImportApplicationStateSteps {
 
     @Then('an import error is visible')
     void verifyImportError() {
-        assert WebUI.waitForElementVisible(byTestId('import-error'), 10)
+        waitUntilVisible(byTestId('import-error'), 10)
     }
 }

@@ -1,4 +1,4 @@
-@us-26 @edit-delete-collections
+@browser @us-26 @edit-delete-collections
 Feature: Edit and Delete Collections
   As a user
   I want to edit or delete my recipe collections

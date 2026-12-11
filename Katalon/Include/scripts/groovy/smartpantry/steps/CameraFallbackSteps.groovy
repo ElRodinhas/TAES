@@ -1,14 +1,11 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.model.FailureHandling
 import com.kms.katalon.core.configuration.RunConfiguration
@@ -21,33 +18,16 @@ import org.openqa.selenium.By
 import org.openqa.selenium.support.ui.ExpectedConditions
 import org.openqa.selenium.support.ui.WebDriverWait
 
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class CameraFallbackSteps {
-    private static final String BASE_URL = 'http://localhost:8000/scan.html'
-
-    private TestObject byId(String id) {
-        TestObject to = new TestObject(id)
-        to.addProperty('id', ConditionType.EQUALS, id)
-        return to
-    }
-
-    @Before('@camera-fallback')
-    void openCleanBrowser() {
-        RunConfiguration.setWebDriverPreferencesProperty('args', ['--use-fake-ui-for-media-stream'])
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear();', null)
-        WebUI.refresh()
-        WebUI.waitForPageLoad(5)
-    }
-
-    @After('@camera-fallback')
-    void closeBrowser() {
-        WebUI.closeBrowser()
-    }
 
     @Given('the user opens the camera fallback scanner page')
     def userOpensScannerPage() {
-        WebUI.waitForPageLoad(5)
+        navigateTo('scan.html')
+        waitUntilVisible(byId('camera-container'))
     }
 
     @When('the user forces the fallback mode')
@@ -60,7 +40,7 @@ class CameraFallbackSteps {
             KeywordUtil.logInfo('Fallback button not visible; camera failed automatically and activated fallback.')
         }
 
-        WebUI.waitForElementVisible(byId('fallback-container'), 5)
+        waitUntilVisible(byId('fallback-container'), 5)
     }
 
     @Then('the camera area should be hidden')
@@ -99,7 +79,7 @@ class CameraFallbackSteps {
         String imagePath = projectDir + '/images/barcode_test.png'
 
         WebUI.uploadFile(byId('barcodeFile'), imagePath)
-        WebUI.waitForElementVisible(byId('formContainer'), 10)
+        waitUntilVisible(byId('formContainer'), 10)
     }
 
     @Then('the item form should open with the barcode filled from the image')

@@ -1,4 +1,4 @@
-@us-16 @step-by-step-cook-mode
+@browser @us-16 @step-by-step-cook-mode
 Feature: Step-by-step Cook Mode
   As a user cooking a meal
   I want to view instructions sequentially

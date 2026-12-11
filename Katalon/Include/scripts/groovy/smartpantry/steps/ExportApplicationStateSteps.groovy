@@ -1,20 +1,21 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.webui.driver.DriverFactory
 
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import org.openqa.selenium.JavascriptExecutor
+
+import static smartpantry.steps.BrowserTestSupport.byTestId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
 class ExportApplicationStateSteps {
     private static final String PROFILE_KEY = 'smartPantry.households.v1'
@@ -26,30 +27,13 @@ class ExportApplicationStateSteps {
     ]]
     private final List pantry = [[id: 'rice', name: 'Rice', quantity: 2, barcode: '0012345678905', category: 'Grains', expiry: '2027-01-01']]
 
-    private TestObject byTestId(String id) {
-        TestObject object = new TestObject(id)
-        object.addProperty('css', ConditionType.EQUALS, "[data-testid='${id}']")
-        return object
-    }
-
     private Map storedData() {
         return (Map) WebUI.executeJavaScript('return Object.fromEntries(Object.entries(localStorage))', null)
     }
 
-    @Before('@export-application-state')
-    void openExportBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl('http://localhost:8000/')
-        WebUI.executeJavaScript('localStorage.clear()', null)
-    }
-
-    @After('@export-application-state')
-    void closeExportBrowser() {
-        WebUI.closeBrowser()
-    }
-
     @Given('the export page has saved profiles and pantry stock')
     void seedExportData() {
+        navigateTo()
         WebUI.executeJavaScript('''
             localStorage.setItem(arguments[0], arguments[1]);
             localStorage.setItem(arguments[2], arguments[3]);
@@ -61,6 +45,7 @@ class ExportApplicationStateSteps {
 
     @Given('the export page has no saved data')
     void emptyExportData() {
+        navigateTo()
         WebUI.refresh()
         originalData = storedData()
     }
@@ -86,7 +71,7 @@ class ExportApplicationStateSteps {
                 window.exportDownload = {filename: this.download, href: this.href};
             };
         ''', null)
-        WebUI.waitForElementClickable(byTestId('export-data'), 10)
+        waitUntilClickable(byTestId('export-data'), 10)
         WebUI.click(byTestId('export-data'))
     }
 
@@ -120,7 +105,7 @@ class ExportApplicationStateSteps {
 
     @Then('an export error appears without a download')
     void verifyExportError() {
-        WebUI.waitForElementVisible(byTestId('export-error'), 10)
+        waitUntilVisible(byTestId('export-error'), 10)
         assert WebUI.executeJavaScript('return window.exportDownload', null) == null
         WebUI.verifyElementText(byTestId('export-status'), '')
     }

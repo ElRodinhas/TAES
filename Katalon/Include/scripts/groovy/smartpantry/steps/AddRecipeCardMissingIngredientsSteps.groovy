@@ -1,31 +1,26 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 import com.kms.katalon.core.model.FailureHandling
 
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import io.cucumber.datatable.DataTable
 
+import static smartpantry.steps.BrowserTestSupport.byCss
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class AddRecipeCardMissingIngredientsSteps {
-    private static final String BASE_URL = 'http://localhost:8000/'
     private static final String SHOPPING_KEY = 'smartPantry.shoppingList'
     private static final String PANTRY_KEY = 'smartPantry_inventory'
     private List pantry
-
-    private TestObject byCss(String selector) {
-        TestObject object = new TestObject(selector)
-        object.addProperty('css', ConditionType.EQUALS, selector)
-        return object
-    }
 
     private void store(String key, Object value) {
         WebUI.executeJavaScript('localStorage.setItem(arguments[0], arguments[1]);', [key, JsonOutput.toJson(value)])
@@ -43,20 +38,9 @@ class AddRecipeCardMissingIngredientsSteps {
         }
     }
 
-    @Before('@recipe-card-missing-ingredients')
-    void openBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL + 'recipes.html')
-        WebUI.executeJavaScript('localStorage.clear();', null)
-    }
-
-    @After('@recipe-card-missing-ingredients')
-    void closeBrowser() {
-        WebUI.closeBrowser()
-    }
-
     @Given('discovery has a pantry containing Tomato and fixed recipe results')
     void prepareDiscovery() {
+        navigateTo('recipes.html')
         pantry = [[id: 'discovery-tomato', name: 'Tomato', quantity: 3, unit: 'un', expiry: '2099-12-31']]
         store(PANTRY_KEY, pantry)
         store(SHOPPING_KEY, [])
@@ -64,7 +48,7 @@ class AddRecipeCardMissingIngredientsSteps {
             [id: 'discovery-home', name: 'Discovery Household', servings: 2, lifestyle: 'omnivore', allergies: [], excludedIngredients: []]
         ]])
         WebUI.refresh()
-        WebUI.waitForElementClickable(byCss('#btn-fetch-recipes'), 10)
+        waitUntilClickable(byCss('#btn-fetch-recipes'), 10)
 
         List recipes = [
             [id: 2301, title: 'Tomato rice', usedIngredients: [[name: 'Tomato']], missedIngredients: [
@@ -87,7 +71,7 @@ class AddRecipeCardMissingIngredientsSteps {
     @When('I search the discovery catalogue')
     void search() {
         WebUI.click(byCss('#btn-fetch-recipes'))
-        WebUI.waitForElementVisible(byCss('#recipes-list article'), 10)
+        waitUntilVisible(byCss('#recipes-list article'), 10)
         WebUI.verifyElementText(byCss('#recipe-count'), '3')
         for (String title : ['Tomato rice', 'Tomato soup', 'Fresh tomato']) {
             Boolean present = WebUI.executeJavaScript('''
@@ -158,14 +142,14 @@ class AddRecipeCardMissingIngredientsSteps {
 
     @When('I open the shopping list view')
     void openShoppingPage() {
-        WebUI.navigateToUrl(BASE_URL + 'shopping-list.html')
-        WebUI.waitForElementVisible(byCss('#shopping-list-container'), 10)
+        navigateTo('shopping-list.html')
+        waitUntilVisible(byCss('#shopping-list-container'), 10)
     }
 
     @When('I reload the shopping list view')
     void reloadShoppingPage() {
         WebUI.refresh()
-        WebUI.waitForElementVisible(byCss('#shopping-list-container'), 10)
+        waitUntilVisible(byCss('#shopping-list-container'), 10)
     }
 
     @Then('the shopping list view shows exactly {string}')

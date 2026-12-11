@@ -1,4 +1,4 @@
-@us-08 @camera-fallback
+@browser @us-08 @camera-fallback
 Feature: Camera Fallback Options
   As a user
   I want an alternative if the camera doesn't work

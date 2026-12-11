@@ -1,4 +1,4 @@
-@us-15 @generate-recipes
+@browser @us-15 @generate-recipes
 Feature: Generate and save recipes from leftovers
   As a user
   I want original recipes from leftover ingredients

@@ -1,31 +1,20 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.model.FailureHandling
 
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.byTestId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class ManageProfilesSteps {
-    private static final String BASE_URL = 'http://localhost:8000/index.html'
-
-    private TestObject byId(String id) {
-        TestObject to = new TestObject(id)
-        to.addProperty('id', ConditionType.EQUALS, id)
-        return to
-    }
-
-    private TestObject byTestId(String testId) {
-        TestObject to = new TestObject(testId)
-        to.addProperty('css', ConditionType.EQUALS, "[data-testid='${testId}']")
-        return to
-    }
 
     private String getHouseholdIdByName(String profileName) {
         String script = """
@@ -45,37 +34,24 @@ class ManageProfilesSteps {
             WebUI.click(byId('add-household'))
 
             TestObject nameInput = byId('household-name')
-            WebUI.waitForElementVisible(nameInput, 3)
+            waitUntilVisible(nameInput, 3)
             WebUI.clearText(nameInput)
             WebUI.setText(nameInput, profileName)
 
             WebUI.setText(byId('serving-count'), '2')
             WebUI.click(byId('save-household'))
-            WebUI.waitForElementVisible(byId('household-list'), 5)
+            waitUntilVisible(byId('household-list'), 5)
         }
-    }
-
-    @Before('@manage-profiles')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear()', null)
-        WebUI.refresh()
-        WebUI.waitForPageLoad(5)
-    }
-
-    @After('@manage-profiles')
-    void closeBrowser() {
-        WebUI.closeBrowser()
     }
 
     @Given('the user is on the profiles settings page')
     def userOnProfilesPage() {
+        navigateTo('index.html')
         if (WebUI.verifyElementVisible(byId('setup-screen'), FailureHandling.OPTIONAL)) {
             WebUI.setText(byId('household-name'), 'My household2')
             WebUI.setText(byId('serving-count'), '4')
             WebUI.click(byId('save-household'))
-            WebUI.waitForElementVisible(byId('households-screen'), 5)
+            waitUntilVisible(byId('households-screen'), 5)
         }
     }
 
@@ -89,7 +65,7 @@ class ManageProfilesSteps {
         TestObject nameInput = byId('household-name')
         TestObject servingsInput = byId('serving-count')
 
-        WebUI.waitForElementVisible(nameInput, 3)
+        waitUntilVisible(nameInput, 3)
         WebUI.clearText(nameInput)
         WebUI.setText(nameInput, name)
 
@@ -110,7 +86,7 @@ class ManageProfilesSteps {
     @Then('the profile {string} should appear in the profiles list')
     def verifyProfileCreated(String profileName) {
         TestObject listContainer = byId('household-list')
-        WebUI.waitForElementVisible(listContainer, 5)
+        waitUntilVisible(listContainer, 5)
         assert profileExistsExact(profileName) : "Profile '${profileName}' did not appear in the list"
     }
 
@@ -131,7 +107,7 @@ class ManageProfilesSteps {
         String testId = 'allergy-' + allergy.toLowerCase().replaceAll('\\s+', '-')
         TestObject allergyCheckbox = byTestId(testId)
 
-        WebUI.waitForElementVisible(allergyCheckbox, 3)
+        waitUntilVisible(allergyCheckbox, 3)
         if (!WebUI.verifyElementChecked(allergyCheckbox, 1, FailureHandling.OPTIONAL)) {
             WebUI.click(allergyCheckbox)
         }
@@ -145,7 +121,7 @@ class ManageProfilesSteps {
     @Then('the profile {string} should display {string} in its allergies')
     def verifyAllergyDisplayed(String profileName, String allergy) {
         TestObject listContainer = byId('household-list')
-        WebUI.waitForElementVisible(listContainer, 5)
+        waitUntilVisible(listContainer, 5)
         String listText = WebUI.getText(listContainer)
         assert listText.contains(profileName) && listText.contains(allergy)
     }
@@ -167,7 +143,7 @@ class ManageProfilesSteps {
     @When('confirms the profile deletion')
     def confirmDelete() {
         TestObject confirmBtn = byTestId('confirm-delete')
-        WebUI.waitForElementVisible(confirmBtn, 3)
+        waitUntilVisible(confirmBtn, 3)
         WebUI.click(confirmBtn)
     }
 

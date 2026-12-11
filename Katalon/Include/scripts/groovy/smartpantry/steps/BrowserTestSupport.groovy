@@ -1,10 +1,48 @@
 package smartpantry.steps
 
+import com.kms.katalon.core.model.FailureHandling
+import com.kms.katalon.core.testobject.ConditionType
+import com.kms.katalon.core.testobject.TestObject
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import groovy.json.JsonOutput
+import internal.GlobalVariable
 
-/** Shared browser setup only; assertions still exercise the application handlers. */
 class BrowserTestSupport {
+    static String appUrl(String path = '') {
+        String baseUrl = GlobalVariable.appBaseUrl
+        return baseUrl.replaceFirst('/+$', '') + '/' + path.replaceFirst('^/+', '')
+    }
+
+    static void navigateTo(String path = '') {
+        WebUI.navigateToUrl(appUrl(path))
+    }
+
+    static TestObject byId(String id) {
+        TestObject object = new TestObject(id)
+        object.addProperty('id', ConditionType.EQUALS, id)
+        return object
+    }
+
+    static TestObject byCss(String selector) {
+        TestObject object = new TestObject(selector)
+        object.addProperty('css', ConditionType.EQUALS, selector)
+        return object
+    }
+
+    static TestObject byTestId(String id) {
+        return byCss("[data-testid='${id}']")
+    }
+
+    static void waitUntilVisible(TestObject object, int seconds = 10) {
+        assert WebUI.waitForElementVisible(object, seconds, FailureHandling.OPTIONAL) :
+            "Timed out after ${seconds}s waiting for ${object.objectId} to be visible"
+    }
+
+    static void waitUntilClickable(TestObject object, int seconds = 10) {
+        assert WebUI.waitForElementClickable(object, seconds, FailureHandling.OPTIONAL) :
+            "Timed out after ${seconds}s waiting for ${object.objectId} to be clickable"
+    }
+
     static void setExpiry(String isoDate = null) {
         WebUI.executeJavaScript('''
             const input = document.getElementById('productExpiry');

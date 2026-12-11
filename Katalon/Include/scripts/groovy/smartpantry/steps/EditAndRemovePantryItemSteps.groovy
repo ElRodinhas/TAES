@@ -1,26 +1,21 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import groovy.json.JsonOutput
 
-class EditAndRemovePantryItemSteps {
-    private static final String BASE_URL = 'http://localhost:8000/pantry.html'
-    private static final String STORAGE_KEY = 'smartPantry_inventory'
+import static smartpantry.steps.BrowserTestSupport.byCss
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
-    private TestObject byCss(String selector) {
-        TestObject to = new TestObject(selector)
-        to.addProperty('css', ConditionType.EQUALS, selector)
-        return to
-    }
+class EditAndRemovePantryItemSteps {
+    private static final String STORAGE_KEY = 'smartPantry_inventory'
 
     private void clickItemAction(String itemName, String buttonClass) {
         String script = """
@@ -43,23 +38,10 @@ class EditAndRemovePantryItemSteps {
         return WebUI.executeJavaScript(script, Arrays.asList(text)) as Boolean
     }
 
-    @Before('@edit-remove-pantry-item')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear()', null)
-        WebUI.refresh()
-        WebUI.waitForPageLoad(5)
-    }
-
-    @After('@edit-remove-pantry-item')
-    void closeBrowser() {
-        WebUI.closeBrowser()
-    }
-
     @Given('the user is on the pantry list page')
     def userOnPantryPage() {
-        WebUI.waitForPageLoad(5)
+        navigateTo('pantry.html')
+        waitUntilVisible(byId('pantry-screen'))
     }
 
     @Given('there is an item named {string} in the pantry')
@@ -69,7 +51,6 @@ class EditAndRemovePantryItemSteps {
         ])
         WebUI.executeJavaScript('localStorage.setItem(arguments[0], arguments[1]);', Arrays.asList(STORAGE_KEY, payload))
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
         assert pantryContainsText(itemName) : "Expected '${itemName}' to be rendered in pantry"
     }
 
@@ -81,7 +62,7 @@ class EditAndRemovePantryItemSteps {
     @When('changes the value to {string}')
     def changeQuantityValue(String newQuantity) {
         TestObject inputQtd = byCss("input[name='edit-quantity']")
-        WebUI.waitForElementVisible(inputQtd, 5)
+        waitUntilVisible(inputQtd, 5)
         WebUI.clearText(inputQtd)
         WebUI.setText(inputQtd, newQuantity)
     }

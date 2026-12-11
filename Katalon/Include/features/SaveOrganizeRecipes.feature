@@ -1,4 +1,4 @@
-@us-13 @save-organize-recipes
+@browser @us-13 @save-organize-recipes
 Feature: Save and organize recipes
   As a user
   I want to bookmark and organize recipes into collections

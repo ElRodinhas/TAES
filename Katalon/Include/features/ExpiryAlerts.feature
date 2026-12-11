@@ -1,4 +1,4 @@
-@us-06 @expiry-alerts
+@browser @us-06 @expiry-alerts
 Feature: Highlight pantry items expiring within 48 hours
   As a user
   I want items expiring within 48 hours highlighted

@@ -1,52 +1,35 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import groovy.json.JsonOutput
 import io.cucumber.datatable.DataTable
 
+import static smartpantry.steps.BrowserTestSupport.byCss
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class StepByStepCookModeSteps {
-    private static final String URL = 'http://localhost:8000/saved-recipes.html'
     private static final String MODE = '[data-testid="cook-mode"]'
     private List<String> instructions
 
-    private TestObject css(String selector) {
-        TestObject object = new TestObject(selector)
-        object.addProperty('css', ConditionType.EQUALS, selector)
-        return object
-    }
-
     private void visible(String selector) {
-        WebUI.verifyEqual(WebUI.waitForElementVisible(css(selector), 10), true)
+        waitUntilVisible(byCss(selector), 10)
     }
 
     private void click(String selector) {
         visible(selector)
-        WebUI.verifyEqual(WebUI.waitForElementClickable(css(selector), 10), true)
-        WebUI.click(css(selector))
-    }
-
-    @Before('@step-by-step-cook-mode')
-    void openCookModeBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(URL)
-        WebUI.executeJavaScript('localStorage.clear();', null)
-    }
-
-    @After('@step-by-step-cook-mode')
-    void closeCookModeBrowser() {
-        WebUI.closeBrowser()
+        waitUntilClickable(byCss(selector), 10)
+        WebUI.click(byCss(selector))
     }
 
     private void seedRecipe(boolean singleStep) {
+        navigateTo('saved-recipes.html')
         instructions = singleStep ? ['Cortar 300 g de Tomate.'] : [
             'Refogar 200 g de Tomate em 10 ml de Azeite.',
             'Juntar 150 g de Arroz e 300 ml de Água.',
@@ -99,8 +82,8 @@ class StepByStepCookModeSteps {
         WebUI.verifyEqual(count, instructions.size())
         String position = MODE + ' [data-testid="cook-step-position"]'
         visible(position)
-        WebUI.verifyElementAttributeValue(css(position), 'data-step-index', step.toString(), 10)
-        WebUI.verifyElementAttributeValue(css(position), 'data-step-count', count.toString(), 10)
+        WebUI.verifyElementAttributeValue(byCss(position), 'data-step-index', step.toString(), 10)
+        WebUI.verifyElementAttributeValue(byCss(position), 'data-step-count', count.toString(), 10)
         List active = (List) WebUI.executeJavaScript('''
             return Array.from(document.querySelectorAll(arguments[0] + ' [data-testid="cook-step"]'))
                 .filter(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible')
@@ -119,9 +102,9 @@ class StepByStepCookModeSteps {
         String selector = MODE + ' [data-testid="cook-' + direction + '"]'
         visible(selector)
         if (state == 'disabled') {
-            WebUI.verifyElementNotClickable(css(selector))
+            WebUI.verifyElementNotClickable(byCss(selector))
         } else {
-            WebUI.verifyEqual(WebUI.waitForElementClickable(css(selector), 10), true)
+            waitUntilClickable(byCss(selector), 10)
         }
     }
 

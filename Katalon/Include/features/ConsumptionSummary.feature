@@ -1,4 +1,4 @@
-@us-12 @consumption-summary
+@browser @us-12 @consumption-summary
 Feature: Consumption Summary
   As a user
   I want to view a summary of the ingredients consumed after finishing a recipe

@@ -1,4 +1,4 @@
-@us-14 @track-recipe-preparation
+@browser @us-14 @track-recipe-preparation
 Feature: Track recipe preparation
   As a user
   I want to see how many times I have cooked a saved recipe

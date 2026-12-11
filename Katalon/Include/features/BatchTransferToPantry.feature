@@ -1,4 +1,4 @@
-@us-24 @batch-transfer-to-pantry
+@browser @us-24 @batch-transfer-to-pantry
 Feature: Batch Transfer from Shopping List to Pantry
   As a user
   I want to batch-transfer checked items straight from the shopping list into my pantry inventory with custom quantities, categories, and expiration dates

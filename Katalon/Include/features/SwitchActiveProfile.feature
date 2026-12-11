@@ -1,4 +1,4 @@
-@us-02 @switch-active-profile
+@browser @us-02 @switch-active-profile
 Feature: Switch the active profile from the dashboard header
   As a household member
   I want to switch profiles from the dashboard header

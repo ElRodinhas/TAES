@@ -1,4 +1,4 @@
-@us-22 @manual-grocery-management
+@browser @us-22 @manual-grocery-management
 Feature: Manual Grocery Management
   As a user
   I want to manually add, edit, or remove items from my shopping list

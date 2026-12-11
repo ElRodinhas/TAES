@@ -1,4 +1,4 @@
-@us-17 @countdown-timers
+@browser @us-17 @countdown-timers
 Feature: Built-in countdown timers
   As a user
   I want to use timers for specific recipe steps

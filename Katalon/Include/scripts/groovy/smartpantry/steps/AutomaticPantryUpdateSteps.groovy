@@ -1,14 +1,10 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.model.FailureHandling
 
@@ -16,32 +12,17 @@ import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import io.cucumber.datatable.DataTable
 
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class AutomaticPantryUpdateSteps {
-    private static final String BASE_URL = 'http://localhost:8000/pantry.html'
-
-    @Before('@automatic-pantry-update')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear();', null)
-        WebUI.refresh()
-        WebUI.maximizeWindow()
-        WebUI.waitForPageLoad(5)
-    }
-
-    @After('@automatic-pantry-update')
-    void closeBrowserAfterScenario() {
-        try {
-            if (WebUI.getWebDriver() != null) {
-                WebUI.closeBrowser()
-            }
-        } catch (Exception ignored) {
-        }
-    }
 
     @Given('the user is on the pantry page')
     def userIsOnPantryPage() {
-        WebUI.waitForPageLoad(5)
+        navigateTo('pantry.html')
+        WebUI.maximizeWindow()
+        waitUntilVisible(byId('pantry-screen'))
     }
 
     @Given('the pantry has the following items:')
@@ -61,7 +42,6 @@ class AutomaticPantryUpdateSteps {
             [JsonOutput.toJson(inventory)]
         )
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @Given('the pantry has an item {string} with quantity {double}')
@@ -72,7 +52,6 @@ class AutomaticPantryUpdateSteps {
             [JsonOutput.toJson(inventory)]
         )
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @When('the user confirms the consumption of a recipe that uses:')
@@ -100,7 +79,6 @@ class AutomaticPantryUpdateSteps {
             localStorage.setItem('smartPantry_inventory', JSON.stringify(inventory));
         """, null)
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @Then('the pantry should have the following quantities:')

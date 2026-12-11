@@ -1,4 +1,4 @@
-@us-18 @automatic-pantry-update
+@browser @us-18 @automatic-pantry-update
 Feature: Automatic Pantry Update
   As a user
   I want the system to automatically decrement or remove consumed ingredients from my inventory upon confirmation

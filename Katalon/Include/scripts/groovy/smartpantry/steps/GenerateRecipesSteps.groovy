@@ -1,42 +1,28 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 /** Browser tests stub the recipe endpoint; live API checks are in PWA/tests/recipe-api.spike.js. */
-class GenerateRecipesSteps {
-    private TestObject byId(String id) {
-        TestObject object = new TestObject(id)
-        object.addProperty('css', ConditionType.EQUALS, "[data-testid='${id}']")
-        return object
-    }
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
+class GenerateRecipesSteps {
     private void openNavigationMenu() {
         TestObject toggle = byId('navigation-toggle')
-        WebUI.verifyEqual(WebUI.waitForElementVisible(toggle, 10), true)
+        waitUntilVisible(toggle, 10)
         if (WebUI.getAttribute(toggle, 'aria-expanded') != 'true') WebUI.click(toggle)
-        WebUI.verifyEqual(WebUI.waitForElementVisible(byId('navigation-menu'), 10), true)
+        waitUntilVisible(byId('navigation-menu'), 10)
     }
-
-    @Before('@generate-recipes')
-    void openGenerator() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl('http://localhost:8000/recipes.html')
-        WebUI.executeJavaScript('localStorage.clear();', null)
-    }
-
-    @After('@generate-recipes')
-    void closeGenerator() { WebUI.closeBrowser() }
 
     @Given('the generator has an active vegan profile for 2 portions and pantry tomatoes')
     void seedGenerator() {
+        navigateTo('recipes.html')
         WebUI.executeJavaScript('''
             localStorage.setItem('smartPantry.households.v1', JSON.stringify({version:1,activeHouseholdId:'demo',households:[
                 {id:'demo',name:'Casa',servings:2,lifestyle:'vegan',allergies:['Peanuts'],excludedIngredients:['cogumelos']}
@@ -45,7 +31,7 @@ class GenerateRecipesSteps {
             localStorage.removeItem('smartPantry.generatedRecipes.v1');
         ''', null)
         WebUI.refresh()
-        WebUI.waitForElementVisible(byId('generate-recipe'), 10)
+        waitUntilVisible(byId('generate-recipe'), 10)
         WebUI.verifyElementAttributeValue(byId('generation-servings'), 'value', '2', 5)
     }
 
@@ -113,7 +99,7 @@ class GenerateRecipesSteps {
     void generateRecipe(int servings) {
         WebUI.setText(byId('generation-servings'), servings.toString())
         WebUI.click(byId('generate-recipe'))
-        WebUI.waitForElementAttributeValue(byId('generate-form'), 'aria-busy', 'false', 10)
+        WebUI.verifyElementAttributeValue(byId('generate-form'), 'aria-busy', 'false', 10)
     }
 
     @Then('the generation request includes both ingredients and the profile restrictions')
@@ -129,7 +115,7 @@ class GenerateRecipesSteps {
 
     @Then('a Portuguese recipe shows times, {int} portions, measurements and numbered steps')
     void verifyRecipe(int servings) {
-        WebUI.waitForElementVisible(byId('save-generated-recipe'), 10)
+        waitUntilVisible(byId('save-generated-recipe'), 10)
         String content = WebUI.getText(byId('generated-recipe'))
         for (String expected : ['Arroz de tomate', servings + ' porções', 'Preparação: 5 min', 'Cozedura: 10 min', 'Total: 15 min', '100 g de tomate']) {
             WebUI.verifyEqual(content.contains(expected), true)
@@ -153,7 +139,7 @@ class GenerateRecipesSteps {
     void openSavedPage() {
         openNavigationMenu()
         WebUI.click(byId('saved-recipes-link'))
-        WebUI.waitForElementVisible(byId('saved-search'), 10)
+        waitUntilVisible(byId('saved-search'), 10)
     }
 
     @Then('the saved recipe is still available without contacting the recipe service')
@@ -217,7 +203,7 @@ class GenerateRecipesSteps {
 
     @Then('the generator asks permission to suggest missing ingredients')
     void verifyConsent() {
-        WebUI.waitForElementVisible(byId('missing-consent'), 10)
+        waitUntilVisible(byId('missing-consent'), 10)
         WebUI.verifyEqual(WebUI.executeJavaScript('return window.__generationCalls.length', null), 1)
         WebUI.verifyEqual(WebUI.getText(byId('generated-recipe')), '')
     }
@@ -227,7 +213,7 @@ class GenerateRecipesSteps {
 
     @Then('the recipe marks the missing ingredients')
     void verifyMissing() {
-        WebUI.waitForElementVisible(byId('save-generated-recipe'), 10)
+        waitUntilVisible(byId('save-generated-recipe'), 10)
         WebUI.verifyEqual(WebUI.getText(byId('generated-recipe')).contains('azeite — Em falta'), true)
         WebUI.verifyEqual(WebUI.executeJavaScript('return window.__generationCalls[1].allowMissing', null), true)
     }

@@ -1,43 +1,25 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
+
+import static smartpantry.steps.BrowserTestSupport.byCss
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
 class ExpiryAlertsSteps {
-    private static final String BASE_URL = 'http://localhost:8000/'
-
-    private TestObject byCss(String selector) {
-        TestObject object = new TestObject(selector)
-        object.addProperty('css', ConditionType.EQUALS, selector)
-        return object
-    }
 
     private TestObject alertTray() {
         return byCss('[data-testid="expiry-alert-tray"]')
     }
 
-    @Before('@expiry-alerts')
-    void openExpiryAlertsBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        // Only reset data for this browser's local test origin.
-        WebUI.executeJavaScript('localStorage.clear()', null)
-    }
-
-    @After('@expiry-alerts')
-    void closeExpiryAlertsBrowser() {
-        WebUI.closeBrowser()
-    }
-
     @Given('the expiry alerts pantry contains {string} expiring in {int} hours and {string} expiring in 5 days')
     void seedExpiryItems(String nearItem, int hours, String distantItem) {
+        navigateTo()
         assert hours in [24, 48] : 'Date-only fixtures support 24 and 48 hours.'
         WebUI.executeJavaScript('''
             const today = new Date();
@@ -63,14 +45,14 @@ class ExpiryAlertsSteps {
 
     @When('I open the pantry to check expiry alerts')
     void openPantryForExpiryAlerts() {
-        WebUI.navigateToUrl(BASE_URL + 'pantry.html')
-        WebUI.verifyEqual(WebUI.waitForElementVisible(byCss('[data-testid="pantry-screen"]'), 10), true)
+        navigateTo('pantry.html')
+        waitUntilVisible(byCss('[data-testid="pantry-screen"]'), 10)
         verifyInventoryItems()
     }
 
     @Then('the expiry alert tray is visible')
     void verifyAlertTrayVisible() {
-        WebUI.verifyEqual(WebUI.waitForElementVisible(alertTray(), 10), true)
+        waitUntilVisible(alertTray(), 10)
     }
 
     @Then('{string} appears in the expiry alert tray')
@@ -98,7 +80,7 @@ class ExpiryAlertsSteps {
     void verifyExpiryHighlight() {
         // Expected US-06 contract: a visible warning inside the inventory card.
         TestObject warning = byCss('#pantry-list .pantry-item[data-id="expiry-soon"] [data-testid="expiry-warning"]')
-        WebUI.verifyEqual(WebUI.waitForElementVisible(warning, 10), true)
+        waitUntilVisible(warning, 10)
         WebUI.verifyNotEqual(WebUI.getText(warning).trim(), '')
         // Check a visual distinction, allowing either the card or its warning to be styled.
         WebUI.verifyEqual(WebUI.executeJavaScript('''

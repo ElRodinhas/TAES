@@ -1,14 +1,10 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.webui.driver.DriverFactory
 
@@ -17,25 +13,13 @@ import groovy.json.JsonSlurper
 import org.openqa.selenium.By
 import org.openqa.selenium.WebElement
 
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+
 class ConsumptionSummarySteps {
-    private static final String BASE_URL = 'http://localhost:8000/saved-recipes.html'
-
-    @Before('@consumption-summary')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear();', null)
-        WebUI.refresh()
-        WebUI.waitForPageLoad(5)
-    }
-
-    @After('@consumption-summary')
-    void closeBrowser() {
-        WebUI.closeBrowser()
-    }
 
     @Given('I have a saved recipe {string} requiring {string} {string} of {string} and {string} {string} of {string}')
     def seedSavedRecipe(String title, String qty1, String unit1, String ing1, String qty2, String unit2, String ing2) {
+        navigateTo('saved-recipes.html')
         def recipes = [[
             title       : title,
             servings    : 2,
@@ -67,7 +51,6 @@ class ConsumptionSummarySteps {
     @When('I open the saved recipes page and expand {string}')
     def openAndExpandRecipe(String title) {
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
         def driver = DriverFactory.getWebDriver()
         WebElement summary = driver.findElement(By.cssSelector('[data-testid="saved-recipe-summary"]'))
         assert summary.getText().contains(title)

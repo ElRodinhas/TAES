@@ -1,42 +1,22 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
+
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
 class AddPantryItemSteps {
-    private static final String BASE_URL = 'http://localhost:8000/scan.html'
-
-    private TestObject byId(String id) {
-        TestObject to = new TestObject(id)
-        to.addProperty('id', ConditionType.EQUALS, id)
-        return to
-    }
-
-    @Before('@add-pantry-item')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear()', null)
-        WebUI.refresh()
-        WebUI.waitForPageLoad(5)
-    }
-
-    @After('@add-pantry-item')
-    void closeBrowser() {
-        WebUI.closeBrowser()
-    }
 
     @Given('the user is on the product validation form')
     def navigateToForm() {
+        navigateTo('scan.html')
         WebUI.executeJavaScript("document.getElementById('formContainer').style.display = 'block';", null)
-        WebUI.waitForElementVisible(byId('productName'), 10)
+        waitUntilVisible(byId('productName'), 10)
     }
 
     @Given('the user fills the product name with {string}')
@@ -94,7 +74,7 @@ class AddPantryItemSteps {
 
     @Then('a success message is displayed')
     def verifySuccessMessage() {
-        WebUI.waitForElementVisible(byId('form-msg'), 5)
+        waitUntilVisible(byId('form-msg'), 5)
         WebUI.verifyElementVisible(byId('form-msg'))
         String msg = WebUI.getText(byId('form-msg'))
         assert msg.contains('Sucesso')
@@ -102,7 +82,7 @@ class AddPantryItemSteps {
 
     @Then('the system should display an error message regarding the missing name')
     def verifyErrorMessage() {
-        WebUI.waitForElementVisible(byId('form-msg'), 5)
+        waitUntilVisible(byId('form-msg'), 5)
         WebUI.verifyElementVisible(byId('form-msg'))
         String msg = WebUI.getText(byId('form-msg'))
         assert msg.contains('nome do produto é obrigatório')

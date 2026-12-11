@@ -1,25 +1,20 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import groovy.json.JsonSlurper
 
-class BatchTransferToPantrySteps {
-    private static final String SHOPPING_LIST_URL = 'http://localhost:8000/shopping-list.html'
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
-    private TestObject byId(String id) {
-        TestObject to = new TestObject(id)
-        to.addProperty('id', ConditionType.EQUALS, id)
-        return to
-    }
+class BatchTransferToPantrySteps {
 
     private void fillTransferRow(int index, String qty, String category, String expiry) {
         TestObject qtyInput = byId("batch-qty-${index}")
@@ -33,25 +28,9 @@ class BatchTransferToPantrySteps {
         )
     }
 
-    @Before('@batch-transfer-to-pantry')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(SHOPPING_LIST_URL)
-        WebUI.executeJavaScript('window.localStorage.clear();', null)
-        WebUI.refresh()
-        WebUI.waitForPageLoad(5)
-    }
-
-    @After('@batch-transfer-to-pantry')
-    void closeBrowser() {
-        try {
-            WebUI.closeBrowser()
-        } catch (Exception ignored) {
-        }
-    }
-
     @Given('the shopping list contains checked items {string} and {string} and unchecked item {string}')
     def seedMixedShoppingList(String checked1, String checked2, String unchecked1) {
+        navigateTo('shopping-list.html')
         String listJson = """
         [
           {"name": "${checked1}", "quantity": 1, "unit": "un", "checked": true},
@@ -64,6 +43,7 @@ class BatchTransferToPantrySteps {
 
     @Given('the shopping list contains only unchecked item {string}')
     def seedUncheckedShoppingList(String unchecked1) {
+        navigateTo('shopping-list.html')
         String listJson = """
         [
           {"name": "${unchecked1}", "quantity": 1, "unit": "un", "checked": false}
@@ -71,28 +51,26 @@ class BatchTransferToPantrySteps {
         """
         WebUI.executeJavaScript("window.localStorage.setItem('smartPantry.shoppingList', arguments[0]);", Arrays.asList(listJson))
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @Given('the pantry inventory is empty')
     def clearPantryInventory() {
         WebUI.executeJavaScript("window.localStorage.setItem('smartPantry_inventory', '[]');", null)
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @When('the user opens batch transfer for checked items')
     def openBatchTransfer() {
         TestObject openBtn = byId('btn-open-batch-transfer')
-        WebUI.waitForElementClickable(openBtn, 10)
+        waitUntilClickable(openBtn, 10)
         WebUI.click(openBtn)
-        WebUI.waitForElementVisible(byId('batch-transfer-section'), 5)
+        waitUntilVisible(byId('batch-transfer-section'), 5)
     }
 
     @When('the user attempts to open batch transfer')
     def attemptOpenBatchTransfer() {
         TestObject openBtn = byId('btn-open-batch-transfer')
-        WebUI.waitForElementClickable(openBtn, 10)
+        waitUntilClickable(openBtn, 10)
         WebUI.click(openBtn)
     }
 
@@ -109,9 +87,10 @@ class BatchTransferToPantrySteps {
     @When('confirms the batch transfer')
     def confirmBatchTransfer() {
         TestObject confirmBtn = byId('btn-confirm-batch-transfer')
-        WebUI.waitForElementClickable(confirmBtn, 5)
+        waitUntilClickable(confirmBtn, 5)
         WebUI.click(confirmBtn)
-        WebUI.waitForElementNotVisible(byId('batch-transfer-section'), 5)
+        assert WebUI.waitForElementNotVisible(byId('batch-transfer-section'), 5) :
+            'The batch transfer section stayed visible after the transfer'
     }
 
     @Then('the pantry inventory should contain {string} with quantity {string}, category {string}, and expiry {string}')
@@ -137,7 +116,7 @@ class BatchTransferToPantrySteps {
     @Then('an alert message should indicate that no items are selected')
     def verifyNoSelectionAlert() {
         TestObject msgObj = byId('shopping-list-msg')
-        WebUI.waitForElementVisible(msgObj, 5)
+        waitUntilVisible(msgObj, 5)
         String text = WebUI.getText(msgObj)
         assert text.length() > 0 : 'Expected an error/warning message when no items are checked'
     }

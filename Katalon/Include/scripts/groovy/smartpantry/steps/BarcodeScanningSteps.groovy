@@ -1,17 +1,13 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.model.FailureHandling
-import com.kms.katalon.core.configuration.RunConfiguration
 
 import com.kms.katalon.core.util.KeywordUtil
 import com.kms.katalon.core.webui.driver.DriverFactory
@@ -24,21 +20,14 @@ import org.openqa.selenium.By
 import org.openqa.selenium.support.ui.ExpectedConditions
 import org.openqa.selenium.support.ui.WebDriverWait
 
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.byTestId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class BarcodeScanningSteps {
-    private static final String BASE_URL = 'http://localhost:8000/scan.html'
     private String inventoryBeforeBarcodeSave
-
-    private TestObject byId(String id) {
-        TestObject to = new TestObject(id)
-        to.addProperty('id', ConditionType.EQUALS, id)
-        return to
-    }
-
-    private TestObject byTestId(String testId) {
-        TestObject field = new TestObject(testId)
-        field.addProperty('css', ConditionType.EQUALS, "[data-testid='${testId}']")
-        return field
-    }
 
     private String readBarcodeInventory() {
         return (String) WebUI.executeJavaScript(
@@ -46,40 +35,22 @@ class BarcodeScanningSteps {
         )
     }
 	
-	@Before('@barcode-scanning')
-	void openCleanBrowser() {
-		RunConfiguration.setWebDriverPreferencesProperty('args', ['--use-fake-ui-for-media-stream'])
-		WebUI.openBrowser('')
-		WebUI.navigateToUrl(BASE_URL)
-		WebUI.executeJavaScript('localStorage.clear();', null)
-		WebUI.refresh()
-		WebUI.maximizeWindow()
-	}
-
-    @After('@barcode-scanning')
-    void closeScannerBrowser() {
-        WebUI.closeBrowser()
-    }
-
     @Given('the user is on the scanner page')
     def userIsOnScannerPage() {
-        RunConfiguration.setWebDriverPreferencesProperty('args', ['--use-fake-ui-for-media-stream'])
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear();', null)
+        navigateTo('scan.html')
         WebUI.maximizeWindow()
 
         TestObject btnFallback = byId('btn-force-fallback')
-        WebUI.waitForElementClickable(btnFallback, 10)
+        waitUntilClickable(btnFallback, 10)
         WebUI.click(btnFallback)
-        WebUI.waitForElementVisible(byId('manualBarcode'), 10)
+        waitUntilVisible(byId('manualBarcode'), 10)
     }
 
     @When('the user scans a known barcode {string}')
     def userScansKnownBarcode(String barcode) {
         WebUI.setText(byId('manualBarcode'), barcode)
         WebUI.click(byId('lookupBarcodeBtn'))
-        WebUI.waitForElementVisible(byId('formContainer'), 10)
+        waitUntilVisible(byId('formContainer'), 10)
 
         WebDriverWait wait = new WebDriverWait(DriverFactory.getWebDriver(), Duration.ofSeconds(15))
         wait.until(ExpectedConditions.not(ExpectedConditions.attributeToBe(
@@ -91,7 +62,7 @@ class BarcodeScanningSteps {
     def userScansUnlistedBarcode(String barcode) {
         WebUI.setText(byId('manualBarcode'), barcode)
         WebUI.click(byId('lookupBarcodeBtn'))
-        WebUI.waitForElementVisible(byId('scanner-msg'), 10)
+        waitUntilVisible(byId('scanner-msg'), 10)
 
         WebDriverWait wait = new WebDriverWait(DriverFactory.getWebDriver(), Duration.ofSeconds(15))
         wait.until(ExpectedConditions.not(ExpectedConditions.attributeToBe(
@@ -165,7 +136,7 @@ class BarcodeScanningSteps {
         WebUI.executeJavaScript(
             "document.getElementById('formContainer').style.display = 'block';", null
         )
-        WebUI.waitForElementVisible(byTestId('input-item-name'), 10)
+        waitUntilVisible(byTestId('input-item-name'), 10)
     }
 
     @When('I manually submit product {string} with barcode {string}')
@@ -185,7 +156,7 @@ class BarcodeScanningSteps {
     @Then('the duplicate barcode error should be displayed')
     def verifyDuplicateBarcodeError() {
         TestObject message = byId('form-msg')
-        WebUI.waitForElementVisible(message, 5)
+        waitUntilVisible(message, 5)
         WebUI.verifyEqual(WebUI.getAttribute(message, 'class'), 'error')
         WebUI.verifyEqual(
             WebUI.getText(message),

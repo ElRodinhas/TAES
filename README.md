@@ -23,7 +23,7 @@ node server.js
 
 The optional `GEMINI_MODEL` setting selects another accessible structured-output model. Confirm free-tier availability in your own Google project. The app does not enable billing or automatically switch models. A missing/invalid key or inaccessible model produces a configuration message. Do not place `.env` or API credentials inside `PWA/`.
 
-Press **Ctrl+C** to stop the app. `node server.js --port 8001` selects another port; Katalon expects 8000. Use this server for recipe generation: a plain static server cannot forward Gemini requests. Other local features and saved recipes remain usable without a configured Gemini key.
+Press **Ctrl+C** to stop the app. `node server.js --port 8001` selects another port. Update `appBaseUrl` in the Katalon execution profile to match. Use this server for recipe generation: a plain static server cannot forward Gemini requests. Other local features and saved recipes remain usable without a configured Gemini key.
 
 ## Project structure
 

@@ -1,43 +1,29 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.model.FailureHandling
 
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class SaveOrganizeRecipesSteps {
-    private static final String BASE_URL = 'http://localhost:8000/saved-recipes.html'
     private static final String COLLECTIONS_KEY = 'smartPantry.collections.v1'
     private static final String RECIPES_KEY = 'smartPantry.generatedRecipes.v1'
 
-    @Before('@save-organize-recipes')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear();', null)
-        WebUI.refresh()
-        WebUI.maximizeWindow()
-        WebUI.waitForPageLoad(5)
-    }
-
-    @After('@save-organize-recipes')
-    void closeBrowserAfterScenario() {
-        WebUI.closeBrowser()
-    }
-
     @Given('the user is on the saved recipes page')
     def userIsOnSavedRecipesPage() {
-        WebUI.waitForPageLoad(5)
+        navigateTo('saved-recipes.html')
+        WebUI.maximizeWindow()
+        waitUntilVisible(byId('saved-title'))
     }
 
     @When('the user creates a collection named {string}')
@@ -48,7 +34,6 @@ class SaveOrganizeRecipesSteps {
             localStorage.setItem('${COLLECTIONS_KEY}', JSON.stringify(collections));
         """, Arrays.asList(name))
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @Then('the collection {string} should appear in the collections list')
@@ -76,7 +61,6 @@ class SaveOrganizeRecipesSteps {
             localStorage.setItem('${RECIPES_KEY}', JSON.stringify(recipes));
         """, Arrays.asList(JsonOutput.toJson(recipe)))
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @When('the user assigns the recipe {string} to the collection {string}')
@@ -95,7 +79,6 @@ class SaveOrganizeRecipesSteps {
             localStorage.setItem('${COLLECTIONS_KEY}', JSON.stringify(collections));
         """, Arrays.asList(recipeTitle, collectionName))
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @Then('the recipe should be saved in the {string} collection')
@@ -120,7 +103,6 @@ class SaveOrganizeRecipesSteps {
             Arrays.asList(collectionName)
         )
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @Then('only recipes in the {string} collection should be displayed')
@@ -141,7 +123,6 @@ class SaveOrganizeRecipesSteps {
     @When('the user reloads the saved recipes page offline')
     def userReloadsSavedRecipesOffline() {
         WebUI.refresh()
-        WebUI.waitForPageLoad(5)
     }
 
     @Then('the saved recipe {string} should be visible in the recipe book')

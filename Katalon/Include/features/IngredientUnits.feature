@@ -1,4 +1,4 @@
-@ingredient-units
+@browser @ingredient-units
 Feature: Explicit units for pantry and shopping-list quantities
   As a user
   I want to choose a unit wherever I enter an ingredient quantity
@@ -7,6 +7,9 @@ Feature: Explicit units for pantry and shopping-list quantities
   # Unit values: un (units), g, kg, ml, l, tsp (teaspoons), tbsp (tablespoons).
   # Existing records without a unit mean un. No automatic unit conversion is required.
   # Spoon labels must distinguish teaspoons from tablespoons in the Portuguese UI.
+
+  Background:
+    Given the units test starts with empty lists and an active household
 
   @create
   Scenario Outline: Add and reload an ingredient with a chosen unit

@@ -1,4 +1,4 @@
-@us-03 @manage-profiles
+@browser @us-03 @manage-profiles
 Feature: Manage profiles in settings
   As a user
   I want to create, edit and delete profiles

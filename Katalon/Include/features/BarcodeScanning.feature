@@ -1,4 +1,4 @@
-@us-07 @barcode-scanning
+@browser @us-07 @barcode-scanning
 Feature: Barcode Scanning and Form Auto-fill
   As a user
   I want to scan a barcode

@@ -1,4 +1,4 @@
-@us-05 @edit-remove-pantry-item
+@browser @us-05 @edit-remove-pantry-item
 Feature: Edit and remove pantry item
   As a user
   I want to edit or delete items

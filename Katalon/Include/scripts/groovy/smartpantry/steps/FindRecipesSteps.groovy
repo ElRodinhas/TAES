@@ -1,14 +1,10 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 import com.kms.katalon.core.model.FailureHandling
 
@@ -22,14 +18,11 @@ import org.openqa.selenium.JavascriptExecutor
 import org.openqa.selenium.support.ui.ExpectedConditions
 import org.openqa.selenium.support.ui.WebDriverWait
 
-class FindRecipesSteps {
-    private static final String BASE_URL = 'http://localhost:8000/recipes.html'
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
-    private TestObject byId(String id) {
-        TestObject to = new TestObject(id)
-        to.addProperty('id', ConditionType.EQUALS, id)
-        return to
-    }
+class FindRecipesSteps {
 
     private void mockRecipesFetch() {
         BrowserTestSupport.mockRecipeSearch([
@@ -39,23 +32,11 @@ class FindRecipesSteps {
         ])
     }
 
-    @Before('@find-recipes')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript('localStorage.clear();', null)
-        WebUI.refresh()
-        WebUI.maximizeWindow()
-    }
-
-    @After('@find-recipes')
-    void closeBrowser() {
-        WebUI.closeBrowser()
-    }
-
     @Given('the user is on the recipes page')
     def userIsOnRecipesPage() {
-        WebUI.waitForElementVisible(byId('btn-fetch-recipes'), 10)
+        navigateTo('recipes.html')
+        WebUI.maximizeWindow()
+        waitUntilVisible(byId('btn-fetch-recipes'), 10)
     }
 
     @Given('the user has products in the pantry')
@@ -69,7 +50,7 @@ class FindRecipesSteps {
         """
         js.executeScript(script)
         mockRecipesFetch()
-        WebUI.waitForElementVisible(byId('btn-fetch-recipes'), 10)
+        waitUntilVisible(byId('btn-fetch-recipes'), 10)
     }
 
     @Given('the user has an empty pantry')
@@ -77,7 +58,7 @@ class FindRecipesSteps {
         JavascriptExecutor js = (JavascriptExecutor) DriverFactory.getWebDriver()
         js.executeScript('window.localStorage.clear();')
         WebUI.refresh()
-        WebUI.waitForElementVisible(byId('btn-fetch-recipes'), 10)
+        waitUntilVisible(byId('btn-fetch-recipes'), 10)
     }
 
     @When('the user clicks the search recipes button')
@@ -113,7 +94,7 @@ class FindRecipesSteps {
 
     @Then('the system should display an empty state message')
     def systemDisplaysEmptyState() {
-        WebUI.waitForElementVisible(byId('recipe-msg'), 10)
+        waitUntilVisible(byId('recipe-msg'), 10)
         String msg = WebUI.getText(byId('recipe-msg'))
         WebUI.verifyMatch(msg, '.*despensa está vazia.*', true)
     }
@@ -134,7 +115,7 @@ class FindRecipesSteps {
         """
         js.executeScript(script)
         mockRecipesFetch()
-        WebUI.waitForElementVisible(byId('btn-fetch-recipes'), 10)
+        waitUntilVisible(byId('btn-fetch-recipes'), 10)
     }
 
     @Then('the first recipe card should show the expiry warning')

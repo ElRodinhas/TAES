@@ -1,4 +1,4 @@
-@us-25 @window-switching-menu
+@browser @us-25 @window-switching-menu
 Feature: US-25 Window switching menu
   As a user
   I want to open a menu with all the windows

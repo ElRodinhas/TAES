@@ -1,66 +1,24 @@
-import static com.kms.katalon.core.checkpoint.CheckpointFactory.findCheckpoint
-import static com.kms.katalon.core.testcase.TestCaseFactory.findTestCase
-import static com.kms.katalon.core.testdata.TestDataFactory.findTestData
-import static com.kms.katalon.core.testobject.ObjectRepository.findTestObject
-
-import com.kms.katalon.core.checkpoint.Checkpoint as Checkpoint
-import com.kms.katalon.core.checkpoint.CheckpointFactory as CheckpointFactory
-import com.kms.katalon.core.model.FailureHandling as FailureHandling
-import com.kms.katalon.core.testcase.TestCase as TestCase
-import com.kms.katalon.core.testcase.TestCaseFactory as TestCaseFactory
-import com.kms.katalon.core.testdata.TestData as TestData
-import com.kms.katalon.core.testdata.TestDataFactory as TestDataFactory
-import com.kms.katalon.core.testobject.ObjectRepository as ObjectRepository
-import com.kms.katalon.core.testobject.TestObject as TestObject
-
-import com.kms.katalon.core.webservice.keyword.WSBuiltInKeywords as WS
-import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.mobile.keyword.MobileBuiltInKeywords as Mobile
-
-import internal.GlobalVariable as GlobalVariable
-
 import com.kms.katalon.core.annotation.SetUp
-import com.kms.katalon.core.annotation.SetupTestCase
-import com.kms.katalon.core.annotation.TearDown
-import com.kms.katalon.core.annotation.TearDownTestCase
+import com.kms.katalon.core.configuration.RunConfiguration
+import groovy.io.FileType
+import groovy.xml.XmlSlurper
 
-/**
- * Some methods below are samples for using SetUp/TearDown in a test suite.
- */
+@SetUp
+void checkSuiteCoverage() {
+    File project = new File(RunConfiguration.getProjectDir())
+    def suite = new XmlSlurper().parse(new File(project, 'Test Suites/Regression_Suite_All.ts'))
+    Set<String> enabled = suite.testCaseLink.findAll { it.isRun.text() == 'true' }
+        .collect { it.testCaseId.text() } as Set
 
-/**
- * Setup test suite environment.
- */
-@SetUp(skipped = true) // Please change skipped to be false to activate this method.
-def setUp() {
-	// Put your code here.
+    Set<String> registered = []
+    new File(project, 'Test Cases').eachFileRecurse(FileType.FILES) { file ->
+        if (file.name.endsWith('.tc')) {
+            String id = project.toPath().relativize(file.toPath()).toString()
+            registered.add(id.replace('\\', '/').replaceFirst(/\.tc$/, ''))
+        }
+    }
+
+    assert enabled == registered :
+        "Regression_Suite_All is out of sync. Missing or disabled: ${(registered - enabled).sort()}. " +
+        "Unknown test cases: ${(enabled - registered).sort()}."
 }
-
-/**
- * Clean test suites environment.
- */
-@TearDown(skipped = true) // Please change skipped to be false to activate this method.
-def tearDown() {
-	// Put your code here.
-}
-
-/**
- * Run before each test case starts.
- */
-@SetupTestCase(skipped = true) // Please change skipped to be false to activate this method.
-def setupTestCase() {
-	// Put your code here.
-}
-
-/**
- * Run after each test case ends.
- */
-@TearDownTestCase(skipped = true) // Please change skipped to be false to activate this method.
-def tearDownTestCase() {
-	// Put your code here.
-}
-
-/**
- * References:
- * Groovy tutorial page: http://docs.groovy-lang.org/next/html/documentation/
- */

@@ -1,4 +1,4 @@
-@us-20 @export-application-state
+@browser @us-20 @export-application-state
 Feature: Export the saved application state
   As a user
   I want a structured JSON backup of my saved application data

@@ -1,4 +1,4 @@
-@us-21 @import-application-state
+@browser @us-21 @import-application-state
 Feature: Restore an exported application backup
   As a user
   I want to import my exported JSON file

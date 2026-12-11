@@ -1,4 +1,4 @@
-@us-09 @find-recipes
+@browser @us-09 @find-recipes
 Feature: Recipe Discovery from Pantry
   As a user
   I want to see recipes based on my pantry stock
