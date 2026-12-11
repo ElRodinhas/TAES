@@ -20,14 +20,14 @@ const MIME = {
   '.ico': 'image/x-icon'
 };
 
-function reply(response, status, body) {
+function reply(response, status, body, headOnly = false) {
   const raw = Buffer.from(JSON.stringify(body));
   response.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'Content-Length': raw.length
   });
-  response.end(raw);
+  response.end(headOnly ? undefined : raw);
 }
 
 function isPrivatePath(root, target) {
@@ -91,7 +91,7 @@ async function serveStaticFile(request, response, root, pathname) {
   }
 }
 
-function createRequestHandler({ generate = generateRecipe, root = DEFAULT_PWA_ROOT } = {}) {
+function createRequestHandler({ generate = generateRecipe, root = DEFAULT_PWA_ROOT, env = process.env } = {}) {
   return async (request, response) => {
     try {
       let pathname;
@@ -114,6 +114,11 @@ function createRequestHandler({ generate = generateRecipe, root = DEFAULT_PWA_RO
 
       if (!['GET', 'HEAD'].includes(request.method)) {
         return reply(response, 405, { error: 'METHOD' });
+      }
+
+      if (pathname === '/api/config') {
+        // Discovery runs in the browser; expose only its configured key.
+        return reply(response, 200, { spoonacularKey: env.SPOONACULAR_API_KEY || '' }, request.method === 'HEAD');
       }
 
       return await serveStaticFile(request, response, root, pathname);

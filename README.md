@@ -201,7 +201,7 @@ Anyone with the temporary link can reach the app while the connection is running
 - `PWA/js/backup/`: application-state import and export (`import-export.js`).
 - `PWA/js/shared/`: navigation, date and ingredient-unit helpers used across features.
 - `PWA/tests/`: Node tests and the explicitly invoked live recipe experiment.
-- `server.js`: serves only `PWA/` and forwards `/api/generate-recipe` to Gemini. The root `.env` stays private, and hidden files and escaping symlinks are rejected for GET/HEAD.
+- `server.js`: serves only `PWA/`, provides the browser's Spoonacular key through `/api/config`, and forwards `/api/generate-recipe` to Gemini. The root `.env` stays private, and hidden files and escaping symlinks are rejected for GET/HEAD.
 - `server/`: HTTP handling, Gemini integration, validation and shared server constants.
 - `Katalon/`: Gherkin acceptance scenarios, Groovy steps and browser runners.
 
