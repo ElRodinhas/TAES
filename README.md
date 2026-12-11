@@ -79,6 +79,9 @@ The result should start with `v22.` or a higher major version, such as `v24.`. I
 
 The **main project folder** is the folder containing this README, `server.js`, and `package.json`.
 
+If you haven't already you can get the project folder by running
+```git clone https://github.com/ElRodinhas/TAES.git```
+
 Use the instructions for your operating system. Replace the username and folder location in the examples with the actual location of your project. The command `cd` means “change folder”; quotation marks allow folder names to contain spaces.
 
 #### Windows
