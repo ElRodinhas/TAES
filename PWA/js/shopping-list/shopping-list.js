@@ -74,19 +74,27 @@ function renderShoppingList() {
                     <strong data-testid="ingredient-amount">${escapeHtml(item.quantity)} ${escapeHtml(ShoppingUnits.label(item.unit))}</strong> - ${escapeHtml(item.name)}
                 </span>
             </label>
-            <div>
-                    <button class="btn-edit" onclick="openEditMode(${index})" style="margin-right: 5px; cursor: pointer;">Editar</button>
-                    <button class="btn-delete" onclick="removeItem(${index})" style="color: red; cursor: pointer;">Remover</button>
-                </div>
+            <div class="shopping-item-actions">
+                <button type="button" class="btn-edit button button-secondary button-small" onclick="openEditMode(${index})">Editar</button>
+                <button type="button" class="btn-delete button button-danger button-small" onclick="removeItem(${index})">Remover</button>
+            </div>
             <!-- Modo de Edição (Oculto por defeito) -->
             <div id="edit-mode-${index}" style="display: none; width: 100%; margin-top: 10px;">
-                <input type="text" id="edit-item-name-${index}" aria-label="Nome do item" value="${escapeHtml(item.name)}" style="padding: 5px; margin-right: 5px;">
-                <input type="number" id="edit-item-qty-${index}" aria-label="Quantidade" value="${escapeHtml(item.quantity)}" min="0" step="any" required style="width: 100px; padding: 5px; margin-right: 5px;">
-                <label>Unidade:
-                    <select id="edit-item-unit-${index}">${ShoppingUnits.options(item.unit)}</select>
-                </label>
-                <button id="btn-save-edit-${index}" onclick="saveEdit(${index})" style="cursor: pointer;">Gravar</button>
-                <button onclick="closeEditMode(${index})" style="cursor: pointer;">Cancelar</button>
+                <div class="ingredient-entry">
+                    <label>Nome do item
+                        <input type="text" id="edit-item-name-${index}" aria-label="Nome do item" value="${escapeHtml(item.name)}">
+                    </label>
+                    <label>Quantidade
+                        <input type="number" id="edit-item-qty-${index}" aria-label="Quantidade" value="${escapeHtml(item.quantity)}" min="0" step="any" required>
+                    </label>
+                    <label>Unidade
+                        <select id="edit-item-unit-${index}">${ShoppingUnits.options(item.unit)}</select>
+                    </label>
+                </div>
+                <div class="shopping-item-actions">
+                    <button type="button" id="btn-save-edit-${index}" class="button button-primary button-small" onclick="saveEdit(${index})">Gravar</button>
+                    <button type="button" class="button button-secondary button-small" onclick="closeEditMode(${index})">Cancelar</button>
+                </div>
             </div>
         `;
         container.appendChild(li);
