@@ -4,4 +4,9 @@
    <name>default</name>
    <tag></tag>
    <defaultProfile>true</defaultProfile>
+   <GlobalVariableEntity>
+      <description>Base URL of the Smart Pantry test server</description>
+      <initValue>'http://localhost:8000/'</initValue>
+      <name>appBaseUrl</name>
+   </GlobalVariableEntity>
 </GlobalVariableEntities>

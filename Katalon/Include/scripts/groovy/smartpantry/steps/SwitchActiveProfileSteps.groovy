@@ -1,16 +1,18 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
-import groovy.json.JsonOutput
-import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
-class SwitchProfileSteps {
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+
+import groovy.json.JsonOutput
+
+import static smartpantry.steps.BrowserTestSupport.byTestId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
+class SwitchActiveProfileSteps {
     private static final String KEY = 'smartPantry.households.v1'
     private Map originalData
     private String originalProfiles
@@ -18,25 +20,6 @@ class SwitchProfileSteps {
         [id: 'family', name: 'Family', servings: 4, lifestyle: 'omnivore', allergies: [], excludedIngredients: []],
         [id: 'guests', name: 'Guests', servings: 2, lifestyle: 'vegan', allergies: ['Peanuts'], excludedIngredients: ['mushrooms']]
     ]
-
-    private TestObject byTestId(String id) {
-        TestObject object = new TestObject(id)
-        object.addProperty('css', ConditionType.EQUALS, "[data-testid='${id}']")
-        return object
-    }
-
-    @Before('@switch-active-profile')
-    void openBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl('http://localhost:8000/')
-        // Only this dedicated local test origin is reset.
-        WebUI.executeJavaScript('localStorage.clear()', null)
-    }
-
-    @After('@switch-active-profile')
-    void closeBrowser() {
-        WebUI.closeBrowser()
-    }
 
     private void seedProfiles(List households) {
         String state = JsonOutput.toJson([version: 1, households: households, activeHouseholdId: households ? 'family' : null])
@@ -46,24 +29,27 @@ class SwitchProfileSteps {
 
     @Given('the profile dashboard has two saved profiles and shared device data')
     void twoProfiles() {
+        navigateTo()
         // The sentinel is unrelated data, not an invented shopping-list schema.
         WebUI.executeJavaScript("localStorage.setItem('smartPantry_inventory', '[{\"id\":\"rice\",\"name\":\"Rice\",\"quantity\":2}]'); localStorage.setItem('test.shared-data', 'preserve me');", null)
         seedProfiles(profiles)
         originalData = (Map) WebUI.executeJavaScript("return Object.fromEntries(Object.entries(localStorage).filter(([key]) => key !== arguments[0]))", [KEY])
         originalProfiles = (String) WebUI.executeJavaScript('return JSON.stringify(JSON.parse(localStorage.getItem(arguments[0])).households)', [KEY])
-        WebUI.waitForElementVisible(byTestId('profile-switcher'), 10)
+        waitUntilVisible(byTestId('profile-switcher'), 10)
     }
 
     @Given('the profile dashboard has no saved profiles')
     void noProfiles() {
+        navigateTo()
         WebUI.refresh()
-        WebUI.waitForElementVisible(byTestId('onboarding-screen'), 10)
+        waitUntilVisible(byTestId('onboarding-screen'), 10)
     }
 
     @Given('the profile dashboard has only one saved profile')
     void oneProfile() {
+        navigateTo()
         seedProfiles([profiles[0]])
-        WebUI.waitForElementVisible(byTestId('profile-switcher'), 10)
+        waitUntilVisible(byTestId('profile-switcher'), 10)
     }
 
     @Given('profile switching cannot write to device storage')
@@ -78,7 +64,7 @@ class SwitchProfileSteps {
 
     @Then('the dashboard header and active card show {string}')
     void verifyProfile(String name) {
-        WebUI.waitForElementVisible(byTestId('profile-switcher'), 10)
+        waitUntilVisible(byTestId('profile-switcher'), 10)
         WebUI.verifyOptionSelectedByLabel(byTestId('active-profile'), name, false, 10)
         WebUI.verifyElementText(byTestId('active-household-name'), name)
     }
@@ -109,16 +95,17 @@ class SwitchProfileSteps {
     void verifyOneOption() {
         assert WebUI.executeJavaScript('return document.getElementById("active-profile").options.length', null) == 1
     }
+
     @When('I visit the {string} app page')
     void visitPage(String page) {
         assert page in ['index.html', 'pantry.html', 'scan.html']
-        WebUI.navigateToUrl('http://localhost:8000/' + page)
-        WebUI.waitForElementVisible(byTestId('profile-switcher'), 10)
+        navigateTo(page)
+        waitUntilVisible(byTestId('profile-switcher'), 10)
     }
 
     @Then('the page header shows profile {string}')
     void verifyPageHeader(String name) {
-        WebUI.waitForElementVisible(byTestId('profile-switcher'), 10)
+        waitUntilVisible(byTestId('profile-switcher'), 10)
         WebUI.verifyOptionSelectedByLabel(byTestId('active-profile'), name, false, 10)
     }
 }

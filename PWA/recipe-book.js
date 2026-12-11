@@ -407,6 +407,7 @@
 
     collections.forEach(col => {
       const wrapper = element('div');
+      wrapper.dataset.collectionId = col.id;
       wrapper.style.display = 'inline-flex';
       wrapper.style.alignItems = 'center';
       wrapper.style.backgroundColor = '#f7f9f7';
@@ -431,6 +432,7 @@
       const btn = element('button', col.name);
       btn.className = 'collection-btn-text';
       btn.dataset.collectionName = col.name;
+      btn.setAttribute('aria-pressed', String(isActive));
       btn.style.background = 'transparent';
       btn.style.border = 'none';
       btn.style.cursor = 'pointer';

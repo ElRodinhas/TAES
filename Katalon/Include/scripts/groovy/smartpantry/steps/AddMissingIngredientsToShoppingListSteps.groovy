@@ -1,105 +1,100 @@
 package smartpantry.steps
 
-import com.kms.katalon.core.testobject.ConditionType
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.model.FailureHandling
-import com.kms.katalon.core.util.KeywordUtil
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import com.kms.katalon.core.testobject.TestObject
+
+import com.kms.katalon.core.model.FailureHandling
+
+import static smartpantry.steps.BrowserTestSupport.byCss
+import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class AddMissingIngredientsToShoppingListSteps {
 
-    String baseUrl = "http://localhost:8000/recipes.html"
-    String shoppingListUrl = "http://localhost:8000/shopping-list.html"
-
-    // ---------------------------------------------------------
-    // BACKGROUND STEPS
-    // ---------------------------------------------------------
-
-    @Given("I am on the recipes page")
+    @Given('I am on the recipes page')
     def iAmOnTheRecipesPage() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(baseUrl)
+        navigateTo('recipes.html')
+        waitUntilVisible(byId('btn-fetch-recipes'), 10)
     }
 
-    @Given("my pantry has the ingredient {string}")
+    @Given('my pantry has the ingredient {string}')
     def myPantryHasIngredient(String ingredientName) {
-        String js = "localStorage.setItem('smartPantry_inventory', JSON.stringify([{name: '${ingredientName}', quantity: 1, expiry: '2027-12-31'}]));"
-        WebUI.executeJavaScript(js, null)
+        String js = "localStorage.setItem('smartPantry_inventory', JSON.stringify([{name: arguments[0], quantity: 1, expiry: '2027-12-31'}]));"
+        WebUI.executeJavaScript(js, Arrays.asList(ingredientName))
         WebUI.refresh()
     }
 
-    @Given("my shopping list is empty")
+    @Given('my shopping list is empty')
     def myShoppingListIsEmpty() {
-        String js = "localStorage.setItem('smartPantry.shoppingList', JSON.stringify([]));"
-        WebUI.executeJavaScript(js, null)
+        WebUI.executeJavaScript("localStorage.setItem('smartPantry.shoppingList', JSON.stringify([]));", null)
         WebUI.refresh()
     }
 
-    // ---------------------------------------------------------
-    // SCENARIO STEPS
-    // ---------------------------------------------------------
-
-    @When("I click on {string}")
+    @When('I click on {string}')
     def iClickOn(String buttonText) {
-        TestObject btn = new TestObject()
-        btn.addProperty("xpath", ConditionType.EQUALS, "//button[contains(text(), '${buttonText}')]")
-        WebUI.waitForElementClickable(btn, 10)
-        WebUI.click(btn)
-        WebUI.delay(3) 
+        BrowserTestSupport.mockRecipeSearch([
+            [id: 1101, title: 'Tomato with onion', image: './icons/icon-192.png',
+                usedIngredients: [[name: 'Tomato']], missedIngredients: [
+                    [name: 'Onion', amount: 1, unit: 'un'],
+                    [name: 'Tomato', amount: 1, unit: 'un']
+                ]]
+        ])
+        TestObject search = byId('btn-fetch-recipes')
+        waitUntilClickable(search, 10)
+        assert WebUI.getText(search).contains(buttonText)
+        WebUI.click(search)
+        waitUntilVisible(byCss('#recipes-list article.household-card'), 10)
+        WebUI.verifyElementText(byId('recipe-count'), '1')
     }
 
-    @When("I click on {string} on the first recipe")
+    @When('I click on {string} on the first recipe')
     def iClickOnAddMissingFirstRecipe(String buttonText) {
-        TestObject btn = new TestObject()
-        btn.addProperty("xpath", ConditionType.EQUALS, "(//button[contains(text(), '${buttonText}')])[1]")
-        WebUI.waitForElementClickable(btn, 10)
-        WebUI.click(btn)
+        clickAddMissing('#recipes-list article.household-card:first-child', buttonText)
     }
 
-    @When("I click on {string} on a recipe that uses {string}")
+    @When('I click on {string} on a recipe that uses {string}')
     def iClickOnAddMissingRecipeWithIngredient(String buttonText, String ingredient) {
-        TestObject btn = new TestObject()
-        String ingredientLower = ingredient.toLowerCase()
-        String xpath = "//article[contains(translate(., 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz'), '${ingredientLower}')]//button[contains(text(), '${buttonText}')]"
-        btn.addProperty("xpath", ConditionType.EQUALS, xpath)
-        WebUI.waitForElementClickable(btn, 15)
-        WebUI.click(btn)
+        int index = ((Number) WebUI.executeJavaScript('''
+            return Array.from(document.querySelectorAll('#recipes-list article.household-card'))
+                .findIndex(card => card.textContent.toLowerCase().includes(arguments[0].toLowerCase()));
+        ''', [ingredient])).intValue()
+        assert index >= 0 : "Could not find a recipe using '${ingredient}'"
+        clickAddMissing("#recipes-list article:nth-child(${index + 1})", buttonText)
     }
 
-    @Then("I accept the confirmation alert")
+    private void clickAddMissing(String cardSelector, String buttonText) {
+        TestObject button = byCss(cardSelector + ' [data-testid="add-missing-ingredients"]')
+        assert WebUI.waitForElementClickable(button, 10) : "Missing add-ingredients button on ${cardSelector}"
+        assert WebUI.getText(button).contains(buttonText)
+        // WebUI returns control with the native alert open for the next step.
+        WebUI.click(button)
+    }
+
+    @Then('I accept the confirmation alert')
     def iAcceptTheConfirmationAlert() {
-        WebUI.delay(1)
         WebUI.waitForAlert(5)
         WebUI.acceptAlert()
-        WebUI.delay(1) 
     }
 
-    @Then("I navigate to the shopping list page")
+    @Then('I navigate to the shopping list page')
     def iNavigateToTheShoppingListPage() {
-        WebUI.navigateToUrl(shoppingListUrl)
-        WebUI.delay(2)
+        navigateTo('shopping-list.html')
     }
 
-    @Then("I should see the ingredient {string} in the shopping list")
-    def iShouldSeeIngredient(String ingredient) {
-        WebUI.verifyTextPresent(ingredient, false, FailureHandling.STOP_ON_FAILURE)
-        WebUI.closeBrowser()
-    }
-
-    @Then("I should NOT see the ingredient {string} in the shopping list")
+    @Then('I should NOT see the ingredient {string} in the shopping list')
     def iShouldNotSeeIngredient(String ingredient) {
         WebUI.verifyTextNotPresent(ingredient, false, FailureHandling.STOP_ON_FAILURE)
-        WebUI.closeBrowser()
     }
 
-    @Then("the shopping list should not be empty")
+    @Then('the shopping list should not be empty')
     def theShoppingListShouldNotBeEmpty() {
-        TestObject listItem = new TestObject()
-        listItem.addProperty("xpath", ConditionType.EQUALS, "//ul[@id='shopping-list-container']//li")
-        WebUI.verifyElementPresent(listItem, 5, FailureHandling.STOP_ON_FAILURE)
-        WebUI.closeBrowser()
+        waitUntilVisible(byCss('#shopping-list-container li'), 5)
+        WebUI.verifyElementPresent(byCss('#shopping-list-container li'), 5, FailureHandling.STOP_ON_FAILURE)
     }
 }
