@@ -8,16 +8,16 @@ import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import com.kms.katalon.core.testobject.TestObject
 
 /** Browser tests stub the recipe endpoint; live API checks are in PWA/tests/recipe-api.spike.js. */
-import static smartpantry.steps.BrowserTestSupport.byId
+import static smartpantry.steps.BrowserTestSupport.byTestId
 import static smartpantry.steps.BrowserTestSupport.navigateTo
 import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
 class GenerateRecipesSteps {
     private void openNavigationMenu() {
-        TestObject toggle = byId('navigation-toggle')
+        TestObject toggle = byTestId('navigation-toggle')
         waitUntilVisible(toggle, 10)
         if (WebUI.getAttribute(toggle, 'aria-expanded') != 'true') WebUI.click(toggle)
-        waitUntilVisible(byId('navigation-menu'), 10)
+        waitUntilVisible(byTestId('navigation-menu'), 10)
     }
 
     @Given('the generator has an active vegan profile for 2 portions and pantry tomatoes')
@@ -31,8 +31,8 @@ class GenerateRecipesSteps {
             localStorage.removeItem('smartPantry.generatedRecipes.v1');
         ''', null)
         WebUI.refresh()
-        waitUntilVisible(byId('generate-recipe'), 10)
-        WebUI.verifyElementAttributeValue(byId('generation-servings'), 'value', '2', 5)
+        waitUntilVisible(byTestId('generate-recipe'), 10)
+        WebUI.verifyElementAttributeValue(byTestId('generation-servings'), 'value', '2', 5)
     }
 
     private void mockService(String mode) {
@@ -89,17 +89,17 @@ class GenerateRecipesSteps {
 
     @When('I select pantry tomatoes and enter leftover rice')
     void enterIngredients() {
-        WebUI.check(byId('generation-pantry-0'))
-        WebUI.setText(byId('leftover-name'), 'arroz cozido')
-        WebUI.setText(byId('leftover-amount'), '200 g')
-        WebUI.click(byId('add-leftover'))
+        WebUI.check(byTestId('generation-pantry-0'))
+        WebUI.setText(byTestId('leftover-name'), 'arroz cozido')
+        WebUI.setText(byTestId('leftover-amount'), '200 g')
+        WebUI.click(byTestId('add-leftover'))
     }
 
     @When('I request a recipe for {int} portions')
     void generateRecipe(int servings) {
-        WebUI.setText(byId('generation-servings'), servings.toString())
-        WebUI.click(byId('generate-recipe'))
-        WebUI.verifyElementAttributeValue(byId('generate-form'), 'aria-busy', 'false', 10)
+        WebUI.setText(byTestId('generation-servings'), servings.toString())
+        WebUI.click(byTestId('generate-recipe'))
+        WebUI.verifyElementAttributeValue(byTestId('generate-form'), 'aria-busy', 'false', 10)
     }
 
     @Then('the generation request includes both ingredients and the profile restrictions')
@@ -115,8 +115,8 @@ class GenerateRecipesSteps {
 
     @Then('a Portuguese recipe shows times, {int} portions, measurements and numbered steps')
     void verifyRecipe(int servings) {
-        waitUntilVisible(byId('save-generated-recipe'), 10)
-        String content = WebUI.getText(byId('generated-recipe'))
+        waitUntilVisible(byTestId('save-generated-recipe'), 10)
+        String content = WebUI.getText(byTestId('generated-recipe'))
         for (String expected : ['Arroz de tomate', servings + ' porções', 'Preparação: 5 min', 'Cozedura: 10 min', 'Total: 15 min', '100 g de tomate']) {
             WebUI.verifyEqual(content.contains(expected), true)
         }
@@ -124,27 +124,27 @@ class GenerateRecipesSteps {
     }
 
     @When('I save the generated recipe')
-    void saveRecipe() { WebUI.click(byId('save-generated-recipe')) }
+    void saveRecipe() { WebUI.click(byTestId('save-generated-recipe')) }
 
     @When('I save the generated recipe and reload')
     void saveAndReload() {
         saveRecipe()
         WebUI.refresh()
         openNavigationMenu()
-        WebUI.verifyEqual(WebUI.getText(byId('saved-recipes-link')), 'Receitas Guardadas (1)')
+        WebUI.verifyEqual(WebUI.getText(byTestId('saved-recipes-link')), 'Receitas Guardadas (1)')
         WebUI.verifyEqual(WebUI.executeJavaScript("return document.getElementById('saved-recipes') === null", null), true)
     }
 
     @When('I open the saved recipes page')
     void openSavedPage() {
         openNavigationMenu()
-        WebUI.click(byId('saved-recipes-link'))
-        waitUntilVisible(byId('saved-search'), 10)
+        WebUI.click(byTestId('saved-recipes-link'))
+        waitUntilVisible(byTestId('saved-search'), 10)
     }
 
     @Then('the saved recipe is still available without contacting the recipe service')
     void verifySaved() {
-        WebUI.verifyEqual(WebUI.getText(byId('saved-recipes')).contains('Arroz de tomate'), true)
+        WebUI.verifyEqual(WebUI.getText(byTestId('saved-recipes')).contains('Arroz de tomate'), true)
         WebUI.verifyEqual(WebUI.executeJavaScript('''
             return performance.getEntriesByType('resource').filter(entry =>
                 new URL(entry.name).pathname.includes('/api/generate-recipe')).length;
@@ -169,67 +169,67 @@ class GenerateRecipesSteps {
             const cards = [...document.querySelectorAll('[data-testid="saved-recipe"]')];
             return cards.length === 3 && cards.every(card => card.tagName === 'DETAILS' && !card.open);
         ''', null), true)
-        WebUI.verifyElementNotVisible(byId('saved-recipe-details'))
+        WebUI.verifyElementNotVisible(byTestId('saved-recipe-details'))
     }
 
     @When('I search saved recipes for {string}')
-    void searchSavedRecipes(String query) { WebUI.setText(byId('saved-search'), query) }
+    void searchSavedRecipes(String query) { WebUI.setText(byTestId('saved-search'), query) }
 
     @Then('only the saved recipe {string} is listed')
     void verifySearch(String title) {
         WebUI.verifyEqual(WebUI.executeJavaScript("return document.querySelectorAll('[data-testid=\"saved-recipe\"]').length", null), 1)
-        WebUI.verifyEqual(WebUI.getText(byId('saved-recipe-summary')).contains(title), true)
+        WebUI.verifyEqual(WebUI.getText(byTestId('saved-recipe-summary')).contains(title), true)
     }
 
     @When('I expand the saved recipe')
-    void expandSavedRecipe() { WebUI.click(byId('saved-recipe-summary')) }
+    void expandSavedRecipe() { WebUI.click(byTestId('saved-recipe-summary')) }
 
     @Then('the saved ingredients and numbered instructions are visible')
     void verifyExpandedRecipe() {
-        WebUI.verifyElementVisible(byId('saved-recipe-details'))
-        WebUI.verifyEqual(WebUI.getText(byId('saved-recipe-details')).contains('200 g de tomate'), true)
+        WebUI.verifyElementVisible(byTestId('saved-recipe-details'))
+        WebUI.verifyEqual(WebUI.getText(byTestId('saved-recipe-details')).contains('200 g de tomate'), true)
         WebUI.verifyEqual(WebUI.executeJavaScript("return document.querySelectorAll('#saved-recipes ol li').length", null), 2)
     }
 
     @Then('an empty saved recipes message is visible')
     void verifySavedEmpty() {
-        WebUI.verifyEqual(WebUI.getText(byId('saved-recipes')).contains('Ainda não guardaste receitas'), true)
+        WebUI.verifyEqual(WebUI.getText(byTestId('saved-recipes')).contains('Ainda não guardaste receitas'), true)
     }
 
     @Then('a no matching saved recipes message is visible')
     void verifyNoSavedMatches() {
-        WebUI.verifyEqual(WebUI.getText(byId('saved-recipes')).contains('Não foram encontradas receitas'), true)
+        WebUI.verifyEqual(WebUI.getText(byTestId('saved-recipes')).contains('Não foram encontradas receitas'), true)
     }
 
     @Then('the generator asks permission to suggest missing ingredients')
     void verifyConsent() {
-        waitUntilVisible(byId('missing-consent'), 10)
+        waitUntilVisible(byTestId('missing-consent'), 10)
         WebUI.verifyEqual(WebUI.executeJavaScript('return window.__generationCalls.length', null), 1)
-        WebUI.verifyEqual(WebUI.getText(byId('generated-recipe')), '')
+        WebUI.verifyEqual(WebUI.getText(byTestId('generated-recipe')), '')
     }
 
     @When('I allow missing ingredients')
-    void allowMissing() { WebUI.click(byId('allow-missing')) }
+    void allowMissing() { WebUI.click(byTestId('allow-missing')) }
 
     @Then('the recipe marks the missing ingredients')
     void verifyMissing() {
-        waitUntilVisible(byId('save-generated-recipe'), 10)
-        WebUI.verifyEqual(WebUI.getText(byId('generated-recipe')).contains('azeite — Em falta'), true)
+        waitUntilVisible(byTestId('save-generated-recipe'), 10)
+        WebUI.verifyEqual(WebUI.getText(byTestId('generated-recipe')).contains('azeite — Em falta'), true)
         WebUI.verifyEqual(WebUI.executeJavaScript('return window.__generationCalls[1].allowMissing', null), true)
     }
 
     @Then('the generator shows an error and preserves my ingredients')
     void verifyFailure() {
-        WebUI.verifyNotEqual(WebUI.getText(byId('generation-message')), '')
-        WebUI.verifyElementChecked(byId('generation-pantry-0'), 5)
-        WebUI.verifyEqual(WebUI.getText(byId('leftover-list')).contains('arroz cozido'), true)
-        WebUI.verifyEqual(WebUI.getText(byId('generated-recipe')), '')
-        WebUI.verifyElementClickable(byId('generate-recipe'))
+        WebUI.verifyNotEqual(WebUI.getText(byTestId('generation-message')), '')
+        WebUI.verifyElementChecked(byTestId('generation-pantry-0'), 5)
+        WebUI.verifyEqual(WebUI.getText(byTestId('leftover-list')).contains('arroz cozido'), true)
+        WebUI.verifyEqual(WebUI.getText(byTestId('generated-recipe')), '')
+        WebUI.verifyElementClickable(byTestId('generate-recipe'))
     }
 
     @Then('the generator shows an error without calling the service')
     void verifyNoCall() {
-        WebUI.verifyNotEqual(WebUI.getText(byId('generation-message')), '')
+        WebUI.verifyNotEqual(WebUI.getText(byTestId('generation-message')), '')
         WebUI.verifyEqual(WebUI.executeJavaScript('return window.__generationCalls.length', null), 0)
     }
 
@@ -246,7 +246,7 @@ class GenerateRecipesSteps {
 
     @Then('the generator reports that the recipe could not be saved')
     void verifyStorageError() {
-        WebUI.verifyEqual(WebUI.getText(byId('generation-message')).contains('Não foi possível guardar'), true)
+        WebUI.verifyEqual(WebUI.getText(byTestId('generation-message')).contains('Não foi possível guardar'), true)
         WebUI.verifyEqual(WebUI.executeJavaScript("return localStorage.getItem('smartPantry.generatedRecipes.v1')", null), null)
     }
 }

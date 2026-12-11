@@ -5,6 +5,7 @@ Feature: Barcode Scanning and Form Auto-fill
   So that the item form is filled automatically
 
   Background:
+    # Manual entry may already be visible when camera startup fails automatically.
     Given the user is on the scanner page
 
   @AC1

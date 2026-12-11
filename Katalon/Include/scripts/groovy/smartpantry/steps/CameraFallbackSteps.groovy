@@ -21,26 +21,22 @@ import org.openqa.selenium.support.ui.WebDriverWait
 import static smartpantry.steps.BrowserTestSupport.byId
 import static smartpantry.steps.BrowserTestSupport.navigateTo
 import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+import static smartpantry.steps.BrowserTestSupport.activateScannerFallback
 
 class CameraFallbackSteps {
 
     @Given('the user opens the camera fallback scanner page')
     def userOpensScannerPage() {
         navigateTo('scan.html')
-        waitUntilVisible(byId('camera-container'))
+        // This marker can have zero height after its camera child is hidden.
+        // The next step checks the visible fallback controls instead.
+        assert WebUI.waitForElementPresent(byId('scanner-screen'), 10) :
+            'Expected the scanner page marker to exist'
     }
 
     @When('the user forces the fallback mode')
     def userForcesFallbackMode() {
-        TestObject btnFallback = byId('btn-force-fallback')
-
-        if (WebUI.verifyElementVisible(btnFallback, FailureHandling.OPTIONAL)) {
-            WebUI.click(btnFallback)
-        } else {
-            KeywordUtil.logInfo('Fallback button not visible; camera failed automatically and activated fallback.')
-        }
-
-        waitUntilVisible(byId('fallback-container'), 5)
+        activateScannerFallback()
     }
 
     @Then('the camera area should be hidden')

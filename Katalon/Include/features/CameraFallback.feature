@@ -5,6 +5,7 @@ Feature: Camera Fallback Options
   So that I can still add items to my pantry
 
   Background:
+    # The page marker must exist; visible fallback controls are checked in the following steps.
     Given the user opens the camera fallback scanner page
 
   @AC1
@@ -13,7 +14,7 @@ Feature: Camera Fallback Options
     Then the camera area should be hidden
     And the fallback area should be visible
     And the upload and manual options should be displayed
-    
+
   @AC2
   Scenario: Add item through image upload
     When the user forces the fallback mode
@@ -26,4 +27,4 @@ Feature: Camera Fallback Options
     And the user enters a valid barcode manually "5449000000996"
     Then the item form should be auto-filled with product details
 
-  
+

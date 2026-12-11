@@ -23,7 +23,7 @@ import org.openqa.selenium.support.ui.WebDriverWait
 import static smartpantry.steps.BrowserTestSupport.byId
 import static smartpantry.steps.BrowserTestSupport.byTestId
 import static smartpantry.steps.BrowserTestSupport.navigateTo
-import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.activateScannerFallback
 import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
 
 class BarcodeScanningSteps {
@@ -40,10 +40,7 @@ class BarcodeScanningSteps {
         navigateTo('scan.html')
         WebUI.maximizeWindow()
 
-        TestObject btnFallback = byId('btn-force-fallback')
-        waitUntilClickable(btnFallback, 10)
-        WebUI.click(btnFallback)
-        waitUntilVisible(byId('manualBarcode'), 10)
+        activateScannerFallback()
     }
 
     @When('the user scans a known barcode {string}')

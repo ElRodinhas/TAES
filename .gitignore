@@ -97,3 +97,6 @@ node_modules/
 !.env.example
 __pycache__/
 .recipe-spike-evidence-*.json
+Katalon/TAES.prj
+Katalon/settings/internal/com.kms.katalon.execution.properties
+Katalon/settings/internal/com.kms.katalon.execution.webui.properties

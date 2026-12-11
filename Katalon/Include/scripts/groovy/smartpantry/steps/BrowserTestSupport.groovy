@@ -6,6 +6,12 @@ import com.kms.katalon.core.testobject.TestObject
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
 import groovy.json.JsonOutput
 import internal.GlobalVariable
+import java.time.Duration
+import org.openqa.selenium.By
+import org.openqa.selenium.ElementNotInteractableException
+import org.openqa.selenium.StaleElementReferenceException
+import org.openqa.selenium.support.ui.WebDriverWait
+import com.kms.katalon.core.webui.driver.DriverFactory
 
 class BrowserTestSupport {
     private static final String DEFAULT_BASE_URL = 'http://localhost:8000/'
@@ -49,6 +55,29 @@ class BrowserTestSupport {
     static void waitUntilClickable(TestObject object, int seconds = 10) {
         assert WebUI.waitForElementClickable(object, seconds, FailureHandling.OPTIONAL) :
             "Timed out after ${seconds}s waiting for ${object.objectId} to be clickable"
+    }
+
+    static void activateScannerFallback(int seconds = 10) {
+        def driver = DriverFactory.getWebDriver()
+        boolean fallbackRequested = false
+        new WebDriverWait(driver, Duration.ofSeconds(seconds)).withMessage(
+            'Expected manual barcode entry after automatic or user-selected camera fallback'
+        ).until {
+            try {
+                if (driver.findElements(By.id('manualBarcode')).any { it.isDisplayed() }) return true
+                def buttons = driver.findElements(By.id('btn-force-fallback'))
+                    .findAll { it.isDisplayed() && it.isEnabled() }
+                if (buttons && !fallbackRequested) {
+                    buttons.first().click()
+                    fallbackRequested = true
+                }
+                return driver.findElements(By.id('manualBarcode')).any { it.isDisplayed() }
+            } catch (ElementNotInteractableException | StaleElementReferenceException ignored) {
+                // Camera startup may hide the button by activating fallback between polls.
+                return false
+            }
+        }
+        waitUntilVisible(byId('fallback-container'), seconds)
     }
 
     static void setExpiry(String isoDate = null) {
