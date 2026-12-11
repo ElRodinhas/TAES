@@ -259,13 +259,13 @@ function verifyExpiryDate() {
         const hoje = new Date();
 
         // Mínimo: data atual
-        const dataMinima = hoje.toISOString().split('T')[0];
+        //const dataMinima = hoje.toISOString().split('T')[0];
 
         // Máximo: data atual + 30 anos
         hoje.setFullYear(hoje.getFullYear() + 30);
         const dataMaxima = hoje.toISOString().split('T')[0];
 
-        dateInput.setAttribute('min', dataMinima);
+       // dateInput.setAttribute('min', dataMinima);
         dateInput.setAttribute('max', dataMaxima);
     }
 }
