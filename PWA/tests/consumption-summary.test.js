@@ -33,7 +33,7 @@ global.document = {
   getElementById: () => null
 };
 
-const { createConsumptionSummary } = require('../recipe-book.js');
+const { createConsumptionSummary } = require('../js/recipes/recipe-book.js');
 
 function sampleRecipe() {
   return {

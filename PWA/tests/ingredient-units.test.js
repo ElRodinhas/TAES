@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const units = require('../ingredient-units.js');
-const { aplicarTransferenciaEmLote: transfer } = require('../shopping-list.js');
+const units = require('../js/shared/ingredient-units.js');
+const { aplicarTransferenciaEmLote: transfer } = require('../js/shopping-list/shopping-list.js');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 const PANTRY = 'smartPantry_inventory';
 const SHOPPING = 'smartPantry.shoppingList';
@@ -33,7 +33,7 @@ function boot(files) {
     }
   });
   get('shopping-list-container').appendChild = () => {};
-  for (const file of ['ingredient-units.js', ...files]) vm.runInContext(read(file), context);
+  for (const file of ['js/shared/ingredient-units.js', ...files]) vm.runInContext(read(file), context);
   return { context, storage, get, events, alerts,
     list: key => JSON.parse(storage.get(key)),
     seed: (key, items) => storage.set(key, JSON.stringify(items)) };
@@ -58,7 +58,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
 
   for (const unit of ['un', 'g', 'kg', 'ml', 'l', 'tsp', 'tbsp']) {
     test(`SCRUM-62: Pantry entry persists fractional quantity and ${unit}`, () => {
-      const app = boot(['barcode-validation.js', 'scanner.js']);
+      const app = boot(['js/scanner/barcode-validation.js', 'js/scanner/scanner.js']);
       app.get('productName').value = 'Farinha';
       app.get('productCategory').value = 'Mercearia';
       app.get('productQty').value = '0.5';
@@ -70,7 +70,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
   }
 
   test('SCRUM-62: Pantry entry rejects invalid amounts without mutating stock', () => {
-    const app = boot(['barcode-validation.js', 'scanner.js']);
+    const app = boot(['js/scanner/barcode-validation.js', 'js/scanner/scanner.js']);
     app.get('productName').value = 'Farinha';
     const before = app.storage.get(PANTRY);
     for (const amount of ['', '0', '-0.5', 'Infinity', '1kg']) {
@@ -85,7 +85,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
     for (const [oldUnit, newUnit, count, quantity] of [
       ['g', 'kg', 2, 0.25], ['kg', 'kg', 1, 0.75], [undefined, 'un', 1, 0.75], ['L', 'l', 1, 0.75]
     ]) {
-      const app = boot(['barcode-validation.js', 'scanner.js']);
+      const app = boot(['js/scanner/barcode-validation.js', 'js/scanner/scanner.js']);
       app.seed(PANTRY, [{ name: 'Farinha', quantity: 0.5, unit: oldUnit }]);
       app.get('productName').value = 'Farinha';
       app.get('productQty').value = '0.25';
@@ -98,7 +98,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
   });
 
   test('SCRUM-62: Shopping entry and editing persist decimals and unit through real event handlers', () => {
-    const app = boot(['shopping-list.js']);
+    const app = boot(['js/shopping-list/shopping-list.js']);
     app.events.DOMContentLoaded[0]();
     app.get('input-item-name').value = 'Farinha';
     app.get('input-item-qty').value = '0.5';
@@ -119,7 +119,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
   });
 
   test('SCRUM-62: Pantry rendering and editing handle legacy units and decimal amounts', () => {
-    const app = boot(['pantry.js']);
+    const app = boot(['js/pantry/pantry.js']);
     app.seed(PANTRY, [{ id: 'flour', name: 'Farinha', quantity: 6 }]);
     app.events.DOMContentLoaded[0]();
     assert.match(app.get('pantry-list').innerHTML, /data-testid="ingredient-amount">6 un</);
@@ -157,7 +157,7 @@ describe('SCRUM-62: Adicionar unidades de medida', () => {
   });
 
   test('SCRUM-62: Batch transfer form starts with the saved unit and confirms decimal values through the DOM', () => {
-    const app = boot(['shopping-list.js']);
+    const app = boot(['js/shopping-list/shopping-list.js']);
     app.seed(SHOPPING, [{ name: 'Farinha', quantity: 0.5, unit: 'kg', checked: true }]);
     app.context.abrirTransferenciaEmLote();
     const html = app.get('batch-transfer-items').innerHTML;

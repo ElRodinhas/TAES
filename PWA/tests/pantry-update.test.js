@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'recipe-book.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/recipe-book.js'), 'utf8');
 let localStorage, fields, alerts;
 
 function element(tag = '') {
@@ -38,7 +38,7 @@ function boot() {
             addEventListener(type, handler) { documentHandlers[type] = handler; }
         }
     });
-    vm.runInContext(source, context, { filename: 'recipe-book.js' });
+    vm.runInContext(source, context, { filename: 'js/recipes/recipe-book.js' });
     documentHandlers.DOMContentLoaded();
     return context.window.SmartPantryRecipeBook;
 }

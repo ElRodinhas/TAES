@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const profileSource = fs.readFileSync(path.join(__dirname, '..', 'profiles.js'), 'utf8');
-const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+const profileSource = fs.readFileSync(path.join(__dirname, '..', 'js/household/profiles.js'), 'utf8');
+const appSource = fs.readFileSync(path.join(__dirname, '..', 'js/household/app.js'), 'utf8');
 const KEY = 'smartPantry.households.v1';
 
 const initialProfiles = [
@@ -64,8 +64,8 @@ function boot(storage = new Map(), failWrites = false) {
     navigator: {}
   });
 
-  vm.runInContext(profileSource, context, { filename: 'profiles.js' });
-  vm.runInContext(appSource, context, { filename: 'app.js' });
+  vm.runInContext(profileSource, context, { filename: 'js/household/profiles.js' });
+  vm.runInContext(appSource, context, { filename: 'js/household/app.js' });
 
   return {
     get,

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const {
   parseStepDurationSeconds,
   formatTimerSeconds
-} = require('../recipe-book.js');
+} = require('../js/recipes/recipe-book.js');
 
 describe('US-17: Built-in countdown timers', () => {
   test('SCRUM-35: Extrai corretamente durações em minutos e segundos do texto do passo', () => {

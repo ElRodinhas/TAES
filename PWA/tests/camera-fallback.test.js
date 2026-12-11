@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
-const scannerSource = fs.readFileSync(path.join(__dirname, '..', 'scanner.js'), 'utf8');
+const scannerSource = fs.readFileSync(path.join(__dirname, '..', 'js/scanner/scanner.js'), 'utf8');
 
 // Criar o ambiente simulado
 function criarAmbiente() {
@@ -31,7 +31,7 @@ function criarAmbiente() {
     };
 
     vm.createContext(context);
-    vm.runInContext(scannerSource, context, { filename: 'scanner.js' });
+    vm.runInContext(scannerSource, context, { filename: 'js/scanner/scanner.js' });
 
     return { context, fields };
 }

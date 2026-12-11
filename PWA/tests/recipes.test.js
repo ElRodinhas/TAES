@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const path = require('node:path');
 
 // Lê o ficheiro recipes.js
-const recipesSource = fs.readFileSync(path.join(__dirname, '..', 'recipes.js'), 'utf8');
+const recipesSource = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/recipes.js'), 'utf8');
 
 // Cria um ambiente falso para o código do browser não rebentar
 function criarAmbiente() {
@@ -22,7 +22,7 @@ function criarAmbiente() {
     };
 
     vm.createContext(context);
-    vm.runInContext(recipesSource, context, { filename: 'recipes.js' });
+    vm.runInContext(recipesSource, context, { filename: 'js/recipes/recipes.js' });
     return context;
 }
 

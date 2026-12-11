@@ -7,9 +7,9 @@ const vm = require('node:vm');
 const {
   obterItensMarcados,
   aplicarTransferenciaEmLote
-} = require('../shopping-list.js');
+} = require('../js/shopping-list/shopping-list.js');
 
-const shoppingListSource = fs.readFileSync(path.join(__dirname, '..', 'shopping-list.js'), 'utf8');
+const shoppingListSource = fs.readFileSync(path.join(__dirname, '..', 'js/shopping-list/shopping-list.js'), 'utf8');
 
 describe('US-24: Batch Transfer to Pantry', () => {
   test('SCRUM-42: Filtra apenas os itens marcados da lista de compras preservando o índice original', () => {
@@ -113,8 +113,8 @@ describe('US-24: Batch Transfer to Pantry', () => {
       }
     });
 
-    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'ingredient-units.js'), 'utf8'), context); // SCRUM-62
-    vm.runInContext(shoppingListSource, context, { filename: 'shopping-list.js' });
+    vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js/shared/ingredient-units.js'), 'utf8'), context); // SCRUM-62
+    vm.runInContext(shoppingListSource, context, { filename: 'js/shopping-list/shopping-list.js' });
     context.abrirTransferenciaEmLote();
 
     assert.equal(sectionEl.hidden, true);

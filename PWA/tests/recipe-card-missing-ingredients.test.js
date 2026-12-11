@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'recipes.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/recipes.js'), 'utf8');
 const PANTRY_KEY = 'smartPantry_inventory';
 const SHOPPING_KEY = 'smartPantry.shoppingList';
 const missing = [
@@ -65,7 +65,7 @@ function boot({ pantry = [], shopping = [], recipes = [], failReads = false, fai
       return { ok: true, json: async () => recipes };
     }
   });
-  vm.runInContext(source, context, { filename: 'recipes.js' });
+  vm.runInContext(source, context, { filename: 'js/recipes/recipes.js' });
   return {
     storage, writes, alerts, requests, get,
     add: (ingredients) => context.addMissingIngredientsToShoppingList(ingredients),

@@ -1,11 +1,11 @@
 /* Caches only the app shell; household data remains in localStorage. */
-const CACHE_NAME = 'smart-pantry-shell-v9';
+const CACHE_NAME = 'smart-pantry-shell-v10';
 const APP_FILES = [
-  './', './index.html', './styles.css', './window-switching-menu.js', './app.js', './profiles.js', './barcode-validation.js', './export.js', './manifest.webmanifest',
+  './', './index.html', './styles.css', './js/shared/window-switching-menu.js', './js/household/app.js', './js/household/profiles.js', './js/scanner/barcode-validation.js', './js/backup/import-export.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
-  './scan.html', './scanner.js', './pantry.html', './pantry.js', './ingredient-units.js',
-  './recipes.html', './recipes.js', './generated-recipes.js', './date-utils.js',
-  './saved-recipes.html', './recipe-book.js', './shopping-list.html', './shopping-list.js'
+  './scan.html', './js/scanner/scanner.js', './pantry.html', './js/pantry/pantry.js', './js/shared/ingredient-units.js',
+  './recipes.html', './js/recipes/recipes.js', './js/recipes/generated-recipes.js', './js/shared/date-utils.js',
+  './saved-recipes.html', './js/recipes/recipe-book.js', './shopping-list.html', './js/shopping-list/shopping-list.js'
 ];
 
 self.addEventListener('install', (event) => {

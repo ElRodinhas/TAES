@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 describe('US-20: Application state backup and restore', () => {
   describe('Export', () => {
-    const source = fs.readFileSync(path.join(__dirname, '..', 'export.js'), 'utf8');
+    const source = fs.readFileSync(path.join(__dirname, '..', 'js/backup/import-export.js'), 'utf8');
     const PROFILE_KEY = 'smartPantry.households.v1';
     const PANTRY_KEY = 'smartPantry_inventory';
     const profiles = { version: 1, activeHouseholdId: 'guests', households: [
@@ -153,7 +153,7 @@ describe('US-20: Application state backup and restore', () => {
         window: { localStorage, confirm() { confirmations++; return options.confirm !== false; }, location: { reload() { reloads++; } } },
         document: { getElementById: get }, console
       });
-      for (const name of ['profiles.js', 'barcode-validation.js', 'export.js']) vm.runInContext(read(name), context);
+      for (const name of ['js/household/profiles.js', 'js/scanner/barcode-validation.js', 'js/backup/import-export.js']) vm.runInContext(read(name), context);
       return { context, storage, writes, get, api: context.window.SmartPantryExport,
         get reloads() { return reloads; }, get confirmations() { return confirmations; },
         async choose(content, rejectRead = false) {
@@ -277,8 +277,8 @@ describe('US-20: Application state backup and restore', () => {
       app.context.localStorage = app.context.window.localStorage;
       app.context.obterEstadoValidade = () => null;
       app.context.document.addEventListener = () => {};
-      vm.runInContext(read('ingredient-units.js'), app.context);
-      vm.runInContext(read('pantry.js'), app.context);
+      vm.runInContext(read('js/shared/ingredient-units.js'), app.context);
+      vm.runInContext(read('js/pantry/pantry.js'), app.context);
       app.context.renderPantry();
       const html = app.get('pantry-list').innerHTML;
       assert.ok(html.includes('&lt;img src=x onerror=&quot;alert(1)&quot;&gt;'));
