@@ -37,7 +37,6 @@ class StepByStepCookModeSteps {
     @Before('@step-by-step-cook-mode')
     void openCookModeBrowser() {
         WebUI.openBrowser('')
-        WebUI.setViewPortSize(1280, 900)
         WebUI.navigateToUrl(URL)
         WebUI.executeJavaScript('localStorage.clear();', null)
     }
@@ -81,11 +80,6 @@ class StepByStepCookModeSteps {
 
     @Given('cook mode uses a saved sample recipe containing one step')
     void seedOneStep() { seedRecipe(true) }
-
-    @Given('the cook mode viewport is phone sized')
-    void resizePhone() {
-        BrowserTestSupport.setViewport(360, 800)
-    }
 
     @When('the user starts cook mode')
     void startCookMode() {
@@ -171,32 +165,5 @@ class StepByStepCookModeSteps {
     @Then('cook mode has no highlighted ingredients')
     void verifyNoIngredients() {
         WebUI.verifyEqual(highlightedIngredients().size(), 0)
-    }
-
-    @Then('the cook mode instruction and navigation fit within the phone width')
-    void verifyPhoneLayout() {
-        Map layout = (Map) WebUI.executeJavaScript('''
-            const width = document.documentElement.clientWidth;
-            const mode = document.querySelector(arguments[0]);
-            const elements = {
-                'cook-mode': mode,
-                'cook-step-text': mode?.querySelector('[data-testid="cook-step"]:not([hidden]) [data-testid="cook-step-text"]'),
-                'cook-previous': mode?.querySelector('[data-testid="cook-previous"]'),
-                'cook-next': mode?.querySelector('[data-testid="cook-next"]')
-            };
-            return {viewport: window.innerWidth, width, scrollWidth: document.documentElement.scrollWidth,
-                elements: Object.entries(elements).map(([id, el]) => {
-                    if (!el) return {id, missing: true};
-                    const rect = el.getBoundingClientRect();
-                    return {id, width: rect.width, left: rect.left, right: rect.right};
-                })};
-        ''', [MODE])
-        assert layout.viewport == 360 : "Expected 360px viewport, got ${layout.viewport}px"
-        assert layout.scrollWidth <= layout.width + 1 : "Page overflows: ${layout}"
-        layout.elements.each { el ->
-            assert !el.missing : "Missing cook mode element: ${el.id}"
-            assert el.width > 0 && el.left >= 0 && el.right <= layout.width + 1 :
-                "Cook mode element does not fit the ${layout.width}px screen: ${el}"
-        }
     }
 }

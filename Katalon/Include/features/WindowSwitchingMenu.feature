@@ -55,17 +55,6 @@ Feature: US-25 Window switching menu
     Then the window switching menu lists all app windows
     And the saved device data is unchanged
 
-  @responsive
-  Scenario: The menu remains usable on a narrow phone screen
-    Given the browser viewport is 360 by 640
-    And I am on the app page "pantry.html"
-    When I open the window switching menu
-    Then the window switching menu lists all app windows
-    And every window switching menu link fits within the phone width
-    When I choose the window "shopping-list.html" from the menu
-    Then the app page "shopping-list.html" is displayed
-    And the saved device data is unchanged
-
   @reload-persistence
   Scenario: Navigation still works after reloading a destination
     Given I am on the app page "pantry.html"

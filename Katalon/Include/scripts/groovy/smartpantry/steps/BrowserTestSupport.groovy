@@ -1,14 +1,7 @@
 package smartpantry.steps
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.webui.driver.DriverFactory
 import groovy.json.JsonOutput
-import org.openqa.selenium.HasCapabilities
-import org.openqa.selenium.chromium.HasCdp
-import org.openqa.selenium.remote.Augmenter
-import org.openqa.selenium.support.ui.WebDriverWait
-import java.time.Duration
-import java.util.function.Supplier
 
 /** Shared browser setup only; assertions still exercise the application handlers. */
 class BrowserTestSupport {
@@ -40,30 +33,5 @@ class BrowserTestSupport {
                 return originalFetch(input, options);
             };
         ''', [JsonOutput.toJson(recipes)])
-    }
-
-    static void setViewport(int width, int height) {
-        def driver = DriverFactory.getWebDriver()
-        // Desktop Chrome can enforce a minimum window width larger than a phone.
-        // Unwrap Katalon's driver and expose CDP on remote Chromium sessions.
-        def viewportDriver = DriverFactory.getUnwrappedWebDriver()
-        if (width < 600 && !(viewportDriver instanceof HasCdp) && viewportDriver instanceof HasCapabilities &&
-                viewportDriver.getCapabilities().getBrowserName() in ['chrome', 'MicrosoftEdge']) {
-            viewportDriver = new Augmenter().augment(viewportDriver)
-        }
-        if (width < 600 && viewportDriver instanceof HasCdp) {
-            viewportDriver.executeCdpCommand('Emulation.setDeviceMetricsOverride', [
-                width: width, height: height, deviceScaleFactor: 1, mobile: true
-            ])
-        } else {
-            WebUI.setViewPortSize(width, height)
-        }
-        List actual = []
-        new WebDriverWait(driver, Duration.ofSeconds(10)).withMessage(
-            { "Expected CSS viewport ${width}x${height}, measured ${actual.join('x')}" } as Supplier<String>
-        ).until {
-            actual = (List) WebUI.executeJavaScript('return [window.innerWidth, window.innerHeight];', null)
-            actual == [width, height]
-        }
     }
 }

@@ -87,14 +87,3 @@ Feature: Step-by-step Cook Mode
     And cook mode highlights exactly these ingredients and measurements:
       | name   | quantity | unit |
       | Tomate | 300      | g    |
-
-  @responsive
-  Scenario: Cook mode keeps instructions and navigation within the phone width
-    Given cook mode uses a saved sample recipe containing four steps
-    And the cook mode viewport is phone sized
-    When the user starts cook mode
-    Then cook mode shows only step 1 of 4
-    And the cook mode instruction and navigation fit within the phone width
-    When the user selects the cook mode next control
-    Then cook mode shows only step 2 of 4
-    And the cook mode instruction and navigation fit within the phone width

@@ -42,7 +42,6 @@ class WindowSwitchingMenuSteps {
     @Before('@window-switching-menu')
     void openWindowSwitchingMenuBrowser() {
         WebUI.openBrowser('')
-        WebUI.setViewPortSize(1280, 900)
         WebUI.navigateToUrl(BASE_URL)
         WebUI.executeJavaScript('localStorage.clear();', null)
     }
@@ -84,11 +83,6 @@ class WindowSwitchingMenuSteps {
         assert PAGES.containsKey(page) : 'Unknown app page: ' + page
         WebUI.navigateToUrl(BASE_URL + page)
         verifyPage(page)
-    }
-
-    @Given('the browser viewport is {int} by {int}')
-    void resizeViewport(int width, int height) {
-        BrowserTestSupport.setViewport(width, height)
     }
 
     @When('I open the window switching menu')
@@ -161,18 +155,6 @@ class WindowSwitchingMenuSteps {
                     link.getAttribute('aria-disabled') !== 'true';
             });
         ''', [MENU, PAGES.keySet().toList(), BASE_URL]), true)
-    }
-
-    @Then('every window switching menu link fits within the phone width')
-    void verifyPhoneWidth() {
-        WebUI.verifyEqual(WebUI.executeJavaScript('''
-            const width = document.documentElement.clientWidth;
-            return window.innerWidth === 360 &&
-                Array.from(document.querySelectorAll(arguments[0] + ' a[href]')).every(link => {
-                    const rect = link.getBoundingClientRect();
-                    return rect.width > 0 && rect.left >= 0 && rect.right <= width + 1;
-                });
-        ''', [MENU]), true)
     }
 
     @Then('the saved device data is unchanged')

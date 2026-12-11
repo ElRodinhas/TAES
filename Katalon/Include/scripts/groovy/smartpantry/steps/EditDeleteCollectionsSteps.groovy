@@ -33,12 +33,7 @@ class EditDeleteCollectionsSteps {
 
     @After('@edit-delete-collections')
     void closeBrowserAfterScenario() {
-        try {
-            if (WebUI.getWebDriver() != null) {
-                WebUI.closeBrowser()
-            }
-        } catch (Exception ignored) {
-        }
+        WebUI.closeBrowser()
     }
 
     @Given('the user is on the saved recipes page for editing')
