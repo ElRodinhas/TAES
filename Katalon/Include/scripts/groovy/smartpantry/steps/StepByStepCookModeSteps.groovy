@@ -177,15 +177,20 @@ class StepByStepCookModeSteps {
     void verifyPhoneLayout() {
         Map layout = (Map) WebUI.executeJavaScript('''
             const width = document.documentElement.clientWidth;
-            const selectors = ['cook-mode', 'cook-step-text', 'cook-previous', 'cook-next'];
+            const mode = document.querySelector(arguments[0]);
+            const elements = {
+                'cook-mode': mode,
+                'cook-step-text': mode?.querySelector('[data-testid="cook-step"]:not([hidden]) [data-testid="cook-step-text"]'),
+                'cook-previous': mode?.querySelector('[data-testid="cook-previous"]'),
+                'cook-next': mode?.querySelector('[data-testid="cook-next"]')
+            };
             return {viewport: window.innerWidth, width, scrollWidth: document.documentElement.scrollWidth,
-                elements: selectors.map(id => {
-                    const el = document.querySelector('[data-testid="' + id + '"]');
+                elements: Object.entries(elements).map(([id, el]) => {
                     if (!el) return {id, missing: true};
                     const rect = el.getBoundingClientRect();
                     return {id, width: rect.width, left: rect.left, right: rect.right};
                 })};
-        ''', null)
+        ''', [MODE])
         assert layout.viewport == 360 : "Expected 360px viewport, got ${layout.viewport}px"
         assert layout.scrollWidth <= layout.width + 1 : "Page overflows: ${layout}"
         layout.elements.each { el ->
