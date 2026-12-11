@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <TestCaseEntity>
-   <description>Test Case for US-26: Edit and delete recipe collections.</description>
+   <description>Edit and delete recipe collections.</description>
    <name>US-26 Edit And Delete Collections</name>
    <tag></tag>
    <comment></comment>

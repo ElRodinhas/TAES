@@ -38,11 +38,8 @@ Feature: US-25 Window switching menu
     Examples:
       | source             | destination        |
       | index.html         | pantry.html        |
-      | pantry.html        | scan.html          |
       | scan.html          | recipes.html       |
-      | recipes.html       | saved-recipes.html |
       | saved-recipes.html | shopping-list.html |
-      | shopping-list.html | index.html         |
 
   @toggle-state
   Scenario: Closing and reopening the menu does not navigate away

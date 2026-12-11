@@ -151,8 +151,15 @@ class GenerateRecipesSteps {
         ''', null), 0)
     }
 
+	@Given('I open the saved recipes page with no saved recipes')
+	void openEmptySavedRecipesPage() {
+		navigateTo('saved-recipes.html')
+		waitUntilVisible(byTestId('saved-recipes'), 10)
+	}
+
     @Given('the device has several saved recipes')
     void seedSavedRecipes() {
+        navigateTo('saved-recipes.html')
         WebUI.executeJavaScript('''
             const recipe = {servings:2,prepMinutes:5,cookMinutes:10,totalMinutes:15,
                 ingredients:[{name:'tomate',quantity:200,unit:'g',sourceIndex:0}],
@@ -161,6 +168,7 @@ class GenerateRecipesSteps {
                 ['Arroz de tomate','Sopa de legumes','Grão com legumes'].map(title => ({...recipe,title}))));
         ''', null)
         WebUI.refresh()
+        waitUntilVisible(byTestId('saved-search'), 10)
     }
 
     @Then('saved recipe details are collapsed initially')

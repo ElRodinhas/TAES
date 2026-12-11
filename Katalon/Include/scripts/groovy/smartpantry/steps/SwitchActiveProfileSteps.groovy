@@ -95,7 +95,7 @@ class SwitchActiveProfileSteps {
     void verifyOneOption() {
         assert WebUI.executeJavaScript('return document.getElementById("active-profile").options.length', null) == 1
     }
-	
+
     @When('I visit the {string} app page')
     void visitPage(String page) {
         assert page in ['index.html', 'pantry.html', 'scan.html']

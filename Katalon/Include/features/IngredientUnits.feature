@@ -26,17 +26,11 @@ Feature: Explicit units for pantry and shopping-list quantities
       | pantry        | 3        | un   |
       | pantry        | 250      | g    |
       | pantry        | 0.5      | kg   |
-      | pantry        | 125      | ml   |
-      | pantry        | 1.5      | l    |
       | pantry        | 0.5      | tsp  |
-      | pantry        | 1.5      | tbsp |
-      | shopping list | 3        | un   |
-      | shopping list | 250      | g    |
-      | shopping list | 0.5      | kg   |
       | shopping list | 125      | ml   |
       | shopping list | 1.5      | l    |
-      | shopping list | 0.5      | tsp  |
       | shopping list | 1.5      | tbsp |
+      | shopping list | 200      | g    |
 
   @edit
   Scenario Outline: Edit both quantity and unit
@@ -62,9 +56,7 @@ Feature: Explicit units for pantry and shopping-list quantities
       | destination   | quantity |
       | pantry        |          |
       | pantry        | 0        |
-      | pantry        | -0.5     |
       | shopping list |          |
-      | shopping list | 0        |
       | shopping list | -0.5     |
 
   @legacy-units

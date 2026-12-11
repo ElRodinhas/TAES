@@ -40,9 +40,9 @@ class AddPantryItemSteps {
     }
 
     @Given('the user selects the unit {string}')
-	def selectUnit(String unitLabel) {
+    def selectUnit(String unitLabel) {
     WebUI.selectOptionByLabel(byId('productUnit'), unitLabel, false)
-	}
+    }
 
     @Given('the user sets the expiration date to {string}')
     def fillExpirationDate(String expiry) {

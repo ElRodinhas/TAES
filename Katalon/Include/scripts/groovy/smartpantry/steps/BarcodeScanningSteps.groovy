@@ -34,7 +34,7 @@ class BarcodeScanningSteps {
             "return localStorage.getItem('smartPantry_inventory');", null
         )
     }
-	
+
     @Given('the user is on the scanner page')
     def userIsOnScannerPage() {
         navigateTo('scan.html')

@@ -1,13 +1,33 @@
 package smartpantry.steps
 
-import com.kms.katalon.core.configuration.RunConfiguration
-import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import io.cucumber.java.After
 import io.cucumber.java.Before
+import io.cucumber.java.After
 import io.cucumber.java.Scenario
+
+import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+import com.kms.katalon.core.configuration.RunConfiguration
+import com.kms.katalon.core.webui.driver.DriverFactory
+
+import org.openqa.selenium.chromium.ChromiumDriver
 
 class BrowserHooks {
     private boolean browserOpened
+
+    private void clearAppStorage() {
+        String origin = BrowserTestSupport.appUrl().replaceFirst('/+$', '')
+        def driver = DriverFactory.getWebDriver()
+
+        if (driver instanceof ChromiumDriver) {
+            driver.executeCdpCommand('Storage.clearDataForOrigin', [
+                origin      : origin,
+                storageTypes: 'local_storage,session_storage'
+            ])
+        } else {
+            // Fallback para browsers não-Chromium (ex.: Firefox)
+            BrowserTestSupport.navigateTo()
+            WebUI.executeJavaScript('localStorage.clear(); sessionStorage.clear();', null)
+        }
+    }
 
     @Before('@browser')
     void openBrowser(Scenario scenario) {
@@ -31,9 +51,7 @@ class BrowserHooks {
             }
         }
 
-        // A same-origin image lets us clear storage before application scripts run.
-        BrowserTestSupport.navigateTo('icons/icon-192.png')
-        WebUI.executeJavaScript('localStorage.clear(); sessionStorage.clear();', null)
+        clearAppStorage()
     }
 
     @After(value = '@browser', order = 1)
