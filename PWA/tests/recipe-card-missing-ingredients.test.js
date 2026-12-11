@@ -25,6 +25,7 @@ function boot({ pantry = [], shopping = [], recipes = [], failReads = false, fai
   ]);
   const writes = [];
   const alerts = [];
+  const requests = [];
   const fields = new Map();
   function element() {
     return {
@@ -53,11 +54,20 @@ function boot({ pantry = [], shopping = [], recipes = [], failReads = false, fai
     },
     alert(message) { alerts.push(message); },
     estaQuaseAExpirar: () => false,
-    fetch: async () => ({ ok: true, json: async () => ({ results: recipes }) })
+    fetch: async (url) => {
+      requests.push(url);
+      if (url === '/api/config') {
+        return { ok: true, json: async () => ({ spoonacularKey: 'test-key' }) };
+      }
+      const endpoint = new URL(url);
+      assert.equal(endpoint.hostname, 'api.spoonacular.com');
+      assert.equal(endpoint.pathname, '/recipes/findByIngredients');
+      return { ok: true, json: async () => recipes };
+    }
   });
   vm.runInContext(source, context, { filename: 'js/recipes/recipes.js' });
   return {
-    storage, writes, alerts, get,
+    storage, writes, alerts, requests, get,
     add: (ingredients) => context.addMissingIngredientsToShoppingList(ingredients),
     search: () => context.procurarReceitas(),
     select: (index) => context.handleAddMissingIngredients(index),
@@ -181,6 +191,8 @@ describe('US-23: Add Missing Recipe Ingredients', () => {
       ]
     });
     await app.search();
+    assert.equal(app.requests.length, 2);
+    assert.equal(app.requests[0], '/api/config');
     const cards = app.get('recipes-list').children;
     assert.equal(cards.length, 3);
     for (const [index, names] of ['Onion, Rice', 'Carrot', 'Nada!'].entries()) {

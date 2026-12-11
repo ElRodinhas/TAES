@@ -1,27 +1,25 @@
 package smartpantry.steps
 
-import com.kms.katalon.core.testobject.ConditionType
-import com.kms.katalon.core.testobject.TestObject
+import io.cucumber.java.en.Given
+import io.cucumber.java.en.When
+import io.cucumber.java.en.Then
+
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
+
 import com.kms.katalon.core.webui.driver.DriverFactory
+
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
-import io.cucumber.java.After
-import io.cucumber.java.Before
-import io.cucumber.java.en.Given
-import io.cucumber.java.en.Then
-import io.cucumber.java.en.When
-import org.openqa.selenium.support.ui.WebDriverWait
 import java.time.Duration
 import java.time.LocalDate
+import org.openqa.selenium.support.ui.WebDriverWait
 
-// Test-first UI contract (controls intentionally absent before implementation):
-// Entry selects: #productUnit, #input-item-unit.
-// Edit selects: pantry [name="edit-unit"], shopping #edit-item-unit-0.
-// Transfer select: #batch-unit-0. All select values use UNITS below.
-// Each list row exposes visible "quantity unit" text as data-testid="ingredient-amount".
+import static smartpantry.steps.BrowserTestSupport.byCss
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilClickable
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
 class IngredientUnitsSteps {
-    private static final String BASE_URL = 'http://localhost:8000/'
     private static final String PANTRY = 'smartPantry_inventory'
     private static final String SHOPPING = 'smartPantry.shoppingList'
     private static final List<String> UNITS = ['un', 'g', 'kg', 'ml', 'l', 'tsp', 'tbsp']
@@ -30,19 +28,13 @@ class IngredientUnitsSteps {
     private String beforeShopping
     private String expiry = LocalDate.now().plusDays(30).toString()
 
-    private TestObject css(String selector) {
-        TestObject object = new TestObject(selector)
-        object.addProperty('css', ConditionType.EQUALS, selector)
-        return object
-    }
-
     private void visible(String selector) {
-        WebUI.verifyEqual(WebUI.waitForElementVisible(css(selector), 10), true)
+        waitUntilVisible(byCss(selector), 10)
     }
 
     private void click(String selector) {
-        WebUI.verifyEqual(WebUI.waitForElementClickable(css(selector), 10), true)
-        WebUI.click(css(selector))
+        waitUntilClickable(byCss(selector), 10)
+        WebUI.click(byCss(selector))
     }
 
     private String key() { destination == 'pantry' ? PANTRY : SHOPPING }
@@ -74,11 +66,9 @@ class IngredientUnitsSteps {
         beforeShopping = raw(SHOPPING)
     }
 
-    @Before('@ingredient-units')
-    void startUnitsScenario() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL + 'shopping-list.html')
-        // Only these application keys on the local test origin are seeded.
+    @Given('the units test starts with empty lists and an active household')
+    void prepareUnitsScenario() {
+        navigateTo('shopping-list.html')
         store(PANTRY, [])
         store(SHOPPING, [])
         WebUI.executeJavaScript('localStorage.setItem(arguments[0], arguments[1]);', [
@@ -91,19 +81,12 @@ class IngredientUnitsSteps {
         ])
     }
 
-    @After('@ingredient-units')
-    void closeUnitsScenario() {
-        WebUI.closeBrowser()
-    }
-
     @Given('the units test opens the {string} entry form')
     void openEntry(String target) {
         assert target in ['pantry', 'shopping list']
         destination = target
-        WebUI.navigateToUrl(BASE_URL + (target == 'pantry' ? 'scan.html' : 'shopping-list.html'))
+        navigateTo(target == 'pantry' ? 'scan.html' : 'shopping-list.html')
         if (target == 'pantry') {
-            // Isolate quantity entry from camera permissions and external product lookup.
-            // Selenium waits for this promise before interacting with the real form.
             WebUI.executeJavaScript('return pararCamara().then(() => mostrarFormulario());', null)
         }
         visible(target == 'pantry' ? '#productName' : '#input-item-name')
@@ -117,19 +100,19 @@ class IngredientUnitsSteps {
             'return Array.from(document.querySelector(arguments[0]).options).map(o => o.value);',
             [unitSelector()]) as List
         assert values.containsAll(UNITS) : "Missing unit choices: ${UNITS - values}"
-        WebUI.verifyOptionSelectedByValue(css(unitSelector()), defaultUnit, false, 5)
-        WebUI.verifyNotEqual(WebUI.getText(css(unitSelector() + ' option[value="tsp"]')),
-            WebUI.getText(css(unitSelector() + ' option[value="tbsp"]')))
+        WebUI.verifyOptionSelectedByValue(byCss(unitSelector()), defaultUnit, false, 5)
+        WebUI.verifyNotEqual(WebUI.getText(byCss(unitSelector() + ' option[value="tsp"]')),
+            WebUI.getText(byCss(unitSelector() + ' option[value="tbsp"]')))
     }
 
     @When('the units test enters {string} with quantity {string} and unit {string}')
     void fillEntry(String name, String quantity, String unit) {
-        WebUI.setText(css(destination == 'pantry' ? '#productName' : '#input-item-name'), name)
-        WebUI.setText(css(destination == 'pantry' ? '#productQty' : '#input-item-qty'), quantity)
+        WebUI.setText(byCss(destination == 'pantry' ? '#productName' : '#input-item-name'), name)
+        WebUI.setText(byCss(destination == 'pantry' ? '#productQty' : '#input-item-qty'), quantity)
         visible(unitSelector())
-        WebUI.selectOptionByValue(css(unitSelector()), unit, false)
+        WebUI.selectOptionByValue(byCss(unitSelector()), unit, false)
         if (destination == 'pantry') {
-            WebUI.setText(css('#productCategory'), 'Mercearia')
+            WebUI.setText(byCss('#productCategory'), 'Mercearia')
             WebUI.executeJavaScript('document.getElementById("productExpiry").value = arguments[0];', [expiry])
         }
     }
@@ -148,7 +131,6 @@ class IngredientUnitsSteps {
 
     @Then('the units test finds exactly 1 {string} record with quantity {string} and unit {string}')
     void verifySaved(String name, String quantity, String unit) {
-        // Wait for persistence rather than sleeping through the scanner's navigation delay.
         new WebDriverWait(DriverFactory.getWebDriver(), Duration.ofSeconds(10)).until { driver ->
             records(key()).any { it.name == name && it.unit == unit &&
                 new BigDecimal(it.quantity.toString()) == new BigDecimal(quantity) }
@@ -158,14 +140,13 @@ class IngredientUnitsSteps {
 
     @When('the units test reloads the list')
     void reloadList() {
-        WebUI.navigateToUrl(BASE_URL + listPage())
+        navigateTo(listPage())
         WebUI.refresh()
         visible(destination == 'pantry' ? '#pantry-list' : '#shopping-list-container')
     }
 
     @Then('the units list displays {string} with quantity {string} and unit {string}')
     void verifyDisplayed(String name, String quantity, String unit) {
-        // New UI contract: amount text inside each row, independent of hidden edit controls.
         String row = destination == 'pantry' ? '#pantry-list .pantry-item' : '#shopping-list-container > li'
         visible(row + ' [data-testid="ingredient-amount"]')
         List rows = WebUI.executeJavaScript('''
@@ -204,9 +185,9 @@ class IngredientUnitsSteps {
         String selector = destination == 'pantry' ? row + '[name="edit-unit"]' : '#edit-item-unit-0'
         visible(selector)
         String existingUnit = records(key())[0].unit ?: 'un'
-        WebUI.verifyOptionSelectedByValue(css(selector), existingUnit, false, 5)
-        WebUI.setText(css(qty), quantity)
-        WebUI.selectOptionByValue(css(selector), unit, false)
+        WebUI.verifyOptionSelectedByValue(byCss(selector), existingUnit, false, 5)
+        WebUI.setText(byCss(qty), quantity)
+        WebUI.selectOptionByValue(byCss(selector), unit, false)
         click(destination == 'pantry' ? row + '.btn-save-edit' : '#btn-save-edit-0')
     }
 
@@ -217,14 +198,13 @@ class IngredientUnitsSteps {
             assert WebUI.getAlertText().trim()
             WebUI.acceptAlert()
         } else {
-            // Accept native form validation or a visible application error.
             String selector = destination == 'pantry' ? '#productQty' : '#input-item-qty'
             boolean nativeError = WebUI.executeJavaScript(
                 'return !document.querySelector(arguments[0]).checkValidity();', [selector]) as boolean
             if (!nativeError) {
                 String message = destination == 'pantry' ? '#form-msg' : '#shopping-list-msg'
                 visible(message)
-                assert WebUI.getText(css(message)).trim()
+                assert WebUI.getText(byCss(message)).trim()
             }
         }
         assert raw(PANTRY) == beforePantry : 'Rejected entry changed pantry storage'
@@ -234,7 +214,7 @@ class IngredientUnitsSteps {
     @When('the units test opens the transfer of the purchased ingredient')
     void openTransfer() {
         destination = 'shopping list'
-        WebUI.navigateToUrl(BASE_URL + listPage())
+        navigateTo(listPage())
         click('#shopping-list-container input[type="checkbox"]')
         click('#btn-open-batch-transfer')
         visible('#batch-transfer-section')
@@ -243,19 +223,19 @@ class IngredientUnitsSteps {
     @Then('the units transfer starts with quantity {string} and unit {string}')
     void verifyTransferDefaults(String quantity, String unit) {
         visible('#batch-unit-0')
-        assert new BigDecimal(WebUI.getAttribute(css('#batch-qty-0'), 'value')) == new BigDecimal(quantity)
-        WebUI.verifyOptionSelectedByValue(css('#batch-unit-0'), unit, false, 5)
+        assert new BigDecimal(WebUI.getAttribute(byCss('#batch-qty-0'), 'value')) == new BigDecimal(quantity)
+        WebUI.verifyOptionSelectedByValue(byCss('#batch-unit-0'), unit, false, 5)
     }
 
     @When('the units test transfers quantity {string} and unit {string}')
     void transfer(String quantity, String unit) {
-        WebUI.setText(css('#batch-qty-0'), quantity)
+        WebUI.setText(byCss('#batch-qty-0'), quantity)
         visible('#batch-unit-0')
-        WebUI.selectOptionByValue(css('#batch-unit-0'), unit, false)
-        WebUI.selectOptionByValue(css('#batch-category-0'), 'Mercearia', false)
+        WebUI.selectOptionByValue(byCss('#batch-unit-0'), unit, false)
+        WebUI.selectOptionByValue(byCss('#batch-category-0'), 'Mercearia', false)
         WebUI.executeJavaScript('document.getElementById("batch-expiry-0").value = arguments[0];', [expiry])
         click('#btn-confirm-batch-transfer')
-        WebUI.verifyEqual(WebUI.waitForElementNotVisible(css('#batch-transfer-section'), 10), true)
+        WebUI.verifyEqual(WebUI.waitForElementNotVisible(byCss('#batch-transfer-section'), 10), true)
     }
 
     @Then('the units test pantry contains {string} with quantity {string} and unit {string}')

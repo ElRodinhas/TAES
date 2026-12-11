@@ -1,55 +1,36 @@
 package smartpantry.steps
 
-import io.cucumber.java.Before
-import io.cucumber.java.After
 import io.cucumber.java.en.Given
 import io.cucumber.java.en.When
 import io.cucumber.java.en.Then
 
 import com.kms.katalon.core.webui.keyword.WebUiBuiltInKeywords as WebUI
-import com.kms.katalon.core.testobject.TestObject
-import com.kms.katalon.core.testobject.ConditionType
 
 /**
  * Executable step definitions for InitialHouseholdSetup.feature.
  * Uses Katalon 11+ (Cucumber 7) imports.
  * Requires the local Smart Pantry web server on port 8000.
  */
-class HouseholdSteps {
-    private static final String BASE_URL = 'http://localhost:8000/'
+import static smartpantry.steps.BrowserTestSupport.byTestId
+import static smartpantry.steps.BrowserTestSupport.navigateTo
+import static smartpantry.steps.BrowserTestSupport.waitUntilVisible
+
+class InitialHouseholdSetupSteps {
     private static final String STORAGE_KEY = 'smartPantry.households.v1'
 
-    private TestObject byTestId(String value) {
-        TestObject object = new TestObject(value)
-        object.addProperty('css', ConditionType.EQUALS, "[data-testid='${value}']")
-        return object
-    }
-
     private void saveHousehold(String name, String servings) {
-        WebUI.waitForElementVisible(byTestId('onboarding-screen'), 10)
+        waitUntilVisible(byTestId('onboarding-screen'), 10)
         WebUI.setText(byTestId('household-name'), name)
         WebUI.setText(byTestId('serving-count'), servings)
         WebUI.click(byTestId('save-household'))
-        WebUI.waitForElementVisible(byTestId('households-screen'), 10)
+        waitUntilVisible(byTestId('households-screen'), 10)
     }
 
     // Each scenario starts independently with an empty browser household profile.
-    @Before('@initial-household-setup')
-    void openCleanBrowser() {
-        WebUI.openBrowser('')
-        WebUI.navigateToUrl(BASE_URL)
-        WebUI.executeJavaScript("window.localStorage.removeItem('${STORAGE_KEY}')", null)
-        WebUI.refresh()
-    }
-
-    @After('@initial-household-setup')
-    void closeBrowser() {
-        WebUI.closeBrowser()
-    }
-
     @Given('I open Smart Pantry with no saved households')
     void freshStart() {
-        WebUI.waitForElementVisible(byTestId('onboarding-screen'), 10)
+        navigateTo()
+        waitUntilVisible(byTestId('onboarding-screen'), 10)
     }
 
     @Given('the onboarding screen is visible')
@@ -66,7 +47,7 @@ class HouseholdSteps {
 
     @Then('the navigation menu is available after household setup')
     void verifyNavigationAvailable() {
-        WebUI.verifyEqual(WebUI.waitForElementVisible(byTestId('navigation-toggle'), 10), true)
+        waitUntilVisible(byTestId('navigation-toggle'), 10)
     }
 
     @Then('the onboarding screen should be visible')
@@ -112,7 +93,7 @@ class HouseholdSteps {
 
     @Then('the household management screen should be visible')
     void managementScreenVisible() {
-        WebUI.waitForElementVisible(byTestId('households-screen'), 10)
+        waitUntilVisible(byTestId('households-screen'), 10)
     }
 
     @Then('the active household should be named {string}')
