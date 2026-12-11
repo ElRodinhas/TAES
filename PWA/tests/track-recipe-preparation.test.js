@@ -8,9 +8,9 @@ const {
   isRecipe,
   getPreparationCount,
   formatPreparationCount
-} = require('../recipe-book.js');
+} = require('../js/recipes/recipe-book.js');
 
-const recipeBookSource = fs.readFileSync(path.join(__dirname, '..', 'recipe-book.js'), 'utf8');
+const recipeBookSource = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/recipe-book.js'), 'utf8');
 
 const receitaBase = {
   title: 'Arroz de Tomate',
@@ -51,7 +51,7 @@ describe('US-14: Track recipe preparation', () => {
       }
     });
 
-    vm.runInContext(recipeBookSource, context, { filename: 'recipe-book.js' });
+    vm.runInContext(recipeBookSource, context, { filename: 'js/recipes/recipe-book.js' });
 
     const primeira = context.window.SmartPantryRecipeBook.markRecipePrepared(0);
     assert.equal(primeira, 1);

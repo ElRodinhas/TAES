@@ -5,9 +5,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 
-const scannerSource = fs.readFileSync(path.join(__dirname, '..', 'ingredient-units.js'), 'utf8') + '\n' +
-    fs.readFileSync(path.join(__dirname, '..', 'barcode-validation.js'), 'utf8') + '\n' +
-    fs.readFileSync(path.join(__dirname, '..', 'scanner.js'), 'utf8');
+const scannerSource = fs.readFileSync(path.join(__dirname, '..', 'js/shared/ingredient-units.js'), 'utf8') + '\n' +
+    fs.readFileSync(path.join(__dirname, '..', 'js/scanner/barcode-validation.js'), 'utf8') + '\n' +
+    fs.readFileSync(path.join(__dirname, '..', 'js/scanner/scanner.js'), 'utf8');
 
 function criarAmbiente(barcode = '') {
     const storage = new Map();
@@ -36,7 +36,7 @@ function criarAmbiente(barcode = '') {
         setTimeout: () => 1
     };
     vm.createContext(context);
-    vm.runInContext(scannerSource, context, { filename: 'scanner.js' });
+    vm.runInContext(scannerSource, context, { filename: 'js/scanner/scanner.js' });
     return {
         context,
         fields,

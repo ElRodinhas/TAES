@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '..', 'generated-recipes.js'), 'utf8');
-const bookSource = fs.readFileSync(path.join(__dirname, '..', 'recipe-book.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/generated-recipes.js'), 'utf8');
+const bookSource = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/recipe-book.js'), 'utf8');
 const SAVED = 'smartPantry.generatedRecipes.v1';
 const recipe = { title: 'Arroz de tomate', servings: 3, prepMinutes: 5, cookMinutes: 10, totalMinutes: 15,
   ingredients: [{ name: 'tomate', quantity: 100, unit: 'g', sourceIndex: 0 }], steps: ['Corta o tomate.', 'Junta o arroz.'] };

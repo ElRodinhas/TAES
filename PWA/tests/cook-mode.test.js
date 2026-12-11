@@ -2,7 +2,7 @@ const { test, describe } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { getStepIngredients } = require('../recipe-book.js');
+const { getStepIngredients } = require('../js/recipes/recipe-book.js');
 
 const recipe = {
   title: 'Arroz de Tomate', servings: 2, prepMinutes: 5, cookMinutes: 15, totalMinutes: 20,
@@ -47,7 +47,7 @@ function renderRecipe(input) {
     createElement: element,
     createTextNode(text) { const node = element('#text'); node.textContent = text; return node; }
   }, module: { exports: {} } });
-  vm.runInContext(fs.readFileSync(require.resolve('../recipe-book.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(require.resolve('../js/recipes/recipe-book.js'), 'utf8'), context);
   const root = context.module.exports.recipeDetails(input);
   const all = (node) => [node, ...node.children.flatMap(all)];
   const find = id => all(root).find(node => node.dataset.testid === id);

@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(path.join(__dirname, '..', 'recipes.js'), 'utf8');
+const source = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/recipes.js'), 'utf8');
 let localStorage, context;
 
 describe('US-11: Add Missing Ingredients to Shopping List', () => {
@@ -20,7 +20,7 @@ describe('US-11: Add Missing Ingredients to Shopping List', () => {
             alert() {},
             document: { addEventListener() {} }
         });
-        vm.runInContext(source, context, { filename: 'recipes.js' });
+        vm.runInContext(source, context, { filename: 'js/recipes/recipes.js' });
     });
 
     test('SCRUM-29: Deve adicionar ingredientes em falta à lista de compras', () => {

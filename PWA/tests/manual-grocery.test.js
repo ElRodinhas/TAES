@@ -24,7 +24,7 @@ describe('US-22: Manual Grocery Management', () => {
                 getElementById: id => fields.get(id) ?? null
             }
         });
-        for (const file of ['ingredient-units.js', 'shopping-list.js']) {
+        for (const file of ['js/shared/ingredient-units.js', 'js/shopping-list/shopping-list.js']) {
             vm.runInContext(fs.readFileSync(path.join(__dirname, '..', file), 'utf8'), context, { filename: file });
         }
     });

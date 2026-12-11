@@ -8,9 +8,9 @@ const {
   construirUrlReceitas,
   receitaAdequadaAoPerfil,
   filtrarReceitasPorPerfil
-} = require('../recipes.js');
+} = require('../js/recipes/recipes.js');
 
-const recipesSource = fs.readFileSync(path.join(__dirname, '..', 'recipes.js'), 'utf8');
+const recipesSource = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/recipes.js'), 'utf8');
 
 const receitasExemplo = [
   {
@@ -153,7 +153,7 @@ describe('US-10: Dietary filtering', () => {
       }
     });
 
-    vm.runInContext(recipesSource, context, { filename: 'recipes.js' });
+    vm.runInContext(recipesSource, context, { filename: 'js/recipes/recipes.js' });
     await context.procurarReceitas();
 
     assert.match(requestedUrl, /diet=vegan/);

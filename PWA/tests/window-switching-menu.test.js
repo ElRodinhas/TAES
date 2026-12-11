@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const pwa = path.join(__dirname, '..');
-const source = fs.readFileSync(path.join(pwa, 'window-switching-menu.js'), 'utf8');
+const source = fs.readFileSync(path.join(pwa, 'js/shared/window-switching-menu.js'), 'utf8');
 const pages = ['index.html', 'pantry.html', 'scan.html', 'recipes.html', 'saved-recipes.html', 'shopping-list.html'];
 
 // Run production handlers with a small DOM, following the profile tests.
@@ -36,7 +36,7 @@ function boot(page = 'pantry.html', lang = 'en') {
   Object.defineProperty(window, 'localStorage', blockedStorage);
   const context = { document, window, navigator: {} };
   Object.defineProperty(context, 'localStorage', blockedStorage);
-  vm.runInNewContext(source, context, { filename: 'window-switching-menu.js' });
+  vm.runInNewContext(source, context, { filename: 'js/shared/window-switching-menu.js' });
   const container = header.children[0];
   const [toggle, menu] = container.children;
   return { document, window, container, toggle, menu };
@@ -51,7 +51,7 @@ describe('US-25: Window switching menu', () => {
       assert.ok(links.every(link => link.tag === 'a' && link.textContent.trim() && !link.target));
       assert.deepEqual(links.filter(link => link.attributes['aria-current'] === 'page').map(link => link.href), ['./' + page]);
       const html = fs.readFileSync(path.join(pwa, page), 'utf8');
-      assert.match(html, /<script src="\.\/window-switching-menu\.js" defer><\/script>/);
+      assert.match(html, /<script src="\.\/js\/shared\/window-switching-menu\.js" defer><\/script>/);
       assert.match(html, /class="header-inner"/);
     });
   }
@@ -98,15 +98,15 @@ describe('US-25: Window switching menu', () => {
   test('SCRUM-60: Every menu destination and the shared script belong to the offline shell', () => {
     const context = { self: { addEventListener() {} } };
     vm.runInNewContext(fs.readFileSync(path.join(pwa, 'service-worker.js'), 'utf8') + '\nthis.files = APP_FILES;', context);
-    for (const file of [...pages, 'window-switching-menu.js']) {
+    for (const file of [...pages, 'js/shared/window-switching-menu.js']) {
       assert.ok(context.files.includes('./' + file), `${file} missing from offline shell`);
       assert.ok(fs.existsSync(path.join(pwa, file)));
     }
   });
 
   describe('Onboarding navigation', () => {
-    const profileSource = fs.readFileSync(path.join(__dirname, '..', 'profiles.js'), 'utf8');
-    const appSource = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+    const profileSource = fs.readFileSync(path.join(__dirname, '..', 'js/household/profiles.js'), 'utf8');
+    const appSource = fs.readFileSync(path.join(__dirname, '..', 'js/household/app.js'), 'utf8');
     const KEY = 'smartPantry.households.v1';
 
     function bootProfiles(storage = new Map(), failWrites = false) {
@@ -160,8 +160,8 @@ describe('US-25: Window switching menu', () => {
         navigator: {}
       });
 
-      vm.runInContext(profileSource, context, { filename: 'profiles.js' });
-      vm.runInContext(appSource, context, { filename: 'app.js' });
+      vm.runInContext(profileSource, context, { filename: 'js/household/profiles.js' });
+      vm.runInContext(appSource, context, { filename: 'js/household/app.js' });
 
       return {
         get,
@@ -205,8 +205,8 @@ describe('US-25: Window switching menu', () => {
   });
 
   describe('Saved-recipe menu count', () => {
-    const discoverySource = fs.readFileSync(path.join(__dirname, '..', 'generated-recipes.js'), 'utf8');
-    const bookSource = fs.readFileSync(path.join(__dirname, '..', 'recipe-book.js'), 'utf8');
+    const discoverySource = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/generated-recipes.js'), 'utf8');
+    const bookSource = fs.readFileSync(path.join(__dirname, '..', 'js/recipes/recipe-book.js'), 'utf8');
     const SAVED = 'smartPantry.generatedRecipes.v1';
     const recipe = { title: 'Arroz de tomate', servings: 3, prepMinutes: 5, cookMinutes: 10, totalMinutes: 15,
       ingredients: [{ name: 'tomate', quantity: 100, unit: 'g', sourceIndex: 0 }], steps: ['Corta o tomate.', 'Junta o arroz.'] };

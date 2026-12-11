@@ -1,7 +1,7 @@
 const SHOPPING_LIST_KEY = "smartPantry.shoppingList";
 const INVENTORY_KEY = "smartPantry_inventory";
 const ShoppingUnits = typeof module !== 'undefined' && module.exports
-    ? require('./ingredient-units.js') : SmartPantryUnits;
+    ? require('../shared/ingredient-units.js') : SmartPantryUnits;
 
 const PANTRY_CATEGORIES = [
     "Laticínios",

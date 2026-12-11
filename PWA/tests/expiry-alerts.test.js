@@ -23,9 +23,9 @@ function boot(today = [2026, 10, 24]) {
     document: { getElementById: get, addEventListener() {} },
     localStorage: { getItem: key => storage.get(key) ?? null }
   });
-  vm.runInContext(read('date-utils.js'), context);
-  vm.runInContext(read('ingredient-units.js'), context);
-  vm.runInContext(read('pantry.js'), context);
+  vm.runInContext(read('js/shared/date-utils.js'), context);
+  vm.runInContext(read('js/shared/ingredient-units.js'), context);
+  vm.runInContext(read('js/pantry/pantry.js'), context);
   return { context, get, storage, render(items) {
     storage.set('smartPantry_inventory', JSON.stringify(items));
     const before = JSON.stringify([...storage]);

@@ -31,8 +31,16 @@ Press **Ctrl+C** to stop the app. `node server.js --port 8001` selects another p
 ## Project structure
 
 - `PWA/`: browser pages, scripts, styles and offline assets, including recipe generation and local saving.
+- `PWA/js/household/`: onboarding, profile management and the shared profile selector.
+- `PWA/js/pantry/`: pantry inventory display and editing.
+- `PWA/js/scanner/`: product entry, camera scanning and barcode validation.
+- `PWA/js/recipes/`: recipe discovery, generation, saved recipes and cooking tools.
+- `PWA/js/shopping-list/`: shopping-list management and pantry transfers.
+- `PWA/js/backup/`: application-state import and export (`import-export.js`).
+- `PWA/js/shared/`: navigation, date and ingredient-unit helpers used across features.
 - `PWA/tests/`: Node tests and the explicitly invoked live recipe experiment.
 - `server.js`: serves only `PWA/` and forwards `/api/generate-recipe` to Gemini. The root `.env` stays private, and hidden files and escaping symlinks are rejected for GET/HEAD.
+- `server/`: HTTP handling, Gemini integration, validation and shared server constants.
 - `Katalon/`: Gherkin acceptance scenarios, Groovy steps and browser runners.
 
 ## Tests
@@ -95,4 +103,4 @@ To test it as an installed PWA, tap **Share → Add to Home Screen** and launch 
 - **The URL changes every time** you restart the tunnel. Paste the new one on the phone.
 - **Anyone with the URL can reach your server** while the tunnel is running. Stop both processes with `Ctrl+C` when you are done.
 - **Stale files / service worker caching.** If changes do not show up, open the tunnel URL in a **Private tab**, or clear the site data on the browser. Each new tunnel URL is a new origin, so it starts with a clean cache anyway.
-- **Absolute paths.** If the HTML references files like `/js/app.js`, make sure you serve from the folder the app expects as its root.
+- **Asset paths.** Serve `PWA/` as the website root so paths such as `./js/household/app.js` resolve correctly. The application server does this automatically.
